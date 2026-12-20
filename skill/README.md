@@ -4,7 +4,7 @@ Esta carpeta enseña a Muse a usar Denidental (https://javiergarridoanllo.github
 
 ## Cómo instalarla
 
-1. Descomprime el zip.
+1. Descarga esta carpeta `skill/` desde GitHub (o descomprime el zip si te lo pasaron como archivo).
 2. Copia la carpeta `denidental/` dentro de `~/workspace/custom-skills/` de tu Muse, de forma que quede `~/workspace/custom-skills/denidental/SKILL.md` junto a su `skill.yaml`.
 3. Pídele a tu Muse que la lea. A partir de ahí puedes dictarle cosas como «anótame una pulpotomía y una revisión en mi clínica de hoy».
 

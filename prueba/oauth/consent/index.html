@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Denidental · Autorizar acceso (prueba)</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; padding: 1rem; line-height: 1.45; }
+  main { max-width: 26rem; margin: 2rem auto; }
+  .aviso { border: 2px solid #d97706; border-radius: .75rem; padding: .75rem 1rem; margin-bottom: 1.25rem; }
+  .aviso strong { display: block; margin-bottom: .25rem; }
+  label { display: block; margin: .9rem 0 .3rem; font-weight: 600; }
+  input { width: 100%; box-sizing: border-box; padding: .7rem; font-size: 1rem; border: 1px solid #888; border-radius: .5rem; }
+  button { margin-top: 1.1rem; width: 100%; padding: .8rem; font-size: 1rem; font-weight: 700; border: 0; border-radius: .5rem; background: #0f766e; color: #fff; cursor: pointer; }
+  button.secundario { background: transparent; color: inherit; border: 1px solid #888; font-weight: 600; }
+  button:disabled { opacity: .55; cursor: wait; }
+  .mensaje { margin-top: 1rem; padding: .75rem 1rem; border-radius: .5rem; display: none; }
+  .mensaje.error { display: block; background: #fee2e2; color: #7f1d1d; }
+  .mensaje.ok { display: block; background: #dcfce7; color: #14532d; }
+  .oculto { display: none !important; }
+  .cliente { border: 1px solid #888; border-radius: .75rem; padding: .75rem 1rem; margin: 1rem 0; }
+  .cliente strong { font-size: 1.1rem; }
+  small { opacity: .75; }
+</style>
+</head>
+<body>
+<main>
+  <div class="aviso">
+    <strong>Página de prueba</strong>
+    Esto no es la Denidental de siempre. Es la pantalla de autorización
+    de la prueba con base de datos: aquí decides si una aplicación puede
+    actuar con tu usuario de prueba. Tus datos de la app habitual no
+    están aquí ni se tocan desde esta página.
+  </div>
+
+  <h1>Autorizar acceso</h1>
+
+  <!-- Sin authorization_id: llegada directa, no hay nada que autorizar -->
+  <section id="vista-sin-solicitud" class="oculto">
+    <p>No hay ninguna solicitud de acceso pendiente. Esta página solo se
+       usa cuando una aplicación te trae aquí para pedirte permiso.</p>
+  </section>
+
+  <!-- Login -->
+  <section id="vista-login" class="oculto">
+    <p>Entra con tu usuario de prueba para revisar la solicitud.</p>
+    <form id="form-login">
+      <label for="correo">Correo</label>
+      <input id="correo" type="email" autocomplete="email" required>
+      <label for="contrasena">Contraseña</label>
+      <input id="contrasena" type="password" autocomplete="current-password" required>
+      <button type="submit">Entrar</button>
+    </form>
+    <p><small>¿Aún no tienes contraseña? Pide el correo para ponerla
+       desde la <a href="../../">página de acceso de prueba</a> y vuelve
+       a empezar la conexión: la solicitud caduca en unos minutos.</small></p>
+  </section>
+
+  <!-- Consentimiento -->
+  <section id="vista-consentimiento" class="oculto">
+    <p>Has entrado como <strong id="quien"></strong>.</p>
+    <div class="cliente">
+      <strong id="cliente-nombre">Una aplicación</strong>
+      <p id="cliente-detalle"></p>
+    </div>
+    <p>Si apruebas, esa aplicación podrá actuar con tu usuario de prueba
+       de Denidental (por ejemplo, tu Muse registrando tratamientos a
+       través del conector MCP). Solo verá tus datos de prueba, nunca
+       los de otra persona, y podrás revocar el acceso.</p>
+    <p id="permisos" class="oculto"><small>Permisos pedidos:
+       <span id="permisos-lista"></span></small></p>
+    <button id="boton-aprobar" type="button">Aprobar acceso</button>
+    <button id="boton-denegar" class="secundario" type="button">Denegar</button>
+    <button id="boton-salir" class="secundario" type="button">Entrar con otra cuenta</button>
+  </section>
+
+  <div id="mensaje" class="mensaje" role="status"></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
+<script>
+"use strict";
+// Configuración pública del proyecto de prueba (la clave publicable es
+// pública por diseño; lo que protege los datos es el login + RLS).
+const SUPABASE_URL = "https://skcjtejglzhmdkatczzj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_07C2LWKak6JNkLseWaKwXw_pEj31zda";
+// Misma clave que usa la página de acceso de prueba, para reutilizar
+// la sesión si ya se entró desde allí.
+const CLAVE_SESION = "denidental_prueba_sesion";
+
+const $ = (id) => document.getElementById(id);
+const vistas = ["vista-sin-solicitud", "vista-login", "vista-consentimiento"];
+const authorizationId =
+  new URLSearchParams(location.search).get("authorization_id");
+
+let cliente = null;
+function clienteSupabase() {
+  if (!cliente) {
+    cliente = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  }
+  return cliente;
+}
+
+function mostrar(vista) {
+  for (const v of vistas) $(v).classList.toggle("oculto", v !== vista);
+}
+function mensaje(texto, tipo) {
+  const m = $("mensaje");
+  m.textContent = texto || "";
+  m.className = "mensaje" + (texto ? " " + (tipo || "ok") : "");
+}
+function guardarSesion(sesion) {
+  if (!sesion) return;
+  localStorage.setItem(CLAVE_SESION, JSON.stringify({
+    access_token: sesion.access_token,
+    refresh_token: sesion.refresh_token || "",
+    expires_at: sesion.expires_at ||
+      Math.floor(Date.now() / 1000) + Number(sesion.expires_in || 3600)
+  }));
+}
+function leerSesionGuardada() {
+  try {
+    const s = JSON.parse(localStorage.getItem(CLAVE_SESION) || "null");
+    if (s && s.access_token && s.refresh_token &&
+        s.expires_at && s.expires_at * 1000 > Date.now()) return s;
+  } catch (e) { /* sesión corrupta: se ignora */ }
+  return null;
+}
+
+// Devuelve el usuario con sesión válida o null. Reutiliza la sesión de
+// la página de acceso de prueba si existe.
+async function usuarioActual() {
+  const sb = clienteSupabase();
+  let { data } = await sb.auth.getSession();
+  if (!data.session) {
+    const guardada = leerSesionGuardada();
+    if (guardada) {
+      const restaurada = await sb.auth.setSession({
+        access_token: guardada.access_token,
+        refresh_token: guardada.refresh_token
+      });
+      data = restaurada.data || {};
+      if (data.session) guardarSesion(data.session);
+    }
+  }
+  if (!data.session) return null;
+  const { data: datosUsuario, error } = await sb.auth.getUser();
+  if (error || !datosUsuario.user) return null;
+  return datosUsuario.user;
+}
+
+async function cargarConsentimiento() {
+  const usuario = await usuarioActual();
+  if (!usuario) {
+    mostrar("vista-login");
+    return;
+  }
+  const { data, error } =
+    await clienteSupabase().auth.oauth.getAuthorizationDetails(authorizationId);
+  if (error) {
+    mostrar("vista-sin-solicitud");
+    mensaje("Esta solicitud ya no vale (puede haber caducado). Vuelve a " +
+            "empezar la conexión desde la aplicación que te trajo aquí.",
+            "error");
+    return;
+  }
+  // Consentimiento ya dado antes: Supabase devuelve solo la redirección.
+  const redireccion = data && (data.redirect_url || data.redirect_to);
+  if (redireccion && !(data && data.client)) {
+    location.assign(redireccion);
+    return;
+  }
+  const infoCliente = (data && data.client) || {};
+  $("quien").textContent =
+    (data && data.user && data.user.email) || usuario.email || "(sin correo)";
+  $("cliente-nombre").textContent = infoCliente.name || "Una aplicación";
+  $("cliente-detalle").textContent = infoCliente.uri
+    ? "Sitio de la aplicación: " + infoCliente.uri
+    : "Quiere conectarse a tu cuenta de prueba de Denidental.";
+  const permisos = data && data.scope ? String(data.scope).trim() : "";
+  if (permisos) {
+    $("permisos-lista").textContent = permisos;
+    $("permisos").classList.remove("oculto");
+  }
+  mensaje("");
+  mostrar("vista-consentimiento");
+}
+
+async function decidir(aprobado) {
+  const botones = [$("boton-aprobar"), $("boton-denegar")];
+  botones.forEach((b) => { b.disabled = true; });
+  const oauth = clienteSupabase().auth.oauth;
+  const { data, error } = aprobado
+    ? await oauth.approveAuthorization(authorizationId)
+    : await oauth.denyAuthorization(authorizationId);
+  if (error) {
+    botones.forEach((b) => { b.disabled = false; });
+    mensaje("No se pudo completar: " + (error.message || "inténtalo otra vez") +
+            ". Si la solicitud caducó, vuelve a empezar la conexión.",
+            "error");
+    return;
+  }
+  const redireccion = data && (data.redirect_url || data.redirect_to);
+  if (redireccion) {
+    mensaje(aprobado ? "Acceso aprobado. Volviendo a la aplicación…"
+                     : "Acceso denegado. Volviendo a la aplicación…", "ok");
+    location.assign(redireccion);
+  } else {
+    mensaje(aprobado ? "Acceso aprobado. Ya puedes cerrar esta página."
+                     : "Acceso denegado. Ya puedes cerrar esta página.", "ok");
+  }
+}
+
+$("form-login").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const boton = ev.target.querySelector("button");
+  boton.disabled = true;
+  const { data, error } = await clienteSupabase().auth.signInWithPassword({
+    email: $("correo").value.trim(),
+    password: $("contrasena").value
+  });
+  boton.disabled = false;
+  if (error || !data.session) {
+    mensaje("No se pudo entrar. Revisa el correo y la contraseña; si aún " +
+            "no tienes contraseña, pídela desde la página de acceso de " +
+            "prueba y vuelve a empezar la conexión.", "error");
+    return;
+  }
+  guardarSesion(data.session);
+  mensaje("");
+  cargarConsentimiento();
+});
+
+$("boton-aprobar").addEventListener("click", () => decidir(true));
+$("boton-denegar").addEventListener("click", () => decidir(false));
+$("boton-salir").addEventListener("click", async () => {
+  await clienteSupabase().auth.signOut().catch(() => {});
+  localStorage.removeItem(CLAVE_SESION);
+  mensaje("Sesión cerrada. Entra con la otra cuenta.", "ok");
+  mostrar("vista-login");
+});
+
+// --- Arranque ---
+if (!authorizationId) {
+  mostrar("vista-sin-solicitud");
+} else if (!window.supabase || !window.supabase.createClient) {
+  mostrar("vista-login");
+  mensaje("No se pudo cargar la librería de acceso. Revisa tu conexión " +
+          "y recarga la página.", "error");
+} else {
+  cargarConsentimiento();
+}
+</script>
+</body>
+</html>

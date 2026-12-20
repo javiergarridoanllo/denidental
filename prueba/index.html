@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Denidental · Prueba con base de datos</title>
+<!-- PDF: mismas librerías y versiones que la app actual (jsPDF 2.5.1 +
+     AutoTable 3.5.28), por CDN con versión fijada. Solo se usan al pulsar
+     PDF/Anexo; el resto de la app no depende de ellas. -->
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
 <style>
   :root { color-scheme: dark; --fondo:#0f172a; --tarjeta:#1e293b; --borde:#334155;
           --texto:#f1f5f9; --suave:#94a3b8; --acento:#14b8a6; --acento2:#0f766e;
@@ -53,6 +58,12 @@
   .check { display:flex; gap:.5rem; align-items:center; font-weight:600; }
   .check input { width:auto; }
   .tachado { text-decoration:line-through; opacity:.65; }
+  .rejilla2 { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; margin-top:.6rem; }
+  .rejilla2 button { margin:0; }
+  .etiqueta.verde { color:#86efac; border-color:#166534; }
+  .etiqueta.roja { color:#fca5a5; border-color:#b91c1c; }
+  .etiqueta.ambar { color:#fcd34d; border-color:#d97706; }
+  nav button { font-size:.82rem; }
   img.logo { max-height:3.5rem; max-width:10rem; background:#fff; border-radius:.4rem; padding:.2rem; }
 </style>
 </head>
@@ -210,6 +221,72 @@
       <div class="tarjeta" id="hist-lista"></div>
     </div>
 
+    <div id="tab-facturas" class="oculto">
+      <h2>Facturas</h2>
+      <div class="tarjeta">
+        <div class="fila">
+          <div><label for="fact-mes">Periodo</label><input id="fact-mes" type="month"></div>
+          <div><label for="fact-clinica">Clínica</label><select id="fact-clinica"></select></div>
+        </div>
+        <p class="suave" id="fact-resumen"></p>
+        <div class="rejilla2">
+          <button type="button" id="fact-generar">Generar Factura</button>
+          <button type="button" id="fact-generar-pendientes" class="secundario oculto">Factura solo pendientes</button>
+        </div>
+      </div>
+
+      <form id="form-repaso" class="tarjeta oculto">
+        <strong id="repaso-titulo">Generar Factura</strong>
+        <p class="aviso-campo" id="repaso-aviso"></p>
+        <label for="repaso-fecha">Fecha Emisión</label>
+        <input id="repaso-fecha" type="date" required>
+        <div id="repaso-dias-bloque">
+          <div class="fila">
+            <div><label for="repaso-dias">Días Computados</label>
+              <input id="repaso-dias" type="number" step="0.01" min="0"></div>
+            <div><label for="repaso-diario">Mín/Fijo Diario (€)</label>
+              <input id="repaso-diario" type="number" step="0.01" disabled></div>
+          </div>
+          <p class="suave" id="repaso-modelo"></p>
+          <label class="check oculto" id="repaso-pendientes-bloque">
+            <input id="repaso-incluir-pendientes" type="checkbox">
+            <span id="repaso-pendientes-texto"></span>
+          </label>
+        </div>
+        <label for="repaso-servicios">Servicios odontológicos (editable) (€)</label>
+        <input id="repaso-servicios" type="number" step="0.01" required>
+        <p class="suave">Si negocias otro importe, cámbialo aquí. El anexo lo reflejará como ajuste acordado.</p>
+        <label for="repaso-lab">Gastos de laboratorio a tu cargo (editable) (€)</label>
+        <input id="repaso-lab" type="number" step="0.01" required>
+        <p class="previa" id="repaso-previa"></p>
+        <div id="repaso-texto-dias-bloque">
+          <label for="repaso-texto-dias">Texto Días (PDF)</label>
+          <input id="repaso-texto-dias">
+        </div>
+        <p class="suave" id="repaso-nota"></p>
+        <button type="submit" id="repaso-confirmar">Confirmar y Generar</button>
+        <button type="button" class="secundario" id="repaso-cancelar">Cancelar</button>
+      </form>
+
+      <h2>Sin facturar</h2>
+      <div class="tarjeta" id="fact-sin-facturar"></div>
+
+      <h2>Facturas emitidas</h2>
+      <div class="tarjeta">
+        <label for="fact-estado">Filtro</label>
+        <select id="fact-estado">
+          <option value="todas">Todas</option>
+          <option value="pendientes_cobro">Pendientes de cobro</option>
+          <option value="cobradas">Cobradas</option>
+          <option value="anuladas">Anuladas</option>
+        </select>
+        <p class="suave">El periodo y la clínica de arriba también filtran esta lista
+          (borra el periodo para ver todas). PDF y Anexo se comparten o descargan
+          según el móvil; el correo se abre con la plantilla y el PDF se adjunta a mano.</p>
+      </div>
+      <div id="fact-lista"></div>
+    </div>
+
     <div id="tab-ajustes" class="oculto">
       <h2>Ajustes</h2>
 
@@ -361,6 +438,7 @@
       <button type="button" data-tab="inicio" class="activa">Inicio</button>
       <button type="button" data-tab="registrar">Registrar</button>
       <button type="button" data-tab="historial">Historial</button>
+      <button type="button" data-tab="facturas">Facturas</button>
       <button type="button" data-tab="ajustes">Ajustes</button>
     </nav>
   </section>
@@ -380,6 +458,7 @@ const vistas = ["vista-contrasena", "vista-login", "vista-recuperar", "vista-app
 let sesion = null, usuario = null;
 let clinicas = [], tratamientos = [], tarifas = [], registros = [];
 let perfil = null, labItems = [], labTarifas = [], facturas = [];
+let agenda = [], lineasFactura = [], repaso = null;
 let logoPendiente; // undefined = sin tocar, null = quitar, texto = logo nuevo
 
 function mostrar(vista) { for (const v of vistas) $(v).classList.toggle("oculto", v !== vista); }
@@ -539,7 +618,7 @@ async function api(ruta, opciones) {
   return datos;
 }
 async function cargarDatos() {
-  const [c, t, tf, r, pf, li, lt, fc] = await Promise.all([
+  const [c, t, tf, r, pf, li, lt, fc, ag, lf] = await Promise.all([
     api("clinics?select=*&order=name"),
     api("treatments?select=*&order=name"),
     api("clinic_treatments?select=*"),
@@ -547,11 +626,14 @@ async function cargarDatos() {
     api("profiles?select=*&user_id=eq." + encodeURIComponent(usuario.id)),
     api("lab_items?select=*&order=name"),
     api("lab_tariffs?select=*"),
-    api("invoices?select=id,clinic_id,series,number,voided")
+    api("invoices?select=*&order=invoice_date.desc,created_at.desc"),
+    api("agenda?select=*&order=agenda_date"),
+    api("invoice_lines?select=*")
   ]);
   clinicas = c || []; tratamientos = t || []; tarifas = tf || []; registros = r || [];
   perfil = (pf && pf[0]) || { user_id: usuario.id };
   labItems = li || []; labTarifas = lt || []; facturas = fc || [];
+  agenda = ag || []; lineasFactura = lf || [];
   pintarTodo();
 }
 
@@ -574,9 +656,11 @@ function pintarTodo() {
     opcionesSelect($(id), tratActivos);
   opcionesSelect($("hist-clinica"), clinicas, "Todas",
     (c) => c.name + (c.active === false ? " (inactiva)" : ""));
+  opcionesSelect($("fact-clinica"), clinicas, "-- Selecciona --",
+    (c) => c.name + (c.active === false ? " (inactiva)" : ""));
   opcionesSelect($("reg-lab"), labActivos, "Sin laboratorio");
   opcionesSelect($("lab-tarifa-concepto"), labActivos);
-  pintarPerfil(); pintarInicio(); pintarHistorial(); pintarAjustes(); aplicarTarifa();
+  pintarPerfil(); pintarInicio(); pintarHistorial(); pintarFacturas(); pintarAjustes(); aplicarTarifa();
 }
 
 function registrosDelMes(mes) {
@@ -863,6 +947,884 @@ function pintarAjustes() {
   borrarSimple("[data-borrar-lab-tarifa]", "lab_tariffs", "tarifa de laboratorio");
 }
 
+// --------------------------------------------------------------- facturas
+// Motor de cálculo calcado del de la app actual (Calc.compute): mismos
+// modelos, mismo orden laboratorio/mínimo y mismos días enteros en mínimos.
+// La agenda aún no tiene pantalla en la nueva, pero si ya hay turnos en la
+// base (importados) se usan igual que en la actual; sin agenda, los días
+// salen de las fechas con registros y se pueden corregir en el repaso.
+function num(v) { const n = parseFloat(v); return isNaN(n) ? 0 : n; }
+function fechaLocal(v) {
+  if (v instanceof Date) return v;
+  const m = String(v || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(v);
+}
+function formatoFechaFactura(v, formato) {
+  const d = fechaLocal(v);
+  if (isNaN(d.getTime())) return "";
+  const dia = String(d.getDate()).padStart(2, "0");
+  const mesN = String(d.getMonth() + 1).padStart(2, "0");
+  const meses = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
+    "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  switch (formato) {
+    case "DD-MM-YYYY": return dia + "-" + mesN + "-" + d.getFullYear();
+    case "DD_MES_YYYY": return dia + " de " + meses[d.getMonth()] + " de " + d.getFullYear();
+    case "MM/DD/YYYY": return mesN + "/" + dia + "/" + d.getFullYear();
+    case "YYYY-MM-DD": return d.getFullYear() + "-" + mesN + "-" + dia;
+    default: return dia + "/" + mesN + "/" + d.getFullYear();
+  }
+}
+function plazaDeFirma(ciudad) {
+  const s = String(ciudad || "").trim();
+  if (!s) return "";
+  return s.replace(/^\d{4,5}\s*[-,]?\s*/, "").split(",")[0].trim() || s;
+}
+function numFactura(f) {
+  const bruto = String(f.number == null ? "" : f.number);
+  const digitos = bruto.match(/(\d+)\s*$/);
+  const n = digitos ? String(parseInt(digitos[1], 10)).padStart(4, "0") : bruto;
+  return (f.series ? f.series + "-" : "") + n;
+}
+function pesoAgenda(a) {
+  if (a.weight != null) return num(a.weight);
+  if (a.custom_weight != null) return num(a.custom_weight);
+  return (a.entry_type === "morning" || a.entry_type === "afternoon") ? 0.5 : 1;
+}
+function diasEnteros(clinica) {
+  return clinica.payment_type === "min_diario" || clinica.payment_type === "min_mensual";
+}
+function pesoFecha(turnos, fecha, enteros) {
+  if (enteros) return 1; // mínimos: siempre 1 día, sin medias jornadas
+  const delDia = turnos.filter((s) => s.agenda_date === fecha);
+  if (!delDia.length) return 1; // día con tratamientos pero sin agenda
+  return delDia.reduce((a, s) => a + pesoAgenda(s), 0);
+}
+// regs: ya filtrados por periodo, clínica y estado (solo los que se facturan)
+// turnos: agenda de esa clínica en el periodo, sin los días ya facturados
+function calcularFactura(clinica, regs, turnos) {
+  const enteros = diasEnteros(clinica);
+  const fechasRegs = [...new Set(regs.map((r) => r.record_date))];
+  const todas = [...new Set([...turnos.map((s) => s.agenda_date), ...fechasRegs])].sort();
+  const dias = todas.reduce((a, d) => a + pesoFecha(turnos, d, enteros), 0);
+  const diario = num(clinica.daily_rate);
+  const producido = regs.reduce((a, r) => a + num(r.earned), 0);
+  const lab = regs.reduce((a, r) => a + num(r.lab_share), 0);
+  // Orden configurable por clínica, como en la actual:
+  //  beforeMin -> base = max(producción - laboratorio, mínimo)
+  //  afterMin  -> base = max(producción, mínimo) - laboratorio
+  const antesLab = (clinica.lab_min_mode || "beforeMin") === "beforeMin";
+  let servicios;
+  if (clinica.payment_type === "fixed") {
+    servicios = dias * diario;
+  } else if (clinica.payment_type === "min_diario") {
+    servicios = todas.reduce((total, d) => {
+      const delDia = regs.filter((r) => r.record_date === d);
+      const prodDia = delDia.reduce((a, r) => a + num(r.earned), 0);
+      const labDia = delDia.reduce((a, r) => a + num(r.lab_share), 0);
+      const minDia = diario * pesoFecha(turnos, d, enteros);
+      return total + (antesLab
+        ? Math.max(prodDia - labDia, minDia) + labDia
+        : Math.max(prodDia, minDia));
+    }, 0);
+  } else if (clinica.payment_type === "min_mensual") {
+    const totalMin = dias * diario;
+    servicios = antesLab
+      ? Math.max(producido - lab, totalMin) + lab
+      : Math.max(producido, totalMin);
+  } else {
+    servicios = producido;
+  }
+  return {
+    servicios: redondea(servicios), lab: redondea(lab),
+    base: redondea(servicios - lab), dias: redondea(dias),
+    fechas: todas, producido: redondea(producido),
+    textoDias: todas.map((d) => fechaLocal(d).getDate()).join(", ")
+  };
+}
+// Desglose de una factura guardada, tolerando facturas antiguas/importadas
+// sin campos nuevos (como Calc.invoiceBreakdown de la actual).
+function desgloseFactura(f) {
+  const servicios = f.services_amount != null ? num(f.services_amount) : num(f.amount);
+  const lab = num(f.lab_amount);
+  const base = num(f.amount);
+  const irpfPct = f.irpf_rate != null ? num(f.irpf_rate) : num(perfil && perfil.irpf_rate);
+  const irpf = base * irpfPct / 100;
+  return { servicios, lab, base, irpfPct, irpf, neto: base - irpf, hayLab: lab > 0 };
+}
+function emisorDe(f) {
+  const e = (f && f.issuer && Object.keys(f.issuer).length) ? f.issuer : null;
+  if (e) return {
+    fullName: e.fullName || "", dni: e.dni || "", address: e.address || "",
+    city: e.city || "", phone: e.phone || "", emailContact: e.emailContact || "",
+    iban: e.iban || "", logo: e.logo || null,
+    footerText: e.footerText || null, totalColor: e.totalColor || null,
+    dateFormat: e.dateFormat || null
+  };
+  const p = perfil || {};
+  return {
+    fullName: p.full_name || "", dni: p.tax_id || "", address: p.address || "",
+    city: p.city || "", phone: p.phone || "", emailContact: p.contact_email || "",
+    iban: p.iban || "", logo: p.logo || null,
+    footerText: p.invoice_footer_text || null,
+    totalColor: p.invoice_total_color || null,
+    dateFormat: p.invoice_date_format || null
+  };
+}
+function mesDeFactura(f) {
+  return f.month_label || String(f.invoice_date || "").slice(0, 7);
+}
+function sinFacturarDelMes(mes, clinicaId) {
+  return registros.filter((r) => !r.invoice_id &&
+    (!mes || String(r.record_date || "").slice(0, 7) === mes) &&
+    (!clinicaId || r.clinic_id === clinicaId));
+}
+function pintarFacturas() {
+  const mes = $("fact-mes").value;
+  const clinicaId = $("fact-clinica").value;
+  const clinica = clinicas.find((c) => c.id === clinicaId);
+  const sin = sinFacturarDelMes(mes, clinicaId);
+  const normales = sin.filter((r) => (r.status || "ok") === "ok");
+  const pendientes = sin.filter((r) => r.status === "pendiente");
+  const anulados = sin.filter((r) => r.status === "anulado");
+  const neto = (arr) => arr.reduce((a, r) => a + num(r.earned) - num(r.lab_share), 0);
+  $("fact-resumen").textContent = !clinica
+    ? "Selecciona una clínica para generar su factura. Sin facturar en el periodo: " +
+      (normales.length + pendientes.length) + " tratamientos."
+    : "Sin facturar en " + clinica.name + ": " + normales.length + " normales (" +
+      euros(neto(normales)) + ")" +
+      (pendientes.length ? " · " + pendientes.length + " pendientes de validar (" +
+        euros(neto(pendientes)) + " en discusión)" : "") +
+      (anulados.length ? " · " + anulados.length + " anulados (no se facturan nunca)" : "") +
+      (clinica.series ? " · Serie " + clinica.series : " · Falta configurar la Serie en la clínica");
+  $("fact-generar-pendientes").classList.toggle("oculto",
+    !(clinica && pendientes.length > 0));
+
+  const orden = sin.slice().sort((a, b) =>
+    String(a.record_date).localeCompare(String(b.record_date)));
+  $("fact-sin-facturar").innerHTML = orden.length ? orden.map((r) => {
+    const lab = num(r.lab_share);
+    const anulado = r.status === "anulado";
+    return '<div class="linea"><div><strong class="' + (anulado ? "tachado" : "") + '">' +
+      esc(r.treatment_name || "Tratamiento") + "</strong>" +
+      (clinica ? "" : " · " + esc(r.clinic_name || "")) +
+      '<br><span class="suave">' + esc(r.record_date) + " · tarifa " + euros(r.price) +
+      " → honorarios " + euros(r.earned) +
+      (r.status === "pendiente" ? ' · <span class="etiqueta ambar">Pdte. validar</span>' : "") +
+      (anulado ? ' · <span class="etiqueta">Anulado</span>' : "") + "</span>" +
+      (lab > 0 ? '<br><span class="suave">Lab. ' + esc(r.lab_item_name || "") +
+        " → −" + euros(lab) + " lo pagas tú</span>" : "") +
+      (r.note ? '<br><span class="suave"><em>' + esc(r.note) + "</em></span>" : "") +
+      '</div><div style="text-align:right"><strong>' + euros(num(r.earned) - lab) +
+      '</strong><div class="acciones">' +
+      (anulado
+        ? '<button type="button" class="mini secundario" data-fact-estado-ok="' + esc(r.id) + '">Reactivar</button>'
+        : (r.status === "pendiente"
+            ? '<button type="button" class="mini secundario" data-fact-estado-ok="' + esc(r.id) + '">Marcar hecho</button>'
+            : '<button type="button" class="mini secundario" data-fact-estado-pendiente="' + esc(r.id) + '">Pendiente</button>') +
+          '<button type="button" class="mini secundario" data-fact-estado-anulado="' + esc(r.id) + '">Anular</button>') +
+      "</div></div></div>";
+  }).join("") : '<p class="suave">No hay tratamientos sin facturar en este periodo' +
+    (clinica ? " para " + esc(clinica.name) : "") + ".</p>";
+  for (const estado of ["ok", "pendiente", "anulado"])
+    for (const b of $("fact-sin-facturar").querySelectorAll("[data-fact-estado-" + estado + "]"))
+      b.addEventListener("click", () =>
+        cambiarEstadoRegistro(b.getAttribute("data-fact-estado-" + estado), estado));
+
+  const filtro = $("fact-estado").value;
+  const lista = facturas.filter((f) =>
+    (!mes || mesDeFactura(f) === mes) &&
+    (!clinicaId || f.clinic_id === clinicaId) &&
+    (filtro === "anuladas" ? f.voided :
+     filtro === "cobradas" ? (!f.voided && f.is_paid) :
+     filtro === "pendientes_cobro" ? (!f.voided && !f.is_paid) : true));
+  $("fact-lista").innerHTML = lista.length ? lista.map((f) => {
+    const d = desgloseFactura(f);
+    const estado = f.voided
+      ? '<span class="etiqueta">Anulada</span>'
+      : f.is_paid
+        ? '<span class="etiqueta verde">Cobrada' +
+          (f.paid_at ? " " + esc(formatoFechaFactura(f.paid_at, "DD/MM/YYYY")) : "") + "</span>"
+        : '<span class="etiqueta roja">Pendiente de cobro</span>';
+    return '<div class="tarjeta"><div class="linea"><div>' +
+      '<strong class="' + (f.voided ? "tachado" : "") + '">#' + esc(numFactura(f)) + "</strong> " +
+      estado +
+      (f.is_pending_only ? ' <span class="etiqueta ambar">solo pendientes</span>' : "") +
+      '<br><span class="suave">' + esc(f.clinic_name || "") + " · " +
+      '<strong class="' + (f.voided ? "tachado" : "") + '">' + euros(d.base) + "</strong>" +
+      (f.voided ? " → 0,00 €" : " · a percibir " + euros(d.neto)) +
+      "<br>Emisión: " + esc(formatoFechaFactura(f.invoice_date,
+        (perfil && perfil.invoice_date_format) || "DD/MM/YYYY")) +
+      (mesDeFactura(f) ? " · Periodo " + esc(mesDeFactura(f)) : "") + "</span>" +
+      (f.voided ? '<br><span class="suave">Anulada el ' +
+        esc(f.voided_at ? new Date(f.voided_at).toLocaleDateString("es-ES") : "—") +
+        (f.void_reason ? " · " + esc(f.void_reason) : "") +
+        "<br>El número " + esc(numFactura(f)) +
+        " sigue ocupado. Sus tratamientos volvieron a estar libres.</span>" : "") +
+      '</div></div><div class="rejilla2">' +
+      '<button type="button" class="secundario" data-fact-pdf="' + esc(f.id) + '">PDF</button>' +
+      '<button type="button" class="secundario" data-fact-anexo="' + esc(f.id) + '">Anexo</button>' +
+      (f.voided ? "" :
+        '<button type="button" class="secundario" data-fact-correo="' + esc(f.id) + '">Correo</button>' +
+        '<button type="button" class="secundario" data-fact-cobrada="' + esc(f.id) + '">' +
+        (f.is_paid ? "Marcar pendiente" : "Marcar cobrada") + "</button>") +
+      (f.voided
+        ? '<button type="button" class="secundario" data-fact-reactivar="' + esc(f.id) + '">Reactivar</button>' +
+          '<button type="button" data-fact-refacturar="' + esc(f.id) + '">Refacturar</button>'
+        : '<button type="button" class="peligro" data-fact-anular="' + esc(f.id) + '">Anular</button>') +
+      "</div></div>";
+  }).join("") : '<div class="tarjeta"><p class="suave">No hay facturas con ese filtro.</p></div>';
+
+  const enlaza = (atributo, fn) => {
+    for (const b of $("fact-lista").querySelectorAll("[data-fact-" + atributo + "]"))
+      b.addEventListener("click", () => {
+        const f = facturas.find((x) => x.id === b.getAttribute("data-fact-" + atributo));
+        if (f) fn(f);
+      });
+  };
+  enlaza("pdf", (f) => compartirPdf(() => pdfFactura(f), nombrePdfFactura(f)));
+  enlaza("anexo", (f) => compartirPdf(() => pdfAnexo(f), nombrePdfAnexo(f)));
+  enlaza("correo", enviarCorreoFactura);
+  enlaza("cobrada", alternarCobrada);
+  enlaza("anular", anularFactura);
+  enlaza("reactivar", reactivarFactura);
+  enlaza("refacturar", refacturar);
+}
+
+// Repaso previo a generar, como el modal de la actual: fecha, días
+// computados, incluir/excluir pendientes y ajuste manual de
+// servicios/laboratorio antes de confirmar.
+function abrirRepaso(modo) {
+  const mes = $("fact-mes").value;
+  const clinica = clinicas.find((c) => c.id === $("fact-clinica").value);
+  if (!mes) { mensaje("Elige el periodo a facturar.", "error"); return; }
+  if (!clinica) { mensaje("Selecciona una clínica.", "error"); return; }
+  if (!clinica.series) { mensaje("Falta configurar la Serie en la clínica.", "error"); return; }
+  const sin = sinFacturarDelMes(mes, clinica.id);
+  const normales = sin.filter((r) => (r.status || "ok") === "ok");
+  const pendientes = sin.filter((r) => r.status === "pendiente");
+  const elegidos = modo === "onlyPending" ? pendientes
+    : modo === "withPending" ? [...normales, ...pendientes] : normales;
+
+  // Una segunda factura del mismo mes no vuelve a cobrar los mismos días:
+  // se excluyen las fechas ya facturadas en facturas vivas de la clínica.
+  // Las anuladas liberan sus días.
+  const previas = facturas.filter((f) => f.clinic_id === clinica.id &&
+    mesDeFactura(f) === mes && !f.voided);
+  const yaFacturadas = new Set(previas.flatMap((f) =>
+    Array.isArray(f.billed_dates) ? f.billed_dates : []));
+  const avisoVieja = previas.some((f) => !f.is_pending_only &&
+    !(Array.isArray(f.billed_dates) && f.billed_dates.length));
+  const turnos = agenda.filter((s) => s.clinic_id === clinica.id &&
+    String(s.agenda_date || "").slice(0, 7) === mes && !yaFacturadas.has(s.agenda_date));
+
+  const r = calcularFactura(clinica, elegidos, turnos);
+  // En una factura solo de pendientes no se cobran días de agenda:
+  // los mínimos ya se cubrieron en la factura principal.
+  const esExtra = modo === "onlyPending";
+  repaso = {
+    modo, mes, clinicaId: clinica.id,
+    logIds: elegidos.map((x) => x.id),
+    fechasFacturadas: esExtra ? [] : r.fechas,
+    serviciosCalculados: esExtra ? r.producido : r.servicios,
+    labCalculado: r.lab, producido: r.producido,
+    diasCalculados: esExtra ? 0 : r.dias,
+    pendientes: pendientes.length,
+    netoPendientes: pendientes.reduce((a, x) => a + num(x.earned) - num(x.lab_share), 0)
+  };
+  $("repaso-titulo").textContent = esExtra
+    ? "Factura solo de pendientes" : "Generar Factura";
+  $("repaso-aviso").textContent = avisoVieja
+    ? "Ya existe una factura de este periodo sin días facturados guardados " +
+      "(creada con una versión anterior o importada). Revisa a mano el número " +
+      "de días para no duplicarlos." : "";
+  if (!$("repaso-fecha").value) $("repaso-fecha").value = hoy();
+  $("repaso-dias-bloque").classList.toggle("oculto", esExtra);
+  $("repaso-texto-dias-bloque").classList.toggle("oculto", esExtra);
+  $("repaso-dias").value = repaso.diasCalculados;
+  $("repaso-diario").value = clinica.daily_rate == null ? "" : clinica.daily_rate;
+  const orden = (clinica.lab_min_mode || "beforeMin") === "beforeMin"
+    ? "1º se resta el laboratorio y 2º se aplica el mínimo"
+    : "1º se aplica el mínimo y 2º se resta el laboratorio";
+  $("repaso-modelo").textContent =
+    clinica.payment_type === "min_diario"
+      ? "Mínimo diario aplicado día a día, en días enteros. " + orden + "."
+      : clinica.payment_type === "min_mensual"
+        ? "Mínimo mensual = días enteros × mínimo diario. " + orden +
+          ". Puedes corregir los días a mano y se recalcula."
+        : clinica.payment_type === "fixed"
+          ? "Pago fijo: días × importe diario (aquí sí cuentan las medias " +
+            "jornadas de agenda). Puedes corregir los días a mano y se recalcula."
+          : "Porcentaje puro: los días no afectan al importe.";
+  const hayPendientes = !esExtra && pendientes.length > 0;
+  $("repaso-pendientes-bloque").classList.toggle("oculto", !hayPendientes);
+  $("repaso-incluir-pendientes").checked = modo === "withPending";
+  $("repaso-pendientes-texto").textContent = "Incluir los " + pendientes.length +
+    " tratamientos pendientes de validar (" + euros(repaso.netoPendientes) + ")";
+  $("repaso-servicios").value = repaso.serviciosCalculados;
+  $("repaso-lab").value = repaso.labCalculado;
+  $("repaso-texto-dias").value = esExtra ? "" : r.textoDias;
+  $("repaso-nota").textContent = "Se facturan " + elegidos.length +
+    " tratamiento(s) de " + clinica.name + " en " + mes +
+    ". Los anulados no se incluyen nunca." +
+    (esExtra ? " Sin días de agenda: los mínimos ya se cubrieron en la factura principal." : "");
+  $("form-repaso").classList.remove("oculto");
+  pintarPreviaRepaso();
+  $("form-repaso").scrollIntoView({ block: "nearest" });
+}
+function pintarPreviaRepaso() {
+  if (!repaso) return;
+  const servicios = num($("repaso-servicios").value);
+  const lab = num($("repaso-lab").value);
+  const base = servicios - lab;
+  const irpfPct = num(perfil && perfil.irpf_rate);
+  const irpf = base * irpfPct / 100;
+  $("repaso-previa").innerHTML =
+    "Base imponible <strong>" + euros(base) + "</strong> · IRPF (" + irpfPct +
+    "%) −" + euros(irpf) + "<br>Total a percibir <strong>" + euros(base - irpf) + "</strong>";
+}
+// Corregir los días a mano recalcula servicios en fijo/mínimo mensual.
+// En mínimo diario el cálculo es día a día: el ajuste manual va en
+// «Servicios odontológicos», igual que en la actual.
+function recalcularPorDias() {
+  if (!repaso || repaso.modo === "onlyPending") return;
+  const clinica = clinicas.find((c) => c.id === repaso.clinicaId);
+  if (!clinica) return;
+  const dias = num($("repaso-dias").value);
+  const diario = num(clinica.daily_rate);
+  const lab = num($("repaso-lab").value);
+  const antesLab = (clinica.lab_min_mode || "beforeMin") === "beforeMin";
+  if (clinica.payment_type === "fixed") {
+    repaso.serviciosCalculados = redondea(dias * diario);
+    $("repaso-servicios").value = repaso.serviciosCalculados;
+  } else if (clinica.payment_type === "min_mensual") {
+    const totalMin = dias * diario;
+    repaso.serviciosCalculados = redondea(antesLab
+      ? Math.max(repaso.producido - lab, totalMin) + lab
+      : Math.max(repaso.producido, totalMin));
+    $("repaso-servicios").value = repaso.serviciosCalculados;
+  }
+  pintarPreviaRepaso();
+}
+async function confirmarFactura(ev) {
+  ev.preventDefault();
+  if (!repaso) return;
+  const clinica = clinicas.find((c) => c.id === repaso.clinicaId);
+  if (!clinica) { mensaje("Error: Clínica no válida.", "error"); return; }
+  const servicios = redondea(num($("repaso-servicios").value));
+  const lab = redondea(num($("repaso-lab").value));
+  if (repaso.logIds.length === 0 && servicios === 0 &&
+      !confirm("No hay tratamientos ni importe. ¿Generar la factura igualmente?")) return;
+  const boton = $("repaso-confirmar"); boton.disabled = true;
+  let factura = null, numero = null;
+  try {
+    // Numeración atómica por serie en servidor: el número no se reutiliza
+    // aunque la factura se anule o se restaure una copia antigua.
+    numero = await api("rpc/next_invoice_number", {
+      method: "POST", body: JSON.stringify({ p_series: clinica.series })
+    });
+    numero = parseInt(numero, 10);
+    if (!numero || numero < 1) throw new Error("numeración no válida");
+    const p = perfil || {};
+    const creadas = await api("invoices", { method: "POST", body: JSON.stringify({
+      user_id: usuario.id, clinic_id: clinica.id,
+      clinic_name: clinica.business_name || clinica.name,
+      clinic_tax_id: clinica.tax_id || null,
+      clinic_address: clinica.address || null,
+      series: clinica.series, number: String(numero),
+      invoice_date: $("repaso-fecha").value || hoy(),
+      month_label: repaso.mes,
+      billed_dates: repaso.fechasFacturadas,
+      days_text: repaso.modo === "onlyPending" ? "" : $("repaso-texto-dias").value,
+      services_amount: servicios, lab_amount: lab, amount: redondea(servicios - lab),
+      irpf_rate: p.irpf_rate == null ? null : num(p.irpf_rate),
+      is_paid: false, is_pending_only: repaso.modo === "onlyPending",
+      voided: false,
+      computed_days: repaso.modo === "onlyPending" ? 0 : num($("repaso-dias").value),
+      daily_rate: clinica.daily_rate == null ? null : num(clinica.daily_rate),
+      calculation_mode: clinica.payment_type || "percent",
+      agreed_adjustment: redondea(servicios - repaso.serviciosCalculados),
+      // Emisor e IRPF congelados: si mañana cambia el perfil, esta factura
+      // se seguirá imprimiendo como se emitió.
+      issuer: {
+        fullName: p.full_name || "", dni: p.tax_id || "", address: p.address || "",
+        city: p.city || "", phone: p.phone || "", emailContact: p.contact_email || "",
+        iban: p.iban || "", irpf: p.irpf_rate == null ? "" : p.irpf_rate,
+        logo: p.logo || null, footerText: p.invoice_footer_text || null,
+        totalColor: p.invoice_total_color || null,
+        dateFormat: p.invoice_date_format || null
+      }
+    })});
+    factura = creadas && creadas[0];
+    if (!factura) throw new Error("no se creó la factura");
+    if (repaso.logIds.length) {
+      await api("invoice_lines", { method: "POST", body: JSON.stringify(
+        repaso.logIds.map((id) => ({
+          user_id: usuario.id, invoice_id: factura.id, record_id: id
+        })))});
+      // Al facturarse, un pendiente deja de estar en discusión.
+      const enLista = repaso.logIds.map((id) => '"' + id + '"').join(",");
+      await api("records?id=in.(" + enLista + ")", {
+        method: "PATCH",
+        body: JSON.stringify({ invoice_id: factura.id, status: "ok" })
+      });
+    }
+    repaso = null;
+    $("form-repaso").classList.add("oculto");
+    mensaje("Factura " + clinica.series + "-" + String(numero).padStart(4, "0") + " generada.");
+    await cargarDatos();
+  } catch (e) {
+    // Si falló enlazar tratamientos, se retira la factura a medias para no
+    // duplicar importes; el número queda quemado en el contador (no se
+    // reutiliza, como al anular).
+    if (factura) {
+      try {
+        await api("records?invoice_id=eq." + encodeURIComponent(factura.id),
+          { method: "PATCH", body: JSON.stringify({ invoice_id: null }) });
+        await api("invoices?id=eq." + encodeURIComponent(factura.id),
+          { method: "DELETE" });
+      } catch (e2) { /* se avisa abajo */ }
+      mensaje("No se pudo completar la factura " + clinica.series + "-" +
+        String(numero).padStart(4, "0") + " (" + e.message + "). Se ha retirado " +
+        "y los tratamientos quedan sin facturar; ese número no se reutilizará. " +
+        "Revisa la lista antes de reintentar.", "error");
+      await cargarDatos().catch(() => {});
+    } else {
+      mensaje("No se pudo generar la factura: " + e.message, "error");
+    }
+  }
+  boton.disabled = false;
+}
+// ANULAR: la factura no desaparece. Queda tachada, el número sigue ocupado
+// y los tratamientos vuelven a estar libres para refacturar.
+async function anularFactura(f) {
+  if (f.voided) return;
+  if (!confirm("ANULAR la factura " + numFactura(f) +
+      "\n\n· Se queda en la lista marcada como ANULADA (no desaparece)." +
+      "\n· El número " + numFactura(f) + " sigue ocupado: no se reutiliza." +
+      "\n· Sus tratamientos y días vuelven a estar disponibles para facturar." +
+      "\n\n¿Continuar?")) return;
+  const motivo = prompt("Motivo de la anulación (opcional, queda guardado):") || "";
+  try {
+    await api("records?invoice_id=eq." + encodeURIComponent(f.id),
+      { method: "PATCH", body: JSON.stringify({ invoice_id: null }) });
+    await api("invoices?id=eq." + encodeURIComponent(f.id), {
+      method: "PATCH", body: JSON.stringify({
+        voided: true, voided_at: new Date().toISOString(),
+        void_reason: motivo || null, is_paid: false, paid_at: null
+      })});
+    mensaje("Factura " + numFactura(f) + " anulada. Sus tratamientos están libres para refacturar.");
+    await cargarDatos();
+  } catch (e) { mensaje("No se pudo anular: " + e.message, "error"); }
+}
+async function reactivarFactura(f) {
+  if (!confirm("¿Reactivar la factura " + numFactura(f) + "?\n\n" +
+      "OJO: sus tratamientos se liberaron al anularla. Si ya los has facturado " +
+      "en otra factura, tendrás el importe duplicado. Revísalo después.")) return;
+  try {
+    await api("invoices?id=eq." + encodeURIComponent(f.id), {
+      method: "PATCH",
+      body: JSON.stringify({ voided: false, voided_at: null, void_reason: null })
+    });
+    mensaje("Factura " + numFactura(f) + " reactivada.");
+    await cargarDatos();
+  } catch (e) { mensaje("No se pudo reactivar: " + e.message, "error"); }
+}
+function refacturar(f) {
+  // Tras anular, los tratamientos están libres: se abre el repaso del mismo
+  // periodo y clínica para emitir la factura nueva (número nuevo).
+  $("fact-mes").value = mesDeFactura(f) || mesActual();
+  if (f.clinic_id) $("fact-clinica").value = f.clinic_id;
+  pintarFacturas();
+  abrirRepaso("normal");
+}
+async function alternarCobrada(f) {
+  try {
+    if (f.is_paid) {
+      if (!confirm("¿Marcar la factura " + numFactura(f) +
+          " como pendiente de cobro otra vez?")) return;
+      await api("invoices?id=eq." + encodeURIComponent(f.id), {
+        method: "PATCH", body: JSON.stringify({ is_paid: false, paid_at: null })
+      });
+      mensaje("Factura " + numFactura(f) + " marcada pendiente de cobro.");
+    } else {
+      const fecha = prompt("Fecha de cobro (AAAA-MM-DD):", hoy());
+      if (fecha === null) return;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha.trim())) {
+        mensaje("Fecha de cobro no válida: usa AAAA-MM-DD.", "error"); return;
+      }
+      await api("invoices?id=eq." + encodeURIComponent(f.id), {
+        method: "PATCH",
+        body: JSON.stringify({ is_paid: true, paid_at: fecha.trim() })
+      });
+      mensaje("Factura " + numFactura(f) + " marcada cobrada el " +
+        formatoFechaFactura(fecha.trim(), "DD/MM/YYYY") + ".");
+    }
+    await cargarDatos();
+  } catch (e) { mensaje("No se pudo cambiar el cobro: " + e.message, "error"); }
+}
+function enviarCorreoFactura(f) {
+  const clinica = clinicas.find((c) => c.id === f.clinic_id);
+  if (!clinica || !clinica.email) {
+    mensaje("Esta clínica no tiene email configurado.", "error"); return;
+  }
+  const plantilla = (perfil && perfil.email_template) ||
+    "Hola,\n\nAdjunto factura {numero} de {mes}.\n\nSaludos,\n{emisor}";
+  const mes = mesDeFactura(f);
+  const [anio, mesN] = mes.split("-");
+  const nombreMes = mesN
+    ? new Date(Number(anio), Number(mesN) - 1)
+        .toLocaleString("es-ES", { month: "long" }) : mes;
+  const rellena = (s, k, v) => s.split(k).join(v);
+  let cuerpo = plantilla;
+  cuerpo = rellena(cuerpo, "{numero}", numFactura(f));
+  cuerpo = rellena(cuerpo, "{mes}", nombreMes);
+  cuerpo = rellena(cuerpo, "{anio}", anio || "");
+  cuerpo = rellena(cuerpo, "{clinica}", clinica.name);
+  cuerpo = rellena(cuerpo, "{emisor}", (perfil && perfil.full_name) || "Odontólogo");
+  const asunto = "Factura " + numFactura(f);
+  window.open("mailto:" + clinica.email + "?subject=" + encodeURIComponent(asunto) +
+    "&body=" + encodeURIComponent(cuerpo), "_self");
+  mensaje("Abriendo correo... Recuerda adjuntar los PDF manualmente.");
+}
+
+// PDF calcado del de la actual (mismo dibujo, colores y posiciones), con
+// jsPDF + AutoTable por CDN. Compartir si el móvil sabe, descargar si no.
+function nombrePdfFactura(f) {
+  return "Factura_" + numFactura(f) + (f.voided ? "_ANULADA" : "") + ".pdf";
+}
+function nombrePdfAnexo(f) { return "Anexo_Factura_" + numFactura(f) + ".pdf"; }
+async function compartirPdf(crearDoc, nombre) {
+  let doc;
+  try { doc = crearDoc(); }
+  catch (e) { mensaje("No se pudo generar el PDF: " + e.message, "error"); return; }
+  if (!doc) return;
+  const blob = doc.output("blob");
+  const fichero = new File([blob], nombre, { type: "application/pdf" });
+  if (navigator.canShare && navigator.canShare({ files: [fichero] })) {
+    try {
+      await navigator.share({ files: [fichero], title: nombre });
+      mensaje(nombre + " compartido.");
+      return;
+    } catch (e) {
+      if (e && e.name === "AbortError") return; // cancelar no descarga nada
+    }
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = nombre; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  mensaje(nombre + " descargado.");
+}
+function nuevoDocPdf() {
+  if (!window.jspdf || !window.jspdf.jsPDF) {
+    mensaje("Error: Librería PDF no cargada. Revisa la conexión y prueba otra vez.", "error");
+    return null;
+  }
+  return new window.jspdf.jsPDF();
+}
+function cabeceraPdf(doc, f, titulo) {
+  const oscuro = [30, 41, 59], claro = [100, 116, 139], acento = [126, 34, 206];
+  const em = emisorDe(f);
+  const formato = em.dateFormat || (perfil && perfil.invoice_date_format) || "DD/MM/YYYY";
+  const logo = em.logo || (perfil && perfil.logo);
+  if (logo) {
+    try {
+      const props = doc.getImageProperties(logo);
+      let w = props.width, h = props.height;
+      if (w > 50) { h = 50 * h / w; w = 50; }
+      if (h > 30) { w = 30 * w / h; h = 30; }
+      doc.addImage(logo, props.fileType, 15, 15, w, h);
+    } catch (e) { /* logo ilegible: sigue sin él, como en la actual */ }
+  } else {
+    doc.setFontSize(22); doc.setTextColor(...acento); doc.setFont(undefined, "bold");
+    doc.text("DeniDental", 15, 25);
+  }
+  doc.setFontSize(titulo === "FACTURA" ? 24 : 22);
+  doc.setTextColor(...oscuro); doc.setFont(undefined, "bold");
+  doc.text(titulo, 195, 25, { align: "right" });
+  doc.setFontSize(10); doc.setTextColor(...claro); doc.setFont(undefined, "normal");
+  doc.text(titulo === "FACTURA"
+    ? "Nº " + numFactura(f)
+    : "Factura asoc.: Nº " + numFactura(f), 195, 32, { align: "right" });
+  doc.text("Fecha: " + formatoFechaFactura(f.invoice_date, formato), 195, 37,
+    { align: "right" });
+
+  const yInfo = 60;
+  doc.setFontSize(9); doc.setTextColor(...claro); doc.text("EMISOR", 15, yInfo - 5);
+  doc.setFontSize(10); doc.setTextColor(...oscuro); doc.setFont(undefined, "bold");
+  const nombreEmisor = doc.splitTextToSize(em.fullName || "Nombre Profesional", 85);
+  doc.text(nombreEmisor, 15, yInfo);
+  let yEmisor = yInfo + nombreEmisor.length * 5;
+  doc.setFontSize(10); doc.setFont(undefined, "normal"); doc.setTextColor(...claro);
+  doc.text(em.dni || "", 15, yEmisor); yEmisor += 5;
+  doc.text(em.address || "", 15, yEmisor); yEmisor += 5;
+  doc.text(em.city || "", 15, yEmisor); yEmisor += 5;
+  doc.text(em.phone || "", 15, yEmisor); yEmisor += 5;
+  if (em.emailContact) { doc.text(em.emailContact, 15, yEmisor); yEmisor += 5; }
+
+  doc.setFontSize(9); doc.setTextColor(150, 150, 150);
+  doc.text(titulo === "FACTURA" ? "FACTURAR A:" : "CLÍNICA:", 110, yInfo - 5);
+  doc.setFontSize(11); doc.setTextColor(...oscuro); doc.setFont(undefined, "bold");
+  const nombreCliente = doc.splitTextToSize(f.clinic_name || "Clínica", 85);
+  doc.text(nombreCliente, 110, yInfo);
+  let yCliente = yInfo + nombreCliente.length * 5;
+  doc.setFontSize(10); doc.setFont(undefined, "normal"); doc.setTextColor(...claro);
+  doc.text(f.clinic_tax_id || "", 110, yCliente); yCliente += 5;
+  const dirCliente = doc.splitTextToSize(f.clinic_address || "", 85);
+  doc.text(dirCliente, 110, yCliente); yCliente += dirCliente.length * 5;
+  return { em, formato, inicioTabla: Math.max(yEmisor, yCliente) + 15 };
+}
+function pdfFactura(f) {
+  const doc = nuevoDocPdf();
+  if (!doc) return null;
+  const oscuro = [30, 41, 59], claro = [100, 116, 139];
+  const { em, inicioTabla } = cabeceraPdf(doc, f, "FACTURA");
+  const d = desgloseFactura(f);
+  const fecha = fechaLocal(f.invoice_date);
+  const [anio, mesN] = mesDeFactura(f).split("-");
+  const nombreMes = mesN
+    ? new Date(Number(anio), Number(mesN) - 1)
+        .toLocaleString("es-ES", { month: "long" }) : "";
+  const cuerpo = [["Servicios odontológicos - " + nombreMes + " " + (anio || ""),
+    d.servicios.toFixed(2) + " €"]];
+  if (f.days_text) cuerpo.push(["Días trabajados: " + f.days_text, ""]);
+  // El laboratorio sale una sola vez, abajo, en el bloque de totales.
+  doc.autoTable({
+    startY: inicioTabla,
+    head: [["CONCEPTO", "IMPORTE"]],
+    body: cuerpo,
+    theme: "plain",
+    headStyles: { fillColor: [255, 255, 255], textColor: claro, fontSize: 9,
+      fontStyle: "bold", lineWidth: 0 },
+    bodyStyles: { textColor: oscuro, fontSize: 10, cellPadding: 4 },
+    columnStyles: { 0: { cellWidth: 140 }, 1: { halign: "right", fontStyle: "bold" } },
+    didDrawPage: (datos) => {
+      doc.setDrawColor(226, 232, 240); doc.setLineWidth(0.5);
+      doc.line(15, inicioTabla - 1, 195, inicioTabla - 1);
+      doc.line(15, datos.cursor.y, 195, datos.cursor.y);
+    }
+  });
+
+  let y = doc.lastAutoTable.finalY + 14;
+  const filaTotal = (etiqueta, valor, color, negrita) => {
+    doc.setFontSize(10); doc.setFont(undefined, negrita ? "bold" : "normal");
+    doc.setTextColor(...claro);
+    doc.text(etiqueta, 150, y, { align: "right" });
+    doc.setTextColor(...(color || oscuro));
+    doc.text(valor, 195, y, { align: "right" });
+    y += 6;
+  };
+  if (d.hayLab) {
+    filaTotal("Servicios odontológicos", d.servicios.toFixed(2) + " €");
+    filaTotal("Gastos de laboratorio", "-" + d.lab.toFixed(2) + " €", [220, 38, 38]);
+    doc.setDrawColor(226, 232, 240); doc.setLineWidth(0.3);
+    doc.line(150, y - 4, 195, y - 4);
+    y += 1;
+  }
+  filaTotal("Base Imponible", d.base.toFixed(2) + " €", oscuro, true);
+  filaTotal("Retenciones IRPF (" + d.irpfPct + "%)",
+    "-" + d.irpf.toFixed(2) + " €", [220, 38, 38]);
+
+  // TOTAL A PERCIBIR siempre en la misma altura, con el color del perfil
+  // (congelado en la factura si lo hay).
+  const Y_TOTAL = 238;
+  const colorTotal = em.totalColor ||
+    (perfil && perfil.invoice_total_color) || "#7e22ce";
+  doc.setFillColor(246, 243, 252);
+  doc.roundedRect(110, Y_TOTAL - 9, 85, 15, 2, 2, "F");
+  doc.setFont(undefined, "bold"); doc.setTextColor(colorTotal);
+  doc.setFontSize(10); doc.text("TOTAL A PERCIBIR", 115, Y_TOTAL, { align: "left" });
+  doc.setFontSize(14);
+  doc.text(d.neto.toFixed(2) + " €", 191, Y_TOTAL + 0.5, { align: "right" });
+
+  doc.setFontSize(8); doc.setFont(undefined, "italic"); doc.setTextColor(...claro);
+  const pie = em.footerText || (perfil && perfil.invoice_footer_text) ||
+    "Operación exenta de IVA conforme al art. 20.Uno.3º de la Ley 37/1992";
+  doc.text(doc.splitTextToSize(pie, 180), 15, Y_TOTAL + 14);
+
+  const pieY = 270;
+  const plaza = plazaDeFirma(em.city);
+  doc.setFontSize(9); doc.setTextColor(...oscuro); doc.setFont(undefined, "normal");
+  doc.text((plaza ? plaza + ", a " : "A ") + fecha.getDate() + " de " +
+    fecha.toLocaleString("es-ES", { month: "long" }) + " de " + fecha.getFullYear(),
+    15, pieY);
+  doc.setFontSize(8); doc.setTextColor(...claro);
+  doc.text("Forma de pago:", 15, pieY + 6);
+  doc.setTextColor(...oscuro);
+  doc.text("Transferencia bancaria a IBAN: " + (em.iban || "Pendiente configurar"),
+    15, pieY + 11);
+
+  // Marca ANULADA atravesando la página, como en la actual.
+  if (f.voided) {
+    if (doc.setGState && doc.GState) doc.setGState(new doc.GState({ opacity: 0.18 }));
+    doc.setTextColor(220, 38, 38); doc.setFontSize(70); doc.setFont(undefined, "bold");
+    doc.text("ANULADA", 105, 150, { align: "center", angle: 35 });
+    if (doc.setGState && doc.GState) doc.setGState(new doc.GState({ opacity: 1 }));
+    doc.setFontSize(9); doc.setFont(undefined, "normal"); doc.setTextColor(220, 38, 38);
+    doc.text("FACTURA ANULADA" +
+      (f.voided_at ? " el " + new Date(f.voided_at).toLocaleDateString("es-ES") : "") +
+      (f.void_reason ? " — " + f.void_reason : ""), 105, 45, { align: "center" });
+  }
+  return doc;
+}
+function registrosDeFactura(f) {
+  const enlazados = registros.filter((r) => r.invoice_id === f.id);
+  if (enlazados.length) return enlazados;
+  // Anulada (o reactivada tras liberar): el detalle histórico queda en
+  // invoice_lines, así el anexo sigue cuadrando con la factura.
+  const ids = new Set(lineasFactura
+    .filter((l) => l.invoice_id === f.id).map((l) => l.record_id));
+  return registros.filter((r) => ids.has(r.id));
+}
+function pdfAnexo(f) {
+  const doc = nuevoDocPdf();
+  if (!doc) return null;
+  const oscuro = [30, 41, 59], claro = [100, 116, 139], acento = [126, 34, 206];
+  const { em, inicioTabla } = cabeceraPdf(doc, f, "ANEXO");
+  const d = desgloseFactura(f);
+  const clinica = clinicas.find((c) => c.id === f.clinic_id);
+  doc.setFontSize(12); doc.setTextColor(...oscuro); doc.setFont(undefined, "bold");
+  doc.text("Desglose de Tratamientos Realizados", 15, inicioTabla - 3);
+
+  const regs = registrosDeFactura(f).slice()
+    .sort((a, b) => fechaLocal(a.record_date) - fechaLocal(b.record_date));
+  const hayLab = regs.some((r) => num(r.lab_share) > 0) || d.hayLab;
+  const N_COLS = hayLab ? 8 : 7;
+  const esMinDiario = clinica
+    ? clinica.payment_type === "min_diario"
+    : f.calculation_mode === "min_diario";
+  const minDia = clinica && clinica.daily_rate != null
+    ? num(clinica.daily_rate) : num(f.daily_rate);
+  const labAntesDelMin = !clinica || (clinica.lab_min_mode || "beforeMin") === "beforeMin";
+
+  const porDia = {};
+  for (const r of regs) (porDia[r.record_date] = porDia[r.record_date] || []).push(r);
+  const filas = [], filasSubtotal = [], filasMinimo = [];
+  for (const dia of Object.keys(porDia).sort()) {
+    for (const r of porDia[dia]) {
+      const baseOdont = num(r.earned) - num(r.extra);
+      const lab = num(r.lab_share);
+      const notas = [r.note || "",
+        r.lab_item_name ? "Lab: " + r.lab_item_name : ""]
+        .filter(Boolean).join(" · ") || "-";
+      const fila = [
+        fechaLocal(r.record_date)
+          .toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit" }),
+        r.treatment_name || "", notas,
+        num(r.price).toFixed(2) + " €",
+        baseOdont.toFixed(2) + " €",
+        num(r.extra).toFixed(2) + " €"
+      ];
+      if (hayLab) fila.push(lab > 0 ? "-" + lab.toFixed(2) + " €" : "-");
+      fila.push((num(r.earned) - lab).toFixed(2) + " €");
+      filas.push(fila);
+    }
+    // Subtotal del día; si hay mínimo diario y no se alcanza, se dice.
+    const prod = porDia[dia].reduce((a, r) => a + num(r.earned), 0);
+    const labDia = porDia[dia].reduce((a, r) => a + num(r.lab_share), 0);
+    let neto = prod - labDia, aplicaMin = false;
+    if (esMinDiario && minDia > 0) {
+      if (labAntesDelMin) {
+        aplicaMin = (prod - labDia) < minDia;
+        neto = Math.max(prod - labDia, minDia);
+      } else {
+        aplicaMin = prod < minDia;
+        neto = Math.max(prod, minDia) - labDia;
+      }
+    }
+    const fechaTxt = fechaLocal(dia)
+      .toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit" });
+    const etiqueta = aplicaMin
+      ? "Subtotal " + fechaTxt + " — no se alcanza el mínimo (" +
+        (prod - labDia).toFixed(2) + " €): se aplica la tarifa mínima pactada de " +
+        minDia.toFixed(2) + " €"
+      : "Subtotal " + fechaTxt;
+    if (aplicaMin) filasMinimo.push(filas.length);
+    filasSubtotal.push(filas.length);
+    filas.push([
+      { content: etiqueta, colSpan: N_COLS - 1,
+        styles: { halign: "right", fontStyle: "bold" } },
+      { content: neto.toFixed(2) + " €",
+        styles: { halign: "right", fontStyle: "bold" } }
+    ]);
+  }
+  const cabecera = hayLab
+    ? [["FECHA", "TRATAMIENTO", "NOTAS", "TARIFA", "BASE %", "EXTRA", "LAB.", "TOTAL"]]
+    : [["FECHA", "TRATAMIENTO", "NOTAS", "TARIFA", "BASE %", "EXTRA", "TOTAL"]];
+  const filaVacia = [hayLab
+    ? ["-", "Sin registros detallados (Pago Fijo o sin datos)", "-", "-", "-", "-", "-", "-"]
+    : ["-", "Sin registros detallados (Pago Fijo o sin datos)", "-", "-", "-", "-", "-"]];
+  doc.autoTable({
+    startY: inicioTabla + 2,
+    head: cabecera,
+    body: filas.length ? filas : filaVacia,
+    theme: "grid",
+    headStyles: { fillColor: acento, textColor: 255, fontSize: 8, halign: "center" },
+    bodyStyles: { textColor: oscuro, fontSize: 8 },
+    columnStyles: hayLab ? {
+      0: { cellWidth: 14, halign: "center" }, 1: { cellWidth: 36 },
+      2: { cellWidth: 36 }, 3: { halign: "right", cellWidth: 18 },
+      4: { halign: "right", cellWidth: 18 }, 5: { halign: "right", cellWidth: 16 },
+      6: { halign: "right", cellWidth: 18 },
+      7: { halign: "right", fontStyle: "bold", cellWidth: 20 }
+    } : {
+      0: { cellWidth: 15, halign: "center" }, 1: { cellWidth: 40 },
+      2: { cellWidth: 45 }, 3: { halign: "right", cellWidth: 20 },
+      4: { halign: "right", cellWidth: 20 }, 5: { halign: "right", cellWidth: 20 },
+      6: { halign: "right", fontStyle: "bold", cellWidth: 20 }
+    },
+    styles: { overflow: "linebreak" },
+    didParseCell: (datos) => {
+      if (datos.section !== "body") return;
+      if (filasMinimo.indexOf(datos.row.index) >= 0) {
+        datos.cell.styles.fillColor = [254, 243, 199];
+        datos.cell.styles.textColor = [146, 64, 14];
+      } else if (filasSubtotal.indexOf(datos.row.index) >= 0) {
+        datos.cell.styles.fillColor = [241, 245, 249];
+        datos.cell.styles.textColor = [30, 41, 59];
+      }
+    }
+  });
+
+  // Totales del anexo, cuadrando siempre con la factura.
+  let y = doc.lastAutoTable.finalY + 15;
+  if (y > 250) { doc.addPage(); y = 20; }
+  const sumaLineas = regs.reduce((a, r) => a + num(r.earned), 0);
+  const ajuste = d.servicios - sumaLineas;
+  const fila = (etiqueta, valor, color) => {
+    doc.setFontSize(10); doc.setFont(undefined, "normal");
+    doc.setTextColor(...claro);
+    doc.text(etiqueta, 140, y, { align: "right" });
+    doc.setTextColor(...(color || oscuro));
+    doc.text(valor, 195, y, { align: "right" });
+    y += 6;
+  };
+  fila("Suma de tratamientos", sumaLineas.toFixed(2) + " €");
+  if (Math.abs(ajuste) >= 0.01) {
+    fila(ajuste > 0
+      ? (esMinDiario ? "Ajuste por mínimos garantizados"
+                     : "Ajuste acordado (mínimo/pactado)")
+      : "Ajuste acordado (negociado)",
+      (ajuste > 0 ? "+" : "-") + Math.abs(ajuste).toFixed(2) + " €",
+      ajuste > 0 ? [21, 128, 61] : [220, 38, 38]);
+    fila("Servicios odontológicos", d.servicios.toFixed(2) + " €");
+  }
+  if (d.hayLab)
+    fila("Gastos de laboratorio", "-" + d.lab.toFixed(2) + " €", [220, 38, 38]);
+  doc.setDrawColor(226, 232, 240); doc.line(140, y - 2, 195, y - 2);
+  y += 1;
+  fila("Base Imponible", d.base.toFixed(2) + " €");
+  fila("Retenciones IRPF (" + d.irpfPct + "%)",
+    "-" + d.irpf.toFixed(2) + " €", [220, 38, 38]);
+  doc.setDrawColor(226, 232, 240); doc.line(140, y - 2, 195, y - 2);
+  const colorTotal = em.totalColor ||
+    (perfil && perfil.invoice_total_color) || "#7e22ce";
+  doc.setFontSize(14); doc.setTextColor(colorTotal); doc.setFont(undefined, "bold");
+  doc.text("TOTAL NETO", 140, y + 8, { align: "right" });
+  doc.text(d.neto.toFixed(2) + " €", 195, y + 8, { align: "right" });
+  return doc;
+}
+
 // --------------------------------------------------------------- registrar
 function clinicaElegida() { return clinicas.find((c) => c.id === $("reg-clinica").value); }
 function aplicarTarifa() {
@@ -998,13 +1960,14 @@ async function entrarConSesion(s) {
   $("quien").textContent = datos.email || "(sin correo)";
   $("inicio-mes").value = mesActual();
   $("hist-mes").value = mesActual();
+  $("fact-mes").value = mesActual();
   $("reg-fecha").value = hoy();
   mostrar("vista-app");
   try { await cargarDatos(); }
   catch (e) { mensaje("No se pudieron cargar los datos: " + e.message, "error"); }
 }
 function cambiarTab(tab) {
-  for (const t of ["inicio", "registrar", "historial", "ajustes"])
+  for (const t of ["inicio", "registrar", "historial", "facturas", "ajustes"])
     $("tab-" + t).classList.toggle("oculto", t !== tab);
   for (const b of $("nav-tabs").querySelectorAll("button"))
     b.classList.toggle("activa", b.getAttribute("data-tab") === tab);
@@ -1118,6 +2081,23 @@ $("hist-mes").addEventListener("change", pintarHistorial);
 $("hist-clinica").addEventListener("change", pintarHistorial);
 $("hist-estado").addEventListener("change", pintarHistorial);
 $("hist-busca").addEventListener("input", pintarHistorial);
+$("fact-mes").addEventListener("change", pintarFacturas);
+$("fact-clinica").addEventListener("change", pintarFacturas);
+$("fact-estado").addEventListener("change", pintarFacturas);
+$("fact-generar").addEventListener("click", () => abrirRepaso("normal"));
+$("fact-generar-pendientes").addEventListener("click", () => abrirRepaso("onlyPending"));
+$("repaso-incluir-pendientes").addEventListener("change", (ev) => {
+  const fecha = $("repaso-fecha").value;
+  abrirRepaso(ev.target.checked ? "withPending" : "normal");
+  if (fecha) $("repaso-fecha").value = fecha;
+});
+$("repaso-dias").addEventListener("input", recalcularPorDias);
+for (const id of ["repaso-servicios", "repaso-lab"])
+  $(id).addEventListener("input", pintarPreviaRepaso);
+$("repaso-cancelar").addEventListener("click", () => {
+  repaso = null; $("form-repaso").classList.add("oculto");
+});
+$("form-repaso").addEventListener("submit", confirmarFactura);
 $("reg-clinica").addEventListener("change", aplicarTarifa);
 $("reg-lab").addEventListener("change", aplicarTarifaLab);
 $("reg-tratamiento").addEventListener("change", aplicarTarifa);

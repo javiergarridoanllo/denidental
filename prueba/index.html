@@ -47,6 +47,13 @@
   nav button.activa { color:var(--acento); }
   .previa { margin-top:1rem; font-size:1.05rem; }
   .previa strong { color:var(--acento); }
+  .acciones { display:flex; gap:.4rem; flex-wrap:wrap; justify-content:flex-end; margin-top:.4rem; }
+  .aviso-campo { font-size:.82rem; margin:.25rem 0 0; color:#fbbf24; }
+  .aviso-campo.ok { color:#86efac; }
+  .check { display:flex; gap:.5rem; align-items:center; font-weight:600; }
+  .check input { width:auto; }
+  .tachado { text-decoration:line-through; opacity:.65; }
+  img.logo { max-height:3.5rem; max-width:10rem; background:#fff; border-radius:.4rem; padding:.2rem; }
 </style>
 </head>
 <body>
@@ -107,6 +114,7 @@
           <div><div class="num" id="total-honorarios">0 €</div><div class="suave">Honorarios</div></div>
         </div>
       </div>
+      <p class="suave" id="inicio-lab"></p>
       <div class="tarjeta" id="inicio-clinicas"></div>
     </div>
 
@@ -128,8 +136,18 @@
         </div>
         <label for="reg-extra">Extra (€)</label>
         <input id="reg-extra" type="number" step="0.01" value="0">
+        <div class="fila">
+          <div><label for="reg-lab">Laboratorio</label>
+            <select id="reg-lab"><option value="">Sin laboratorio</option></select></div>
+          <div><label for="reg-lab-coste">Coste total lab. (€)</label>
+            <input id="reg-lab-coste" type="number" step="0.01" min="0" value="0"></div>
+        </div>
+        <p class="suave" id="reg-lab-ultima"></p>
+        <label for="reg-nota">Nota (motivo si queda pendiente; nunca datos de pacientes)</label>
+        <input id="reg-nota" type="text">
         <p class="previa">Honorarios: <strong id="reg-previa">0 €</strong>
           <span class="suave" id="reg-porcentaje"></span></p>
+        <p class="suave" id="reg-desglose"></p>
         <button type="submit">Guardar tratamiento</button>
       </form>
       <p class="suave">Si no hay clínicas o tratamientos, créalos en Ajustes. Nunca escribas datos de pacientes.</p>
@@ -142,21 +160,149 @@
           <div><label for="hist-mes">Mes</label><input id="hist-mes" type="month"></div>
           <div><label for="hist-clinica">Clínica</label><select id="hist-clinica"></select></div>
         </div>
+        <label for="hist-busca">Buscar</label>
+        <input id="hist-busca" type="search"
+               placeholder="Tratamiento, clínica, importe, laboratorio, nota, fecha…">
+        <label for="hist-estado">Filtro</label>
+        <select id="hist-estado">
+          <option value="todos">Todos</option>
+          <option value="pendientes">Pendientes</option>
+          <option value="anulados">Anulados</option>
+          <option value="sin_facturar">Sin facturar</option>
+        </select>
+        <p class="suave" id="hist-resumen"></p>
       </div>
+      <form id="form-editar" class="tarjeta oculto">
+        <strong>Editar registro</strong>
+        <p class="suave" id="editar-clinica"></p>
+        <input id="editar-id" type="hidden">
+        <div class="fila">
+          <div><label for="editar-fecha">Fecha</label><input id="editar-fecha" type="date" required></div>
+          <div><label for="editar-estado">Estado</label>
+            <select id="editar-estado">
+              <option value="ok">Hecho</option>
+              <option value="pendiente">Pendiente</option>
+              <option value="anulado">Anulado</option>
+            </select></div>
+        </div>
+        <label for="editar-tratamiento">Tratamiento</label>
+        <select id="editar-tratamiento" required></select>
+        <div class="fila">
+          <div><label for="editar-precio">Precio (€)</label><input id="editar-precio" type="number" step="0.01" min="0" required></div>
+          <div><label for="editar-descuento">Descuento (%)</label><input id="editar-descuento" type="number" step="0.01" min="0" max="100" value="0"></div>
+        </div>
+        <label for="editar-extra">Extra (€)</label>
+        <input id="editar-extra" type="number" step="0.01" value="0">
+        <div class="fila">
+          <div><label for="editar-lab">Laboratorio</label>
+            <select id="editar-lab"><option value="">Sin laboratorio</option></select></div>
+          <div><label for="editar-lab-coste">Coste total lab. (€)</label>
+            <input id="editar-lab-coste" type="number" step="0.01" min="0" value="0"></div>
+        </div>
+        <label for="editar-nota">Nota (nunca datos de pacientes)</label>
+        <input id="editar-nota" type="text">
+        <p class="previa">Honorarios: <strong id="editar-previa">0 €</strong>
+          <span class="suave" id="editar-porcentaje"></span></p>
+        <p class="suave" id="editar-desglose"></p>
+        <button type="submit">Guardar cambios</button>
+        <button type="button" class="secundario" id="editar-cancelar">Cancelar</button>
+      </form>
       <div class="tarjeta" id="hist-lista"></div>
     </div>
 
     <div id="tab-ajustes" class="oculto">
       <h2>Ajustes</h2>
 
+      <form id="form-perfil" class="tarjeta">
+        <strong>Datos fiscales (perfil)</strong>
+        <label for="perfil-nombre">Nombre</label>
+        <input id="perfil-nombre">
+        <label for="perfil-nif">NIF</label>
+        <input id="perfil-nif">
+        <p class="aviso-campo" id="perfil-nif-aviso"></p>
+        <label for="perfil-direccion">Dirección</label>
+        <input id="perfil-direccion">
+        <div class="fila">
+          <div><label for="perfil-ciudad">CP / Ciudad</label><input id="perfil-ciudad"></div>
+          <div><label for="perfil-irpf">% IRPF</label>
+            <input id="perfil-irpf" type="number" step="0.01" min="0" max="100"></div>
+        </div>
+        <label for="perfil-iban">IBAN</label>
+        <input id="perfil-iban">
+        <p class="aviso-campo" id="perfil-iban-aviso"></p>
+        <p class="suave">NIF e IBAN solo se guardan en tu perfil de la base de
+          datos si los escribes aquí; déjalos en blanco si prefieres que sigan
+          solo en la app de siempre.</p>
+        <div class="fila">
+          <div><label for="perfil-telefono">Teléfono</label><input id="perfil-telefono" type="tel"></div>
+          <div><label for="perfil-email">Email de contacto</label><input id="perfil-email" type="email"></div>
+        </div>
+        <label for="perfil-formato-fecha">Formato de fecha (facturas)</label>
+        <select id="perfil-formato-fecha">
+          <option value="DD/MM/YYYY">Día/Mes/Año (10/04/2026)</option>
+          <option value="DD-MM-YYYY">Día-Mes-Año (10-04-2026)</option>
+          <option value="DD_MES_YYYY">Texto formal (10 de abril de 2026)</option>
+          <option value="MM/DD/YYYY">Mes/Día/Año (04/10/2026)</option>
+          <option value="YYYY-MM-DD">Internacional (2026-04-10)</option>
+        </select>
+        <label for="perfil-pie">Texto pie de factura (IVA)</label>
+        <input id="perfil-pie"
+               placeholder="Operación exenta de IVA conforme al art. 20.Uno.3º de la Ley 37/1992">
+        <label for="perfil-color">Color «Total a percibir»</label>
+        <input id="perfil-color" type="color" value="#7e22ce">
+        <label for="perfil-logo">Logo corporativo</label>
+        <div id="perfil-logo-actual"></div>
+        <input id="perfil-logo" type="file" accept="image/*">
+        <button type="button" class="secundario oculto" id="perfil-logo-quitar">Quitar logo</button>
+        <label for="perfil-plantilla">Plantilla de correo</label>
+        <p class="suave">Variables: {numero}, {mes}, {anio}, {clinica}, {emisor}</p>
+        <textarea id="perfil-plantilla" rows="5"></textarea>
+        <button type="submit">Guardar perfil</button>
+      </form>
+
       <form id="form-clinica" class="tarjeta">
         <strong>Clínica</strong>
         <input id="clinica-id" type="hidden">
         <label for="clinica-nombre">Nombre</label>
         <input id="clinica-nombre" required>
-        <label for="clinica-porcentaje">Porcentaje que ganas (%)</label>
-        <input id="clinica-porcentaje" type="number" step="0.01" min="0" max="100" required>
+        <label for="clinica-razon">Razón social (para factura)</label>
+        <input id="clinica-razon">
+        <label for="clinica-email">Email</label>
+        <input id="clinica-email" type="email">
+        <label for="clinica-modelo">Modelo de cobro</label>
+        <select id="clinica-modelo">
+          <option value="percent">Porcentaje (%)</option>
+          <option value="fixed">Fijo por día</option>
+          <option value="min_diario">Mínimo diario</option>
+          <option value="min_mensual">Mínimo mensual</option>
+        </select>
+        <div class="fila">
+          <div><label for="clinica-porcentaje">Porcentaje que ganas (%)</label>
+            <input id="clinica-porcentaje" type="number" step="0.01" min="0" max="100"></div>
+          <div><label for="clinica-diario">Fijo / mínimo diario (€)</label>
+            <input id="clinica-diario" type="number" step="0.01" min="0"></div>
+        </div>
+        <label for="clinica-teorico">% teórico (clínicas de pago fijo)</label>
+        <input id="clinica-teorico" type="number" step="0.01" min="0" max="100">
+        <label for="clinica-lab-modo">Orden del laboratorio y el mínimo</label>
+        <select id="clinica-lab-modo">
+          <option value="beforeMin">1º resto el laboratorio, 2º aplico el mínimo</option>
+          <option value="afterMin">1º aplico el mínimo, 2º resto el laboratorio</option>
+        </select>
+        <p class="suave">El mínimo cuenta siempre días enteros. Ejemplo: produces
+          300 €, tu laboratorio es 100 € y el mínimo 250 €. Restando antes el
+          laboratorio cobras 250 €; aplicando antes el mínimo cobras 200 €.</p>
+        <div class="fila">
+          <div><label for="clinica-serie">Serie de facturación</label>
+            <input id="clinica-serie" placeholder="Ej: A"></div>
+          <div><label for="clinica-cif">CIF / NIF</label><input id="clinica-cif"></div>
+        </div>
+        <p class="aviso-campo" id="clinica-cif-aviso"></p>
+        <label for="clinica-direccion">Dirección</label>
+        <input id="clinica-direccion">
+        <label class="check"><input id="clinica-activa" type="checkbox" checked> Clínica activa</label>
         <button type="submit">Guardar clínica</button>
+        <button type="button" class="secundario oculto" id="clinica-cancelar">Cancelar edición</button>
       </form>
       <div class="tarjeta" id="lista-clinicas"></div>
 
@@ -183,6 +329,31 @@
       </form>
       <div class="tarjeta" id="lista-tarifas"></div>
 
+      <form id="form-lab" class="tarjeta">
+        <strong>Laboratorio</strong>
+        <p class="suave">Conceptos de laboratorio. Al registrar se introduce el
+          coste total y la app recuerda el último de cada clínica; tu parte se
+          calcula con el % de esa clínica. Los usados no se borran: se desactivan.</p>
+        <input id="lab-id" type="hidden">
+        <label for="lab-nombre">Concepto</label>
+        <input id="lab-nombre" required placeholder="Ej: Corona metal-porcelana">
+        <button type="submit">Guardar concepto</button>
+        <button type="button" class="secundario oculto" id="lab-cancelar">Cancelar edición</button>
+      </form>
+      <div class="tarjeta" id="lista-lab"></div>
+
+      <form id="form-lab-tarifa" class="tarjeta">
+        <strong>Última tarifa de laboratorio por clínica</strong>
+        <label for="lab-tarifa-clinica">Clínica</label>
+        <select id="lab-tarifa-clinica" required></select>
+        <label for="lab-tarifa-concepto">Concepto</label>
+        <select id="lab-tarifa-concepto" required></select>
+        <label for="lab-tarifa-coste">Coste total (€)</label>
+        <input id="lab-tarifa-coste" type="number" step="0.01" min="0" required>
+        <button type="submit">Guardar tarifa de laboratorio</button>
+      </form>
+      <div class="tarjeta" id="lista-lab-tarifas"></div>
+
       <button id="boton-salir" class="secundario" type="button">Cerrar sesión</button>
     </div>
 
@@ -208,6 +379,8 @@ const $ = (id) => document.getElementById(id);
 const vistas = ["vista-contrasena", "vista-login", "vista-recuperar", "vista-app"];
 let sesion = null, usuario = null;
 let clinicas = [], tratamientos = [], tarifas = [], registros = [];
+let perfil = null, labItems = [], labTarifas = [], facturas = [];
+let logoPendiente; // undefined = sin tocar, null = quitar, texto = logo nuevo
 
 function mostrar(vista) { for (const v of vistas) $(v).classList.toggle("oculto", v !== vista); }
 function mensaje(texto, tipo) {
@@ -226,6 +399,86 @@ function euros(n) {
 }
 function honorarios(precio, descuento, porcentaje, extra) {
   return Math.round((precio * (1 - descuento / 100) * (porcentaje / 100) + extra) * 100) / 100;
+}
+function redondea(n) { return Math.round(Number(n || 0) * 100) / 100; }
+// El mismo % de la clínica se aplica a la tarifa (honorarios) y al coste
+// total del laboratorio (tu parte del gasto). En pago fijo manda el teórico.
+function pctClinica(c) {
+  if (!c) return 0;
+  const v = c.payment_type === "fixed" ? c.theoretical_percentage : c.percentage;
+  return v == null ? 0 : Number(v);
+}
+function parteLab(coste, porcentaje) { return redondea(Number(coste || 0) * porcentaje / 100); }
+function numONulo(v) { return v === "" || v == null ? null : Number(v); }
+function textoONulo(v) { const t = String(v == null ? "" : v).trim(); return t || null; }
+
+// Validaciones con aviso (no bloquean), como en la app actual.
+const LETRAS_NIF = "TRWAGMYFPDXBNJZSQVHLCKE";
+function limpiaId(v) { return String(v || "").toUpperCase().replace(/[\s.\-\/]/g, ""); }
+function validaNif(valor) {
+  const v = limpiaId(valor);
+  if (!v) return null;
+  let m = v.match(/^(\d{8})([A-Z])$/);
+  if (m) {
+    const esp = LETRAS_NIF[parseInt(m[1], 10) % 23];
+    return m[2] === esp ? { ok: true, msg: "NIF correcto" }
+      : { ok: false, msg: "La letra no cuadra: debería ser " + m[1] + esp };
+  }
+  m = v.match(/^([XYZ])(\d{7})([A-Z])$/);
+  if (m) {
+    const esp = LETRAS_NIF[parseInt(String("XYZ".indexOf(m[1])) + m[2], 10) % 23];
+    return m[3] === esp ? { ok: true, msg: "NIE correcto" }
+      : { ok: false, msg: "La letra no cuadra: debería ser " + m[1] + m[2] + esp };
+  }
+  return { ok: false, msg: "No tiene forma de NIF (8 números + letra) ni de NIE (X/Y/Z + 7 números + letra)" };
+}
+function validaCif(valor) {
+  const v = limpiaId(valor);
+  if (!v) return null;
+  const m = v.match(/^([ABCDEFGHJKLMNPQRSUVW])(\d{7})([0-9A-J])$/);
+  if (!m) return { ok: false, msg: "No tiene forma de CIF (letra + 7 números + control)" };
+  let suma = 0;
+  for (let i = 0; i < 7; i++) {
+    const d = parseInt(m[2][i], 10);
+    if (i % 2 === 0) { const x = d * 2; suma += x > 9 ? x - 9 : x; } else suma += d;
+  }
+  const dig = (10 - (suma % 10)) % 10, letra = "JABCDEFGHI"[dig];
+  const exigeDig = "ABEH".indexOf(m[1]) >= 0, exigeLetra = "KPQRSNW".indexOf(m[1]) >= 0;
+  const vale = exigeDig ? m[3] === String(dig)
+    : exigeLetra ? m[3] === letra : (m[3] === String(dig) || m[3] === letra);
+  return vale ? { ok: true, msg: "CIF correcto" }
+    : { ok: false, msg: "El dígito de control no cuadra: debería ser " +
+        (exigeDig ? dig : exigeLetra ? letra : dig + " o " + letra) };
+}
+function validaCifOnif(valor) {
+  const v = limpiaId(valor);
+  if (!v) return null;
+  const c = validaCif(v); if (c && c.ok) return c;
+  const n = validaNif(v); if (n && n.ok) return n;
+  return /^[0-9XYZ]/.test(v) ? n : c;
+}
+function validaIban(valor) {
+  const v = limpiaId(valor);
+  if (!v) return null;
+  if (!/^[A-Z]{2}\d{2}[0-9A-Z]+$/.test(v))
+    return { ok: false, msg: "Formato no válido (2 letras de país + 2 dígitos + cuenta)" };
+  const largos = { ES: 24, PT: 25, FR: 27, IT: 27, DE: 22, AD: 24, GB: 22, NL: 18, BE: 16, CH: 21, LU: 20, IE: 22 };
+  if (largos[v.slice(0, 2)] && v.length !== largos[v.slice(0, 2)])
+    return { ok: false, msg: "Un IBAN de " + v.slice(0, 2) + " tiene " +
+             largos[v.slice(0, 2)] + " caracteres y este tiene " + v.length };
+  const rot = v.slice(4) + v.slice(0, 4);
+  let resto = 0;
+  for (let i = 0; i < rot.length; i++) {
+    const trozo = /\d/.test(rot[i]) ? rot[i] : String(rot.charCodeAt(i) - 55);
+    for (let j = 0; j < trozo.length; j++) resto = (resto * 10 + Number(trozo[j])) % 97;
+  }
+  return resto === 1 ? { ok: true, msg: "IBAN correcto" }
+    : { ok: false, msg: "Los dígitos de control no cuadran: revisa si falta o sobra alguna cifra" };
+}
+function pintarAviso(id, resultado) {
+  const el = $(id);
+  el.textContent = resultado ? resultado.msg : "";
+  el.className = "aviso-campo" + (resultado && resultado.ok ? " ok" : "");
 }
 function mesActual() {
   const d = new Date();
@@ -286,29 +539,46 @@ async function api(ruta, opciones) {
   return datos;
 }
 async function cargarDatos() {
-  const [c, t, tf, r] = await Promise.all([
-    api("clinics?select=*&active=eq.true&order=name"),
-    api("treatments?select=*&active=eq.true&order=name"),
+  const [c, t, tf, r, pf, li, lt, fc] = await Promise.all([
+    api("clinics?select=*&order=name"),
+    api("treatments?select=*&order=name"),
     api("clinic_treatments?select=*"),
-    api("records?select=*&order=record_date.desc,created_at.desc&limit=5000")
+    api("records?select=*&order=record_date.desc,created_at.desc&limit=5000"),
+    api("profiles?select=*&user_id=eq." + encodeURIComponent(usuario.id)),
+    api("lab_items?select=*&order=name"),
+    api("lab_tariffs?select=*"),
+    api("invoices?select=id,clinic_id,series,number,voided")
   ]);
   clinicas = c || []; tratamientos = t || []; tarifas = tf || []; registros = r || [];
+  perfil = (pf && pf[0]) || { user_id: usuario.id };
+  labItems = li || []; labTarifas = lt || []; facturas = fc || [];
   pintarTodo();
 }
 
 // ------------------------------------------------------------------ pintar
-function opcionesSelect(el, items, vacio) {
+function opcionesSelect(el, items, vacio, etiqueta) {
   const previo = el.value;
   el.innerHTML = (vacio ? '<option value="">' + esc(vacio) + "</option>" : "") +
-    items.map((i) => '<option value="' + esc(i.id) + '">' + esc(i.name) + "</option>").join("");
+    items.map((i) => '<option value="' + esc(i.id) + '">' +
+      esc(etiqueta ? etiqueta(i) : i.name) + "</option>").join("");
   if (items.some((i) => i.id === previo)) el.value = previo;
 }
+
 function pintarTodo() {
-  for (const id of ["reg-clinica", "tarifa-clinica"]) opcionesSelect($(id), clinicas);
-  for (const id of ["reg-tratamiento", "tarifa-tratamiento"]) opcionesSelect($(id), tratamientos);
-  opcionesSelect($("hist-clinica"), clinicas, "Todas");
-  pintarInicio(); pintarHistorial(); pintarAjustes(); aplicarTarifa();
+  const clinActivas = clinicas.filter((c) => c.active !== false);
+  const tratActivos = tratamientos.filter((t) => t.active !== false);
+  const labActivos = labItems.filter((l) => l.active !== false);
+  for (const id of ["reg-clinica", "tarifa-clinica", "lab-tarifa-clinica"])
+    opcionesSelect($(id), clinActivas);
+  for (const id of ["reg-tratamiento", "tarifa-tratamiento"])
+    opcionesSelect($(id), tratActivos);
+  opcionesSelect($("hist-clinica"), clinicas, "Todas",
+    (c) => c.name + (c.active === false ? " (inactiva)" : ""));
+  opcionesSelect($("reg-lab"), labActivos, "Sin laboratorio");
+  opcionesSelect($("lab-tarifa-concepto"), labActivos);
+  pintarPerfil(); pintarInicio(); pintarHistorial(); pintarAjustes(); aplicarTarifa();
 }
+
 function registrosDelMes(mes) {
   return registros.filter((r) => r.record_date && r.record_date.slice(0, 7) === mes &&
                                  r.status !== "anulado");
@@ -316,69 +586,200 @@ function registrosDelMes(mes) {
 function pintarInicio() {
   const mes = $("inicio-mes").value || mesActual();
   const delMes = registrosDelMes(mes);
-  let facturado = 0, hon = 0;
+  let facturado = 0, hon = 0, lab = 0;
   const porClinica = {};
   for (const r of delMes) {
     const f = Number(r.price) * (1 - Number(r.discount_pct || 0) / 100);
-    facturado += f; hon += Number(r.earned || 0);
+    facturado += f; hon += Number(r.earned || 0); lab += Number(r.lab_share || 0);
     const k = r.clinic_name || "Sin clínica";
-    porClinica[k] = porClinica[k] || { n: 0, f: 0, h: 0 };
+    porClinica[k] = porClinica[k] || { n: 0, f: 0, h: 0, l: 0 };
     porClinica[k].n++; porClinica[k].f += f; porClinica[k].h += Number(r.earned || 0);
+    porClinica[k].l += Number(r.lab_share || 0);
   }
   $("total-registros").textContent = delMes.length;
   $("total-facturado").textContent = euros(facturado);
   $("total-honorarios").textContent = euros(hon);
+  $("inicio-lab").textContent = lab > 0
+    ? "Laboratorio a tu cargo: −" + euros(lab) + " · Te queda: " + euros(hon - lab) : "";
   const filas = Object.keys(porClinica).sort().map((k) => {
     const p = porClinica[k];
     return '<div class="linea"><div><strong>' + esc(k) + '</strong><br>' +
-      '<span class="suave">' + p.n + " registros · facturado " + euros(p.f) + "</span></div>" +
+      '<span class="suave">' + p.n + " registros · facturado " + euros(p.f) +
+      (p.l > 0 ? " · lab. −" + euros(p.l) : "") + "</span></div>" +
       "<strong>" + euros(p.h) + "</strong></div>";
   }).join("");
   $("inicio-clinicas").innerHTML = filas ||
     '<p class="suave">Sin registros este mes. Registra el primero en la pestaña Registrar.</p>';
 }
+function textoRegistro(r) {
+  const lab = Number(r.lab_share || 0);
+  return [r.treatment_name, r.clinic_name, r.lab_item_name, r.note, r.record_date,
+    Number(r.price || 0).toFixed(2),
+    Number(r.discount_pct) ? r.discount_pct + "%" : "",
+    Number(r.extra) ? Number(r.extra).toFixed(2) : "",
+    Number(r.earned || 0).toFixed(2),
+    lab > 0 ? Number(r.lab_cost || 0).toFixed(2) + " " + lab.toFixed(2) + " laboratorio" : "",
+    (Number(r.earned || 0) - lab).toFixed(2),
+    r.status === "pendiente" ? "pendiente de validar" : r.status === "anulado" ? "anulado" : "",
+    r.invoice_id ? "facturado" : "sin facturar"
+  ].filter(Boolean).join(" ").toLowerCase();
+}
 function pintarHistorial() {
   const mes = $("hist-mes").value;
   const clinicaId = $("hist-clinica").value;
-  const lista = registros.filter((r) =>
+  const filtro = $("hist-estado").value;
+  const palabras = $("hist-busca").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const base = registros.filter((r) =>
     (!mes || (r.record_date || "").slice(0, 7) === mes) &&
     (!clinicaId || r.clinic_id === clinicaId));
-  $("hist-lista").innerHTML = lista.length ? lista.map((r) =>
-    '<div class="linea"><div><strong>' + esc(r.treatment_name || "Tratamiento") + "</strong> · " +
-    esc(r.clinic_name || "") + '<br><span class="suave">' + esc(r.record_date) + " · " +
-    euros(r.price) + (Number(r.discount_pct) ? " · −" + r.discount_pct + "%" : "") +
-    (r.status === "pendiente" ? ' · <span class="etiqueta">pendiente</span>' : "") +
-    (r.status === "anulado" ? ' · <span class="etiqueta">anulado</span>' : "") +
-    '</span></div><div style="text-align:right"><strong>' + euros(r.earned) + "</strong><br>" +
-    '<button type="button" class="mini peligro" data-borrar="' + esc(r.id) + '">Borrar</button></div></div>'
-  ).join("") : '<p class="suave">Sin registros con ese filtro.</p>';
+  const porEstado = base.filter((r) =>
+    filtro === "pendientes" ? r.status === "pendiente" :
+    filtro === "anulados" ? r.status === "anulado" :
+    filtro === "sin_facturar" ? (!r.invoice_id && r.status !== "anulado") : true);
+  const lista = palabras.length ? porEstado.filter((r) => {
+    const t = textoRegistro(r); return palabras.every((w) => t.indexOf(w) >= 0);
+  }) : porEstado;
+  const sinFacturar = base.filter((r) => !r.invoice_id && r.status !== "anulado").length;
+  $("hist-resumen").textContent = lista.length + " de " + base.length +
+    " registros · " + base.filter((r) => r.status === "pendiente").length +
+    " pendientes · " + base.filter((r) => r.status === "anulado").length +
+    " anulados · " + sinFacturar + " sin facturar";
+  $("hist-lista").innerHTML = lista.length ? lista.map((r) => {
+    const lab = Number(r.lab_share || 0);
+    const anulado = r.status === "anulado";
+    return '<div class="linea"><div><strong class="' + (anulado ? "tachado" : "") + '">' +
+      esc(r.treatment_name || "Tratamiento") + "</strong> · " + esc(r.clinic_name || "") +
+      '<br><span class="suave">' + esc(r.record_date) + " · tarifa " + euros(r.price) +
+      (Number(r.discount_pct) ? " · −" + r.discount_pct + "%" : "") +
+      (Number(r.extra) ? " · extra " + euros(r.extra) : "") +
+      " → honorarios " + euros(r.earned) +
+      (r.status === "pendiente" ? ' · <span class="etiqueta">pendiente</span>' : "") +
+      (anulado ? ' · <span class="etiqueta">anulado</span>' : "") +
+      (r.invoice_id ? ' · <span class="etiqueta">facturado</span>' : "") + "</span>" +
+      (lab > 0 ? '<br><span class="suave">Lab. ' + esc(r.lab_item_name || "") + " " +
+        euros(r.lab_cost) + " → −" + euros(lab) + " lo pagas tú</span>" : "") +
+      (r.note ? '<br><span class="suave"><em>' + esc(r.note) + "</em></span>" : "") +
+      '</div><div style="text-align:right"><strong>' + euros(Number(r.earned || 0) - lab) +
+      "</strong>" + (lab > 0 ? '<br><span class="suave">te queda</span>' : "") +
+      '<div class="acciones">' +
+      '<button type="button" class="mini secundario" data-editar="' + esc(r.id) + '">Editar</button>' +
+      (anulado
+        ? '<button type="button" class="mini secundario" data-estado-ok="' + esc(r.id) + '">Reactivar</button>'
+        : '<button type="button" class="mini secundario" data-estado-anulado="' + esc(r.id) + '">Anular</button>' +
+          (r.status === "pendiente"
+            ? '<button type="button" class="mini secundario" data-estado-ok="' + esc(r.id) + '">Marcar hecho</button>'
+            : '<button type="button" class="mini secundario" data-estado-pendiente="' + esc(r.id) + '">Pendiente</button>')) +
+      '<button type="button" class="mini peligro" data-borrar="' + esc(r.id) + '">Borrar</button>' +
+      "</div></div></div>";
+  }).join("") : '<p class="suave">Sin registros con ese filtro.</p>';
   for (const b of $("hist-lista").querySelectorAll("[data-borrar]"))
     b.addEventListener("click", () => borrarRegistro(b.getAttribute("data-borrar")));
+  for (const b of $("hist-lista").querySelectorAll("[data-editar]"))
+    b.addEventListener("click", () => abrirEdicion(b.getAttribute("data-editar")));
+  for (const estado of ["ok", "pendiente", "anulado"])
+    for (const b of $("hist-lista").querySelectorAll("[data-estado-" + estado + "]"))
+      b.addEventListener("click", () =>
+        cambiarEstadoRegistro(b.getAttribute("data-estado-" + estado), estado));
+}
+
+function descripcionClinica(c) {
+  const modelo = c.payment_type === "fixed" ? "Fijo: " + euros(c.daily_rate) + "/día" +
+      (c.theoretical_percentage != null ? " · % teórico " + c.theoretical_percentage : "")
+    : c.payment_type === "min_diario" ? c.percentage + "% (mín. diario " + euros(c.daily_rate) + ")"
+    : c.payment_type === "min_mensual" ? c.percentage + "% (mín. mensual " + euros(c.daily_rate) + "/día)"
+    : (c.percentage == null ? "sin porcentaje" : c.percentage + " %");
+  return modelo + (c.series ? " · Serie: " + c.series : "") +
+    (c.active === false ? " · inactiva" : "");
+}
+function pintarPerfil() {
+  if (!perfil) return;
+  const pon = (id, v) => { $(id).value = v == null ? "" : v; };
+  pon("perfil-nombre", perfil.full_name); pon("perfil-nif", perfil.tax_id);
+  pon("perfil-direccion", perfil.address); pon("perfil-ciudad", perfil.city);
+  pon("perfil-irpf", perfil.irpf_rate); pon("perfil-iban", perfil.iban);
+  pon("perfil-telefono", perfil.phone); pon("perfil-email", perfil.contact_email);
+  $("perfil-formato-fecha").value = perfil.invoice_date_format || "DD/MM/YYYY";
+  pon("perfil-pie", perfil.invoice_footer_text);
+  $("perfil-color").value = perfil.invoice_total_color || "#7e22ce";
+  pon("perfil-plantilla", perfil.email_template);
+  pintarAviso("perfil-nif-aviso", validaNif(perfil.tax_id));
+  pintarAviso("perfil-iban-aviso", validaIban(perfil.iban));
+  const logo = logoPendiente === undefined ? perfil.logo : logoPendiente;
+  $("perfil-logo-actual").innerHTML = logo
+    ? '<img class="logo" alt="Logo" src="' + esc(logo) + '">' : "";
+  $("perfil-logo-quitar").classList.toggle("oculto", !logo);
 }
 function pintarAjustes() {
-  $("lista-clinicas").innerHTML = clinicas.length ? clinicas.map((c) =>
-    '<div class="linea"><div><strong>' + esc(c.name) + '</strong><br><span class="suave">' +
-    (c.percentage == null ? "sin porcentaje" : c.percentage + " %") + '</span></div>' +
-    '<button type="button" class="mini secundario" data-editar-clinica="' + esc(c.id) + '">Editar</button></div>'
-  ).join("") : '<p class="suave">Aún no hay clínicas.</p>';
-  $("lista-tratamientos").innerHTML = tratamientos.length ? tratamientos.map((t) =>
-    '<div class="linea"><strong>' + esc(t.name) + '</strong>' +
-    '<button type="button" class="mini secundario" data-editar-tratamiento="' + esc(t.id) + '">Editar</button></div>'
-  ).join("") : '<p class="suave">Aún no hay tratamientos.</p>';
   const nombreClinica = (id) => (clinicas.find((c) => c.id === id) || {}).name || "?";
   const nombreTrat = (id) => (tratamientos.find((t) => t.id === id) || {}).name || "?";
+  const nombreLab = (id) => (labItems.find((l) => l.id === id) || {}).name || "?";
+
+  $("lista-clinicas").innerHTML = clinicas.length ? clinicas.map((c) =>
+    '<div class="linea"><div><strong>' + esc(c.name) +
+    (c.active === false ? " (inactiva)" : "") + '</strong><br><span class="suave">' +
+    esc(descripcionClinica(c)) +
+    (c.business_name ? "<br>" + esc(c.business_name) : "") + '</span></div>' +
+    '<button type="button" class="mini secundario" data-editar-clinica="' + esc(c.id) + '">Editar</button></div>'
+  ).join("") : '<p class="suave">Aún no hay clínicas.</p>';
+
+  $("lista-tratamientos").innerHTML = tratamientos.length ? tratamientos.map((t) => {
+    const usado = registros.some((r) => r.treatment_id === t.id);
+    const off = t.active === false;
+    return '<div class="linea"><span>' + esc(t.name) + (off ? " (inactivo)" : "") +
+      (usado ? ' <span class="etiqueta">usado</span>' : "") + '</span><div class="acciones">' +
+      '<button type="button" class="mini secundario" data-editar-tratamiento="' + esc(t.id) + '">Editar</button>' +
+      '<button type="button" class="mini secundario" data-toggle-tratamiento="' + esc(t.id) + '">' +
+      (off ? "Reactivar" : "Desactivar") + "</button>" +
+      (usado ? "" : '<button type="button" class="mini peligro" data-borrar-tratamiento="' +
+        esc(t.id) + '">Borrar</button>') + "</div></div>";
+  }).join("") : '<p class="suave">Aún no hay tratamientos.</p>';
+
   $("lista-tarifas").innerHTML = tarifas.length ? tarifas.map((tf) =>
     '<div class="linea"><div><strong>' + esc(nombreTrat(tf.treatment_id)) + "</strong> · " +
     esc(nombreClinica(tf.clinic_id)) + '<br><span class="suave">' + euros(tf.price) +
     (Number(tf.discount_pct) ? " · −" + tf.discount_pct + "%" : "") + '</span></div>' +
     '<button type="button" class="mini peligro" data-borrar-tarifa="' + esc(tf.id) + '">Borrar</button></div>'
   ).join("") : '<p class="suave">Aún no hay tarifas. Al registrar podrás escribir el precio a mano.</p>';
+
+  $("lista-lab").innerHTML = labItems.length ? labItems.map((l) => {
+    const usado = registros.some((r) => r.lab_item_id === l.id);
+    const off = l.active === false;
+    const conocidas = labTarifas.filter((x) => x.lab_item_id === l.id);
+    return '<div class="linea"><div><strong>' + esc(l.name) + "</strong>" +
+      (off ? " (inactivo)" : "") + (usado ? ' <span class="etiqueta">usado</span>' : "") +
+      (conocidas.length ? '<br><span class="suave">Último coste: ' +
+        conocidas.map((x) => esc(nombreClinica(x.clinic_id)) + " " + euros(x.cost)).join(" · ") +
+        "</span>" : "") + '</div><div class="acciones">' +
+      '<button type="button" class="mini secundario" data-editar-lab="' + esc(l.id) + '">Editar</button>' +
+      '<button type="button" class="mini secundario" data-toggle-lab="' + esc(l.id) + '">' +
+      (off ? "Reactivar" : "Desactivar") + "</button>" +
+      (usado ? "" : '<button type="button" class="mini peligro" data-borrar-lab="' +
+        esc(l.id) + '">Borrar</button>') + "</div></div>";
+  }).join("") : '<p class="suave">Sin conceptos de laboratorio.</p>';
+
+  $("lista-lab-tarifas").innerHTML = labTarifas.length ? labTarifas.map((lt) =>
+    '<div class="linea"><div><strong>' + esc(nombreLab(lt.lab_item_id)) + "</strong> · " +
+    esc(nombreClinica(lt.clinic_id)) + '<br><span class="suave">coste total ' + euros(lt.cost) +
+    '</span></div><button type="button" class="mini peligro" data-borrar-lab-tarifa="' +
+    esc(lt.id) + '">Borrar</button></div>'
+  ).join("") : '<p class="suave">Aún no hay tarifas de laboratorio; se guardan solas al registrar con laboratorio.</p>';
+
   for (const b of document.querySelectorAll("[data-editar-clinica]"))
     b.addEventListener("click", () => {
       const c = clinicas.find((x) => x.id === b.getAttribute("data-editar-clinica"));
       if (!c) return;
-      $("clinica-id").value = c.id; $("clinica-nombre").value = c.name;
-      $("clinica-porcentaje").value = c.percentage == null ? "" : c.percentage;
+      const pon = (id, v) => { $(id).value = v == null ? "" : v; };
+      pon("clinica-id", c.id); pon("clinica-nombre", c.name);
+      pon("clinica-razon", c.business_name); pon("clinica-email", c.email);
+      $("clinica-modelo").value = c.payment_type || "percent";
+      pon("clinica-porcentaje", c.percentage); pon("clinica-diario", c.daily_rate);
+      pon("clinica-teorico", c.theoretical_percentage);
+      $("clinica-lab-modo").value = c.lab_min_mode || "beforeMin";
+      pon("clinica-serie", c.series); pon("clinica-cif", c.tax_id);
+      pon("clinica-direccion", c.address);
+      $("clinica-activa").checked = c.active !== false;
+      pintarAviso("clinica-cif-aviso", validaCifOnif(c.tax_id));
+      $("clinica-cancelar").classList.remove("oculto");
       $("clinica-nombre").focus();
     });
   for (const b of document.querySelectorAll("[data-editar-tratamiento]"))
@@ -388,15 +789,78 @@ function pintarAjustes() {
       $("tratamiento-id").value = t.id; $("tratamiento-nombre").value = t.name;
       $("tratamiento-nombre").focus();
     });
-  for (const b of document.querySelectorAll("[data-borrar-tarifa]"))
+  for (const b of document.querySelectorAll("[data-toggle-tratamiento]"))
     b.addEventListener("click", async () => {
-      if (!confirm("¿Borrar esta tarifa?")) return;
+      const t = tratamientos.find((x) => x.id === b.getAttribute("data-toggle-tratamiento"));
+      if (!t) return;
       try {
-        await api("clinic_treatments?id=eq." + encodeURIComponent(b.getAttribute("data-borrar-tarifa")),
-                  { method: "DELETE" });
-        mensaje("Tarifa borrada."); await cargarDatos();
+        await api("treatments?id=eq." + encodeURIComponent(t.id),
+          { method: "PATCH", body: JSON.stringify({ active: t.active === false }) });
+        mensaje(t.active === false ? "Tratamiento reactivado."
+          : "Tratamiento desactivado: deja de aparecer al registrar.");
+        await cargarDatos();
+      } catch (e) { mensaje("No se pudo cambiar: " + e.message, "error"); }
+    });
+  for (const b of document.querySelectorAll("[data-borrar-tratamiento]"))
+    b.addEventListener("click", async () => {
+      const t = tratamientos.find((x) => x.id === b.getAttribute("data-borrar-tratamiento"));
+      if (!t) return;
+      if (registros.some((r) => r.treatment_id === t.id)) {
+        mensaje("«" + t.name + "» está usado en registros: desactívalo en vez de borrarlo.", "error");
+        return;
+      }
+      if (!confirm("¿Borrar «" + t.name + "»? No está usado en ningún registro.")) return;
+      try {
+        await api("treatments?id=eq." + encodeURIComponent(t.id), { method: "DELETE" });
+        mensaje("Tratamiento borrado."); await cargarDatos();
       } catch (e) { mensaje("No se pudo borrar: " + e.message, "error"); }
     });
+  for (const b of document.querySelectorAll("[data-editar-lab]"))
+    b.addEventListener("click", () => {
+      const l = labItems.find((x) => x.id === b.getAttribute("data-editar-lab"));
+      if (!l) return;
+      $("lab-id").value = l.id; $("lab-nombre").value = l.name;
+      $("lab-cancelar").classList.remove("oculto"); $("lab-nombre").focus();
+    });
+  for (const b of document.querySelectorAll("[data-toggle-lab]"))
+    b.addEventListener("click", async () => {
+      const l = labItems.find((x) => x.id === b.getAttribute("data-toggle-lab"));
+      if (!l) return;
+      try {
+        await api("lab_items?id=eq." + encodeURIComponent(l.id),
+          { method: "PATCH", body: JSON.stringify({ active: l.active === false }) });
+        mensaje(l.active === false ? "Concepto de laboratorio reactivado."
+          : "Concepto de laboratorio desactivado.");
+        await cargarDatos();
+      } catch (e) { mensaje("No se pudo cambiar: " + e.message, "error"); }
+    });
+  for (const b of document.querySelectorAll("[data-borrar-lab]"))
+    b.addEventListener("click", async () => {
+      const l = labItems.find((x) => x.id === b.getAttribute("data-borrar-lab"));
+      if (!l) return;
+      if (registros.some((r) => r.lab_item_id === l.id)) {
+        mensaje("«" + l.name + "» está usado en registros: desactívalo en vez de borrarlo.", "error");
+        return;
+      }
+      if (!confirm("¿Borrar «" + l.name + "»?")) return;
+      try {
+        await api("lab_items?id=eq." + encodeURIComponent(l.id), { method: "DELETE" });
+        mensaje("Concepto de laboratorio borrado."); await cargarDatos();
+      } catch (e) { mensaje("No se pudo borrar: " + e.message, "error"); }
+    });
+  const borrarSimple = (selector, tabla, texto) => {
+    for (const b of document.querySelectorAll(selector))
+      b.addEventListener("click", async () => {
+        if (!confirm("¿Borrar esta " + texto + "?")) return;
+        try {
+          await api(tabla + "?id=eq." + encodeURIComponent(b.getAttribute(selector.slice(1, -1))),
+                    { method: "DELETE" });
+          mensaje("Borrada."); await cargarDatos();
+        } catch (e) { mensaje("No se pudo borrar: " + e.message, "error"); }
+      });
+  };
+  borrarSimple("[data-borrar-tarifa]", "clinic_treatments", "tarifa");
+  borrarSimple("[data-borrar-lab-tarifa]", "lab_tariffs", "tarifa de laboratorio");
 }
 
 // --------------------------------------------------------------- registrar
@@ -405,16 +869,109 @@ function aplicarTarifa() {
   const tf = tarifas.find((x) => x.clinic_id === $("reg-clinica").value &&
                                  x.treatment_id === $("reg-tratamiento").value);
   if (tf) { $("reg-precio").value = tf.price; $("reg-descuento").value = tf.discount_pct || 0; }
+  aplicarTarifaLab();
+}
+function aplicarTarifaLab() {
+  const lt = labTarifas.find((x) => x.clinic_id === $("reg-clinica").value &&
+                                    x.lab_item_id === $("reg-lab").value);
+  if (lt) $("reg-lab-coste").value = lt.cost;
+  $("reg-lab-ultima").textContent = lt
+    ? "Última tarifa en esta clínica: " + euros(lt.cost) + " de coste total." : "";
   pintarPrevia();
 }
+function desglose(precio, descuento, extra, pct, labCoste) {
+  const hon = honorarios(precio, descuento, pct, extra);
+  const lab = parteLab(labCoste, pct);
+  return { hon, lab, neto: redondea(hon - lab) };
+}
+
 function pintarPrevia() {
   const c = clinicaElegida();
-  const pct = c && c.percentage != null ? Number(c.percentage) : 0;
-  const hon = honorarios(Number($("reg-precio").value || 0),
-    Number($("reg-descuento").value || 0), pct, Number($("reg-extra").value || 0));
-  $("reg-previa").textContent = euros(hon);
+  const pct = pctClinica(c);
+  const labCoste = $("reg-lab").value ? Number($("reg-lab-coste").value || 0) : 0;
+  const d = desglose(Number($("reg-precio").value || 0),
+    Number($("reg-descuento").value || 0), Number($("reg-extra").value || 0), pct, labCoste);
+  $("reg-previa").textContent = euros(d.hon);
   $("reg-porcentaje").textContent = c ? "(" + pct + " % de " + c.name + ")" : "";
+  $("reg-desglose").textContent = labCoste > 0
+    ? "Laboratorio: de " + euros(labCoste) + " pagas tú " + euros(d.lab) +
+      " (tu " + pct + "%) y la clínica " + euros(labCoste - d.lab) +
+      " · Te queda: " + euros(d.neto) : "";
 }
+function pintarPreviaEditar() {
+  const r = registros.find((x) => x.id === $("editar-id").value);
+  if (!r) return;
+  // Foto fija: se respeta el % guardado al registrar, no el actual de la clínica.
+  const pct = r.percentage_applied != null ? Number(r.percentage_applied)
+    : pctClinica(clinicas.find((c) => c.id === r.clinic_id));
+  const labPct = r.lab_percentage_applied != null ? Number(r.lab_percentage_applied) : pct;
+  const labCoste = $("editar-lab").value ? Number($("editar-lab-coste").value || 0) : 0;
+  const hon = honorarios(Number($("editar-precio").value || 0),
+    Number($("editar-descuento").value || 0), pct, Number($("editar-extra").value || 0));
+  const lab = parteLab(labCoste, labPct);
+  $("editar-previa").textContent = euros(hon);
+  $("editar-porcentaje").textContent = "(tu " + pct + "% guardado al registrar)";
+  $("editar-desglose").textContent = labCoste > 0
+    ? "Laboratorio: de " + euros(labCoste) + " pagas tú " + euros(lab) +
+      " (tu " + labPct + "%) · Te queda: " + euros(hon - lab) : "";
+}
+function abrirEdicion(id) {
+  const r = registros.find((x) => x.id === id);
+  if (!r) return;
+  if (r.invoice_id) {
+    mensaje("Este registro ya está facturado: anula antes la factura para poder editarlo.", "error");
+    return;
+  }
+  const trat = tratamientos.filter((t) => t.active !== false || t.id === r.treatment_id);
+  opcionesSelect($("editar-tratamiento"), trat, null,
+    (t) => t.name + (t.active === false ? " (inactivo)" : ""));
+  const labs = labItems.filter((l) => l.active !== false || l.id === r.lab_item_id);
+  opcionesSelect($("editar-lab"), labs, "Sin laboratorio",
+    (l) => l.name + (l.active === false ? " (inactivo)" : ""));
+  $("editar-id").value = r.id;
+  $("editar-clinica").textContent = "Clínica: " + (r.clinic_name || "") +
+    " · se respeta tu % guardado al registrar (" +
+    (r.percentage_applied == null ? "sin foto fija" : r.percentage_applied + "%") + ").";
+  $("editar-fecha").value = r.record_date || "";
+  $("editar-estado").value = r.status || "ok";
+  $("editar-tratamiento").value = r.treatment_id || "";
+  $("editar-precio").value = r.price == null ? "" : r.price;
+  $("editar-descuento").value = r.discount_pct || 0;
+  $("editar-extra").value = r.extra || 0;
+  $("editar-lab").value = r.lab_item_id || "";
+  $("editar-lab-coste").value = r.lab_cost || 0;
+  $("editar-nota").value = r.note || "";
+  $("form-editar").classList.remove("oculto");
+  pintarPreviaEditar();
+  $("form-editar").scrollIntoView({ block: "nearest" });
+}
+async function cambiarEstadoRegistro(id, estado) {
+  const r = registros.find((x) => x.id === id);
+  if (r && r.invoice_id && estado === "anulado") {
+    mensaje("Este registro ya está facturado: anula antes la factura.", "error"); return;
+  }
+  try {
+    await api("records?id=eq." + encodeURIComponent(id),
+      { method: "PATCH", body: JSON.stringify({ status: estado }) });
+    mensaje(estado === "anulado" ? "Registro anulado (no se factura)."
+      : estado === "pendiente" ? "Registro marcado pendiente de validar."
+      : "Registro reactivado.");
+    await cargarDatos();
+  } catch (e) { mensaje("No se pudo cambiar el estado: " + e.message, "error"); }
+}
+async function guardarTarifaLab(clinicaId, labId, coste) {
+  const previa = labTarifas.find((x) => x.clinic_id === clinicaId && x.lab_item_id === labId);
+  const historia = Array.isArray(previa && previa.cost_history) ? previa.cost_history.slice() : [];
+  if (!previa || Number(previa.cost) !== Number(coste))
+    historia.push({ cost: Number(coste), at: new Date().toISOString() });
+  await api("lab_tariffs?on_conflict=user_id,clinic_id,lab_item_id", {
+    method: "POST",
+    headers: { "Prefer": "return=representation,resolution=merge-duplicates" },
+    body: JSON.stringify({ user_id: usuario.id, clinic_id: clinicaId,
+      lab_item_id: labId, cost: Number(coste), cost_history: historia })
+  });
+}
+
 async function borrarRegistro(id) {
   const r = registros.find((x) => x.id === id);
   if (!confirm("¿Borrar este registro" + (r ? " de " + (r.treatment_name || "") +
@@ -559,10 +1116,65 @@ $("boton-salir").addEventListener("click", async () => {
 $("inicio-mes").addEventListener("change", pintarInicio);
 $("hist-mes").addEventListener("change", pintarHistorial);
 $("hist-clinica").addEventListener("change", pintarHistorial);
+$("hist-estado").addEventListener("change", pintarHistorial);
+$("hist-busca").addEventListener("input", pintarHistorial);
 $("reg-clinica").addEventListener("change", aplicarTarifa);
+$("reg-lab").addEventListener("change", aplicarTarifaLab);
 $("reg-tratamiento").addEventListener("change", aplicarTarifa);
-for (const id of ["reg-precio", "reg-descuento", "reg-extra"])
+for (const id of ["reg-precio", "reg-descuento", "reg-extra", "reg-lab-coste"])
   $(id).addEventListener("input", pintarPrevia);
+for (const id of ["editar-precio", "editar-descuento", "editar-extra", "editar-lab-coste"])
+  $(id).addEventListener("input", pintarPreviaEditar);
+$("editar-lab").addEventListener("change", () => {
+  const r = registros.find((x) => x.id === $("editar-id").value);
+  const lt = r && labTarifas.find((x) => x.clinic_id === r.clinic_id &&
+                                         x.lab_item_id === $("editar-lab").value);
+  if (lt && !Number($("editar-lab-coste").value)) $("editar-lab-coste").value = lt.cost;
+  pintarPreviaEditar();
+});
+$("editar-cancelar").addEventListener("click", () =>
+  $("form-editar").classList.add("oculto"));
+$("perfil-nif").addEventListener("input", () =>
+  pintarAviso("perfil-nif-aviso", validaNif($("perfil-nif").value)));
+$("perfil-iban").addEventListener("input", () =>
+  pintarAviso("perfil-iban-aviso", validaIban($("perfil-iban").value)));
+$("clinica-cif").addEventListener("input", () =>
+  pintarAviso("clinica-cif-aviso", validaCifOnif($("clinica-cif").value)));
+$("clinica-cancelar").addEventListener("click", () => {
+  $("form-clinica").reset(); $("clinica-id").value = "";
+  $("clinica-activa").checked = true;
+  $("clinica-cancelar").classList.add("oculto"); pintarAviso("clinica-cif-aviso", null);
+});
+$("lab-cancelar").addEventListener("click", () => {
+  $("form-lab").reset(); $("lab-id").value = "";
+  $("lab-cancelar").classList.add("oculto");
+});
+$("perfil-logo-quitar").addEventListener("click", () => {
+  logoPendiente = null; $("perfil-logo").value = ""; pintarPerfil();
+});
+$("perfil-logo").addEventListener("change", () => {
+  const f = $("perfil-logo").files && $("perfil-logo").files[0];
+  if (!f) return;
+  const lector = new FileReader();
+  lector.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const escala = Math.min(1, 300 / img.width);
+        const lienzo = document.createElement("canvas");
+        lienzo.width = Math.round(img.width * escala);
+        lienzo.height = Math.round(img.height * escala);
+        lienzo.getContext("2d").drawImage(img, 0, 0, lienzo.width, lienzo.height);
+        logoPendiente = lienzo.toDataURL("image/jpeg", 0.7);
+      } catch (e) { logoPendiente = String(lector.result); }
+      pintarPerfil();
+      mensaje("Logo listo. Pulsa «Guardar perfil» para que quede grabado.");
+    };
+    img.onerror = () => mensaje("No se pudo leer esa imagen como logo.", "error");
+    img.src = String(lector.result);
+  };
+  lector.readAsDataURL(f);
+});
 
 $("form-registro").addEventListener("submit", async (ev) => {
   ev.preventDefault();
@@ -575,7 +1187,9 @@ $("form-registro").addEventListener("submit", async (ev) => {
   const descuento = Number($("reg-descuento").value || 0);
   const extra = Number($("reg-extra").value || 0);
   const fecha = $("reg-fecha").value;
-  const pct = clinica.percentage == null ? 0 : Number(clinica.percentage);
+  const pct = pctClinica(clinica);
+  const lab = labItems.find((l) => l.id === $("reg-lab").value) || null;
+  const labCoste = lab ? Number($("reg-lab-coste").value || 0) : 0;
   const duplicado = registros.some((r) => r.clinic_id === clinica.id &&
     r.treatment_id === tratamiento.id && r.record_date === fecha &&
     Number(r.price) === precio && r.status !== "anulado");
@@ -588,8 +1202,13 @@ $("form-registro").addEventListener("submit", async (ev) => {
       clinic_name: clinica.name, treatment_name: tratamiento.name,
       record_date: fecha, price: precio, discount_pct: descuento, extra: extra,
       percentage_applied: pct, earned: honorarios(precio, descuento, pct, extra),
-      status: $("reg-estado").value
+      lab_item_id: lab ? lab.id : null, lab_item_name: lab ? lab.name : null,
+      lab_cost: labCoste, lab_percentage_applied: lab ? pct : null,
+      lab_share: parteLab(labCoste, pct),
+      status: $("reg-estado").value, note: textoONulo($("reg-nota").value)
     })});
+    if (lab && labCoste > 0) await guardarTarifaLab(clinica.id, lab.id, labCoste);
+    $("reg-nota").value = ""; $("reg-lab").value = ""; $("reg-lab-coste").value = 0;
     mensaje("Tratamiento guardado en " + clinica.name + ".");
     await cargarDatos(); cambiarTab("inicio");
   } catch (e) { mensaje("No se pudo guardar: " + e.message, "error"); }
@@ -599,13 +1218,50 @@ $("form-registro").addEventListener("submit", async (ev) => {
 $("form-clinica").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const id = $("clinica-id").value;
-  const cuerpo = { user_id: usuario.id, name: $("clinica-nombre").value.trim(),
-                   percentage: Number($("clinica-porcentaje").value) };
+  const modelo = $("clinica-modelo").value;
+  // La serie es un prefijo fijo: cambiarla con facturas emitidas arranca
+  // una numeración nueva. Se avisa antes, como en la app actual.
+  if (id) {
+    const anterior = clinicas.find((c) => c.id === id);
+    const vieja = (anterior && anterior.series || "").trim();
+    const nueva = $("clinica-serie").value.trim();
+    if (vieja && nueva && vieja !== nueva) {
+      const conVieja = facturas.filter((f) => f.series === vieja);
+      if (conVieja.length > 0) {
+        const ultimo = conVieja.reduce((m, f) => Math.max(m, Number(f.number) || 0), 0);
+        const ok = confirm("CAMBIO DE SERIE: \"" + vieja + "\" → \"" + nueva + "\"\n\n" +
+          "Ya hay " + conVieja.length + " factura(s) en \"" + vieja + "\" (la última es " +
+          vieja + "-" + String(ultimo).padStart(4, "0") + ").\n" +
+          "Si cambias la serie, la próxima factura será " + nueva +
+          "-0001 y empezarás una numeración nueva desde cero.\n\n" +
+          "Normalmente NO quieres esto: la serie se pone una vez y no se toca.\n\n" +
+          "¿Cambiarla de verdad?");
+        if (!ok) return;
+      }
+    }
+  }
+  const cuerpo = {
+    user_id: usuario.id, name: $("clinica-nombre").value.trim(),
+    business_name: textoONulo($("clinica-razon").value),
+    email: textoONulo($("clinica-email").value),
+    payment_type: modelo,
+    percentage: modelo === "fixed" ? null : numONulo($("clinica-porcentaje").value),
+    daily_rate: modelo === "percent" ? null : numONulo($("clinica-diario").value),
+    theoretical_percentage: modelo === "fixed" ? numONulo($("clinica-teorico").value) : null,
+    lab_min_mode: (modelo === "min_diario" || modelo === "min_mensual")
+      ? $("clinica-lab-modo").value : null,
+    series: textoONulo($("clinica-serie").value),
+    tax_id: textoONulo($("clinica-cif").value),
+    address: textoONulo($("clinica-direccion").value),
+    active: $("clinica-activa").checked
+  };
   try {
     if (id) await api("clinics?id=eq." + encodeURIComponent(id),
                       { method: "PATCH", body: JSON.stringify(cuerpo) });
     else await api("clinics", { method: "POST", body: JSON.stringify(cuerpo) });
-    ev.target.reset(); $("clinica-id").value = "";
+    ev.target.reset(); $("clinica-id").value = ""; $("clinica-activa").checked = true;
+    $("clinica-cancelar").classList.add("oculto");
+    pintarAviso("clinica-cif-aviso", null);
     mensaje("Clínica guardada."); await cargarDatos();
   } catch (e) { mensaje("No se pudo guardar la clínica: " + e.message, "error"); }
 });
@@ -625,18 +1281,113 @@ $("form-tratamiento").addEventListener("submit", async (ev) => {
 
 $("form-tarifa").addEventListener("submit", async (ev) => {
   ev.preventDefault();
+  const clinicaId = $("tarifa-clinica").value, tratId = $("tarifa-tratamiento").value;
+  const precio = Number($("tarifa-precio").value);
+  const descuento = Number($("tarifa-descuento").value || 0);
+  const previa = tarifas.find((x) => x.clinic_id === clinicaId && x.treatment_id === tratId);
+  const historia = Array.isArray(previa && previa.price_history) ? previa.price_history.slice() : [];
+  if (!previa || Number(previa.price) !== precio || Number(previa.discount_pct || 0) !== descuento)
+    historia.push({ price: precio, discount_pct: descuento, at: new Date().toISOString() });
   try {
     await api("clinic_treatments?on_conflict=user_id,clinic_id,treatment_id", {
       method: "POST",
       headers: { "Prefer": "return=representation,resolution=merge-duplicates" },
       body: JSON.stringify({
-        user_id: usuario.id, clinic_id: $("tarifa-clinica").value,
-        treatment_id: $("tarifa-tratamiento").value,
-        price: Number($("tarifa-precio").value),
-        discount_pct: Number($("tarifa-descuento").value || 0)
+        user_id: usuario.id, clinic_id: clinicaId, treatment_id: tratId,
+        price: precio, discount_pct: descuento, price_history: historia
       })});
     mensaje("Tarifa guardada."); await cargarDatos();
   } catch (e) { mensaje("No se pudo guardar la tarifa: " + e.message, "error"); }
+});
+
+$("form-editar").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const r = registros.find((x) => x.id === $("editar-id").value);
+  if (!r) return;
+  const tratamiento = tratamientos.find((t) => t.id === $("editar-tratamiento").value);
+  if (!tratamiento) { mensaje("Elige un tratamiento.", "error"); return; }
+  // Foto fija de porcentaje (y de laboratorio): editar no recalcula con
+  // el porcentaje actual de la clínica.
+  const pct = r.percentage_applied != null ? Number(r.percentage_applied)
+    : pctClinica(clinicas.find((c) => c.id === r.clinic_id));
+  const labPct = r.lab_percentage_applied != null ? Number(r.lab_percentage_applied) : pct;
+  const precio = Number($("editar-precio").value || 0);
+  const descuento = Number($("editar-descuento").value || 0);
+  const extra = Number($("editar-extra").value || 0);
+  const lab = labItems.find((l) => l.id === $("editar-lab").value) || null;
+  const labCoste = lab ? Number($("editar-lab-coste").value || 0) : 0;
+  try {
+    await api("records?id=eq." + encodeURIComponent(r.id), {
+      method: "PATCH", body: JSON.stringify({
+        treatment_id: tratamiento.id, treatment_name: tratamiento.name,
+        record_date: $("editar-fecha").value, price: precio,
+        discount_pct: descuento, extra: extra,
+        percentage_applied: pct, earned: honorarios(precio, descuento, pct, extra),
+        lab_item_id: lab ? lab.id : null, lab_item_name: lab ? lab.name : null,
+        lab_cost: labCoste, lab_percentage_applied: lab ? labPct : null,
+        lab_share: parteLab(labCoste, labPct),
+        status: $("editar-estado").value, note: textoONulo($("editar-nota").value)
+      })});
+    if (lab && labCoste > 0 && r.clinic_id)
+      await guardarTarifaLab(r.clinic_id, lab.id, labCoste);
+    $("form-editar").classList.add("oculto");
+    mensaje("Registro actualizado."); await cargarDatos();
+  } catch (e) { mensaje("No se pudo guardar el registro: " + e.message, "error"); }
+});
+
+$("form-perfil").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const cuerpo = {
+    user_id: usuario.id,
+    full_name: textoONulo($("perfil-nombre").value),
+    tax_id: textoONulo($("perfil-nif").value),
+    address: textoONulo($("perfil-direccion").value),
+    city: textoONulo($("perfil-ciudad").value),
+    irpf_rate: numONulo($("perfil-irpf").value),
+    iban: textoONulo($("perfil-iban").value),
+    phone: textoONulo($("perfil-telefono").value),
+    contact_email: textoONulo($("perfil-email").value),
+    invoice_date_format: $("perfil-formato-fecha").value,
+    invoice_footer_text: textoONulo($("perfil-pie").value),
+    invoice_total_color: $("perfil-color").value,
+    email_template: textoONulo($("perfil-plantilla").value)
+  };
+  if (logoPendiente !== undefined) cuerpo.logo = logoPendiente;
+  try {
+    if (perfil && perfil.user_id && perfil.created_at)
+      await api("profiles?user_id=eq." + encodeURIComponent(usuario.id),
+                { method: "PATCH", body: JSON.stringify(cuerpo) });
+    else
+      await api("profiles?on_conflict=user_id", {
+        method: "POST",
+        headers: { "Prefer": "return=representation,resolution=merge-duplicates" },
+        body: JSON.stringify(cuerpo) });
+    logoPendiente = undefined;
+    mensaje("Perfil guardado."); await cargarDatos();
+  } catch (e) { mensaje("No se pudo guardar el perfil: " + e.message, "error"); }
+});
+
+$("form-lab").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const id = $("lab-id").value;
+  const cuerpo = { user_id: usuario.id, name: $("lab-nombre").value.trim() };
+  try {
+    if (id) await api("lab_items?id=eq." + encodeURIComponent(id),
+                      { method: "PATCH", body: JSON.stringify(cuerpo) });
+    else await api("lab_items", { method: "POST", body: JSON.stringify(cuerpo) });
+    ev.target.reset(); $("lab-id").value = "";
+    $("lab-cancelar").classList.add("oculto");
+    mensaje("Concepto de laboratorio guardado."); await cargarDatos();
+  } catch (e) { mensaje("No se pudo guardar el concepto: " + e.message, "error"); }
+});
+
+$("form-lab-tarifa").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  try {
+    await guardarTarifaLab($("lab-tarifa-clinica").value,
+      $("lab-tarifa-concepto").value, Number($("lab-tarifa-coste").value));
+    mensaje("Tarifa de laboratorio guardada."); await cargarDatos();
+  } catch (e) { mensaje("No se pudo guardar la tarifa de laboratorio: " + e.message, "error"); }
 });
 
 // ---------------------------------------------------------------- arranque

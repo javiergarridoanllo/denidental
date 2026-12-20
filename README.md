@@ -209,6 +209,18 @@ una utilidad de otro tipo que no se usaba antes, esa sí habría que regenerarla
 
 ---
 
+## Utilidad para Muse
+
+En [`skill/`](skill/) está la utilidad (skill) que enseña a
+[Muse](https://github.com/javiergarridoanllo/denidental/tree/main/skill) a
+usar DeniDental contigo: preparar altas de tratamientos por enlace (una o
+varias), aprender clínicas y tratamientos desde una copia de seguridad,
+guardarla y analizar totales. Para compartirla basta mandar ese enlace; las
+actualizaciones se publican en el mismo sitio. El
+[README de la carpeta](skill/README.md) explica cómo instalarla.
+
+---
+
 ## Licencia
 
 [MIT](LICENSE). Puedes usarlo, copiarlo, modificarlo y distribuirlo libremente.

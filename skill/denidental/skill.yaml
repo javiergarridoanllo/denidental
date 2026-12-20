@@ -1,0 +1,5 @@
+name: "denidental"
+title: "Denidental"
+description: "Registra tratamientos, aprende el catálogo de clínicas y analiza copias de seguridad de Denidental cuando el usuario quiera anotar trabajo dental o revisar sus totales."
+category: "Work and knowledge"
+include_in_prompt: true

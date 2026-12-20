@@ -1,6 +1,6 @@
 # Denidental
 
-Versión de la skill: 1.2.1 (2026-12-20). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
+Versión de la skill: 1.2.2 (2026-12-20). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
 
 ## Texto de arranque para el usuario
 
@@ -50,11 +50,11 @@ Versión de la skill: 1.2.1 (2026-12-20). Fuente oficial y única: https://githu
 
 - Orden de preferencia para abrir los enlaces de alta y backup, buscando el máximo automatismo sin perder los datos del usuario:
   1. Si puedes abrir enlaces en el navegador habitual del dispositivo del usuario, hazlo automáticamente con el enlace de alta o backup, sin pedirle pasos manuales. Es lo que ocurre en Android cuando Muse abre Chrome directamente con el enlace ya cargado: el usuario solo revisa y confirma en la app.
-  2. Solo si no puedes abrir el navegador habitual (por ejemplo, en iPhone sin esa capacidad, o si tu única vía de apertura fuera tu navegador embebido), entrega el enlace como enlace pulsable en el chat y di expresamente que hay que abrirlo en el navegador habitual, que es donde viven sus datos. En iPhone ese navegador es Safari, salvo que el usuario use otro a diario.
+  2. Solo si no puedes abrir el navegador habitual (por ejemplo, en iPhone sin esa capacidad, o si tu única vía de apertura fuera tu navegador embebido), entrega el enlace como enlace pulsable en el chat y di expresamente que hay que abrirlo en el navegador habitual donde estén sus datos. No des por hecho que en iPhone sea Safari: pregunta cuál usa a diario si no lo sabes y recuérdalo. Ejemplo real: hay quien usa Denidental en Chrome dentro del iPhone, y ahí viven sus datos, no en Safari.
 
 - Nunca uses tu navegador interno o embebido como atajo de automatismo para registrar o hacer backup, aunque sea la vía más rápida en tu plataforma.
 
-- Si al tocar el enlace Denidental se abre dentro de Muse o de otra app, en un navegador embebido, indica salir de ahí: menú Compartir → «Abrir en Safari» en iPhone, o copiar el enlace y pegarlo en Safari. En Android, el equivalente es abrirlo en el navegador habitual del usuario, no en la vista interna de la app de chat.
+- Si al tocar el enlace Denidental se abre dentro de Muse o de otra app, en un navegador embebido o en un navegador distinto del habitual, indica salir de ahí sin registrar nada: copiar el enlace y pegarlo en el navegador habitual donde estén los datos (por ejemplo, Chrome en iPhone si es ahí donde usa la app). En iPhone, para que los enlaces del chat abran directamente en ese navegador, sugiere ponerlo como predeterminado: Ajustes → Apps → Chrome → App de navegador predeterminada (o el navegador que use). En Android, el equivalente es abrirlo en el navegador habitual del usuario, no en la vista interna de la app de chat.
 
 - Diagnóstico de navegador equivocado: si la app se abre sin clínicas ni datos, con el catálogo vacío o pidiendo el código de entrada como si nunca se hubiera usado en ese navegador, casi seguro se ha abierto en un navegador distinto del habitual. En ese caso no registres nada ahí ni restaures ninguna copia: cierra esa vista y abre el mismo enlace en el navegador habitual. Los datos reales no se han perdido, están en el otro navegador.
 
@@ -116,7 +116,7 @@ Versión de la skill: 1.2.1 (2026-12-20). Fuente oficial y única: https://githu
 
 - Cuando el usuario pida por voz o por chat «guárdame el backup» o «hazme una copia», usa el enlace directo al backup, disponible desde la versión 10.10.3. `https://javiergarridoanllo.github.io/denidental/?backup=1`
 
-- Ábrelo automáticamente en su navegador habitual si puedes, como en Android abriendo Chrome. Solo si no puedes, mándalo en el chat como enlace pulsable y di que lo abra en su navegador habitual (en iPhone, Safari; si se abre dentro de Muse, Compartir → «Abrir en Safari» o copiar y pegar en Safari). No lo abras en el navegador interno de Muse: ahí no están sus datos y la copia saldría vacía o incompleta. En el navegador habitual, la app se abre en Ajustes, tras el código si la sesión caducó, con el aviso «Copia de seguridad» y un botón grande «Guardar / compartir backup».
+- Ábrelo automáticamente en su navegador habitual si puedes, como en Android abriendo Chrome. Solo si no puedes, mándalo en el chat como enlace pulsable y di que lo abra en el navegador habitual donde estén sus datos, preguntando cuál es si no lo sabes (ejemplo real: Chrome en iPhone, no Safari; si se abre embebido o en otro navegador, copiar el enlace y pegarlo en ese navegador habitual). No lo abras en el navegador interno de Muse: ahí no están sus datos y la copia saldría vacía o incompleta. En el navegador habitual, la app se abre en Ajustes, tras el código si la sesión caducó, con el aviso «Copia de seguridad» y un botón grande «Guardar / compartir backup».
 
 - Dile que solo tiene que tocar ese botón y elegir destino en el menú de compartir del móvil. Si te lo manda a ti, elige Muse; también puede mandárselo por WhatsApp o a Drive. Si su navegador no puede compartir ficheros, la copia se descargará como fichero y tendrá que pasártela desde descargas.
 
@@ -142,7 +142,7 @@ Versión de la skill: 1.2.1 (2026-12-20). Fuente oficial y única: https://githu
 
 - Resuelve clínica, tratamiento y fecha contra el catálogo aprendido. Si algo no encaja o hay dos opciones parecidas, pregunta en una sola frase.
 
-- Genera el enlace y ábrelo automáticamente en su navegador habitual si tu plataforma lo permite (en Android, Chrome directamente), sin pedirle pasos manuales. Solo si no puedes, mándaselo en el chat como enlace pulsable, diciéndole que lo abra en su navegador habitual (en iPhone, Safari) y qué va a ver. Revisión con las filas listas y un toque para guardar. Si se le abre dentro de Muse sin sus datos, es el navegador embebido: que salga con Compartir → «Abrir en Safari» o pegue el enlace en Safari, sin registrar nada en la vista interna.
+- Genera el enlace y ábrelo automáticamente en su navegador habitual si tu plataforma lo permite (en Android, Chrome directamente), sin pedirle pasos manuales. Solo si no puedes, mándaselo en el chat como enlace pulsable, diciéndole que lo abra en el navegador habitual donde estén sus datos (pregúntale cuál es si no lo sabes; ejemplo real: Chrome en iPhone) y qué va a ver. Revisión con las filas listas y un toque para guardar. Si se le abre dentro de Muse o en otro navegador sin sus datos, es el navegador equivocado: que copie el enlace y lo pegue en su navegador habitual, sin registrar nada en la vista interna, y en iPhone puede poner ese navegador como predeterminado en Ajustes → Apps → Chrome → App de navegador predeterminada para que los enlaces abran ahí.
 
 - Confirma después con el usuario que guardó. Hasta que lo diga, el registro no existe, porque el guardado ocurre en su navegador y tú no lo ves.
 
@@ -159,6 +159,8 @@ Versión de la skill: 1.2.1 (2026-12-20). Fuente oficial y única: https://githu
 - Deriva al manual de la app cuando pregunte por funciones que no cubre esta skill, como facturas rectificativas o laboratorio. Está en https://javiergarridoanllo.github.io/denidental/manual.html
 
 ## Novedades de la skill
+
+- 1.2.2 (2026-12-20): corrección del navegador en iPhone tras confirmarse un caso real en Chrome de iOS: no dar por hecho Safari; abrir siempre en el navegador habitual donde estén los datos, preguntando cuál es si no se sabe y recordándolo. Si el enlace se abre embebido o en otro navegador, copiarlo y pegarlo en el habitual, o poner ese navegador como predeterminado en iOS (Ajustes → Apps → Chrome → App de navegador predeterminada) para que los enlaces del chat abran ahí. Diagnóstico de app vacía sin cambios.
 
 - 1.2.1 (2026-12-20): orden de preferencia de apertura buscando el máximo automatismo: si Muse puede abrir enlaces en el navegador habitual del dispositivo, debe hacerlo automáticamente con el enlace de alta o backup, como en Android abriendo Chrome, sin pasos manuales; solo si no puede (por ejemplo, iPhone sin esa capacidad) entrega el enlace pulsable para abrirlo en Safari, con Compartir → «Abrir en Safari» o copiar y pegar. Nunca abrir en el navegador embebido para registrar.
 

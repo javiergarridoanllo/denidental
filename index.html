@@ -7,7 +7,7 @@
          ya están a 16px. 'viewport-fit=cover' es lo que hace que funcione el pb-safe
          de la barra inferior en los iPhone con notch. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>DeniDental Pro - Gestión v10.10.1</title>
+    <title>DeniDental Pro - Gestión v10.10.2</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🦷</text></svg>">
     
     <!-- ═══════════════════════════════════════════════════════════════════
@@ -1026,7 +1026,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         // ============================================================================
         const STORE_PREFIX = 'deni_v10_';
         const ES_AUTOCONTENIDA = true;
-        const APP_VERSION = '10.10.1';
+        const APP_VERSION = '10.10.2';
         const SCHEMA_VERSION = 2; // 1 = hasta v10.6.1 | 2 = laboratorio + estados
 
         const DB = {
@@ -1957,10 +1957,88 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
             else avisos.push(`No se ha encontrado ${etiqueta} «${valor}»: elige en el formulario.`);
             return '';
         };
-        const leerAltaDeURL = (clinics, treatments, labItems) => {
+
+        // --- ALTA MÚLTIPLE POR ENLACE -----------------------------------------
+        // Formato: ?alta=1&items=<item>;<item>;…
+        // Cada item: clinica|tratamiento|fecha|precio (precio opcional; fecha
+        // AAAA-MM-DD, vacía = hoy). Si items está presente manda sobre los
+        // parámetros simples. Nada se guarda hasta pulsar «Guardar todos» en
+        // la pantalla de revisión.
+        const resolverParaItem = (lista, valor, etiqueta) => {
+            if (!valor) return { id: '', error: `Falta ${etiqueta}.` };
+            const porId = lista.find(x => String(x.id) === String(valor));
+            if (porId) return { id: porId.id, error: null };
+            const buscado = normalizarNombre(valor);
+            const coincidencias = lista.filter(x => normalizarNombre(x.name) === buscado);
+            if (coincidencias.length === 1) return { id: coincidencias[0].id, error: null };
+            if (coincidencias.length > 1) return { id: '', error: `Hay varias opciones de ${etiqueta} llamadas «${valor}».` };
+            return { id: '', error: `No se ha encontrado ${etiqueta} «${valor}».` };
+        };
+        const parsearItemsAlta = (raw, clinics, treatments, tariffs, logs) => {
+            const hoy = new Date().toISOString().split('T')[0];
+            const activeClinics = clinics.filter(c => c.active !== false);
+            const activeTreatments = treatments.filter(t => t.active !== false);
+            return String(raw || '').split(';').map(s => s.trim()).filter(Boolean).map((segmento, idx) => {
+                const partes = segmento.split('|').map(s => (s || '').trim());
+                const clinicaRaw = partes[0] || '';
+                const tratamientoRaw = partes[1] || '';
+                const fechaRaw = partes[2] || '';
+                const precioRaw = partes[3];
+                const errores = [];
+                const clinicRes = resolverParaItem(activeClinics, clinicaRaw, 'clínica');
+                if (clinicRes.error) errores.push(clinicRes.error);
+                const treatRes = resolverParaItem(activeTreatments, tratamientoRaw, 'tratamiento');
+                if (treatRes.error) errores.push(treatRes.error);
+                let fecha = hoy;
+                if (fechaRaw) {
+                    if (/^\d{4}-\d{2}-\d{2}$/.test(fechaRaw) && !isNaN(new Date(fechaRaw + 'T12:00:00').getTime())) fecha = fechaRaw;
+                    else { fecha = fechaRaw; errores.push(`La fecha «${fechaRaw}» no es válida (usa AAAA-MM-DD).`); }
+                }
+                let price = null;
+                let discount = '0';
+                if (precioRaw !== undefined && precioRaw !== '') {
+                    const n = parseFloat(String(precioRaw).replace(',', '.'));
+                    if (isNaN(n) || n < 0) errores.push(`El precio «${precioRaw}» no es válido.`);
+                    else price = String(n);
+                } else if (clinicRes.id && treatRes.id) {
+                    const t = (tariffs || {})[`${clinicRes.id}_${treatRes.id}`];
+                    if (t && t.price !== '' && t.price !== null && t.price !== undefined) {
+                        price = String(t.price);
+                        discount = String(t.discount || '0');
+                    } else errores.push('Sin precio en el enlace ni tarifa configurada para esta clínica y tratamiento.');
+                }
+                const clinic = clinics.find(c => c.id === clinicRes.id);
+                const treat = treatments.find(t => t.id === treatRes.id);
+                const pct = clinic ? Calc.clinicPct(clinic) : 0;
+                const earned = (clinic && price !== null)
+                    ? safeNum(price) * (1 - safeNum(discount) / 100) * (pct / 100)
+                    : null;
+                const duplicado = !!(clinicRes.id && treatRes.id && price !== null && errores.length === 0
+                    && (logs || []).some(l => l.clinicId === clinicRes.id
+                        && l.treatmentId === treatRes.id
+                        && l.date === fecha
+                        && Math.abs(safeNum(l.price) - safeNum(price)) < 0.005
+                        && (l.status || 'ok') !== 'anulado'));
+                return {
+                    key: idx,
+                    clinicId: clinicRes.id,
+                    clinicName: clinic ? clinic.name : clinicaRaw,
+                    treatmentId: treatRes.id,
+                    treatmentName: treat ? treat.name : tratamientoRaw,
+                    date: fecha,
+                    price,
+                    discount,
+                    earned,
+                    duplicado,
+                    error: errores.length ? errores.join(' ') : null
+                };
+            });
+        };
+        const leerAltaDeURL = (clinics, treatments, labItems, tariffs, logs) => {
             try {
                 const p = new URLSearchParams(window.location.search);
                 if (!['1', 'true', 'si'].includes(normalizarNombre(p.get('alta')))) return null;
+                if (p.has('items')) return { multiple: true, items: parsearItemsAlta(p.get('items'), clinics, treatments, tariffs, logs) };
                 const avisos = [];
                 const num = (valor, etiqueta) => {
                     if (valor === null || valor === '') return null;
@@ -1989,6 +2067,83 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
                 };
                 return { form, avisos };
             } catch (e) { return null; }
+        };
+
+        // Pantalla de revisión del alta múltiple: una fila por item, con
+        // avisos de error/duplicado y botón para quitar filas. Solo se guarda
+        // al pulsar «Guardar todos», con la misma lógica que el alta normal.
+        const AltaMultipleModal = ({ items, clinics, treatments, addLog, updateTariffMaster, onClose }) => {
+            const [filas, setFilas] = useState(items);
+            const validas = filas.filter(f => !f.error);
+            const totalHonorarios = validas.reduce((s, f) => s + safeNum(f.earned), 0);
+            const guardarTodos = () => {
+                validas.forEach(f => {
+                    const cl = clinics.find(c => c.id === f.clinicId);
+                    const treat = treatments.find(t => t.id === f.treatmentId);
+                    const percentageToUse = Calc.clinicPct(cl);
+                    const earned = safeNum(f.price) * (1 - safeNum(f.discount) / 100) * (percentageToUse / 100);
+                    addLog({
+                        date: f.date,
+                        clinicId: f.clinicId,
+                        treatmentId: f.treatmentId,
+                        price: f.price,
+                        discount: f.discount,
+                        extra: '',
+                        obs: '',
+                        status: 'ok',
+                        labItemId: '',
+                        labCost: 0,
+                        earned,
+                        clinicName: cl.name,
+                        treatmentName: treat.name,
+                        labItemName: '',
+                        labPct: percentageToUse,
+                        labShare: 0
+                    });
+                    updateTariffMaster(f.clinicId, f.treatmentId, f.price, f.discount);
+                });
+                const n = validas.length;
+                onClose();
+                alert(`✅ Se guardaron ${n} tratamiento(s).`);
+            };
+            return (
+                <Modal title="Alta múltiple" onClose={onClose}>
+                    <p className="text-xs text-purple-900 bg-purple-50 border border-purple-200 rounded p-2 mb-3">
+                        🔗 Tratamientos recibidos por enlace. Revísalos: aún no se ha guardado nada.
+                        Las filas con error no se guardarán; puedes quitar cualquier fila antes de confirmar.
+                    </p>
+                    {filas.length === 0 && <p className="text-sm text-gray-500 italic mb-3">No hay tratamientos en el enlace.</p>}
+                    <div className="space-y-2 mb-4">
+                        {filas.map(f => (
+                            <div key={f.key} className={`border rounded-lg p-3 ${f.error ? 'border-red-300 bg-red-50' : 'border-gray-200'}`}>
+                                <div className="flex justify-between items-start gap-2">
+                                    <div>
+                                        <div className="font-bold text-sm text-gray-800">{f.treatmentName} <span className="font-normal text-gray-500">· {f.clinicName}</span></div>
+                                        <div className="text-xs text-gray-600 mt-0.5">
+                                            {f.date}
+                                            {f.price !== null && <> · Tarifa {safeNum(f.price).toFixed(2)} €{safeNum(f.discount) > 0 && <> (−{safeNum(f.discount)}% dto.)</>}</>}
+                                            {f.earned !== null && <> · Honorarios <strong>{safeNum(f.earned).toFixed(2)} €</strong></>}
+                                        </div>
+                                        {f.error && <div className="text-xs text-red-700 mt-1">⚠ {f.error} Esta fila no se guardará.</div>}
+                                        {!f.error && f.duplicado && <div className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded p-1.5 mt-1">⚠️ Posible duplicado: ya hay un registro de este tratamiento en esta clínica, en esta fecha y por este precio. Quita la fila si no debe guardarse otra vez.</div>}
+                                    </div>
+                                    <button onClick={() => setFilas(prev => prev.filter(x => x.key !== f.key))} className="btn btn-secondary text-xs shrink-0" title="Quitar esta fila">Eliminar</button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                    {validas.length > 0 && (
+                        <div className="flex justify-between border-t border-purple-200 pt-2 mb-3 text-sm">
+                            <span className="font-bold text-purple-800">Honorarios totales</span>
+                            <span className="font-mono font-bold text-purple-800">{totalHonorarios.toFixed(2)} €</span>
+                        </div>
+                    )}
+                    <div className="flex gap-2">
+                        <button onClick={onClose} className="btn btn-secondary flex-1 py-3">Cancelar</button>
+                        <button onClick={guardarTodos} disabled={validas.length === 0} className={`btn btn-primary flex-1 py-3 ${validas.length === 0 ? 'opacity-50' : ''}`}>Guardar todos ({validas.length})</button>
+                    </div>
+                </Modal>
+            );
         };
 
         const RegisterView = ({ clinics, treatments, tariffs, logs, altaInicial, onAltaConsumida, addLog, updateTariffMaster, labItems, labTariffs, updateLabTariffMaster }) => {
@@ -3736,7 +3891,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
             // Alta rápida por enlace: se lee una sola vez al arrancar, con los
             // datos locales ya cargados. El formulario se prerrellena tras el
             // PIN; nada se guarda hasta que la usuaria confirma.
-            const [altaInicial, setAltaInicial] = useState(() => leerAltaDeURL(clinics, treatments, labItems));
+            const [altaInicial, setAltaInicial] = useState(() => leerAltaDeURL(clinics, treatments, labItems, tariffs, logs));
             useEffect(() => {
                 // Quita los parámetros de la URL para que recargar no vuelva a
                 // prerrellenar (y no parezca un duplicado).
@@ -3819,12 +3974,13 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
                         <div className="flex items-center gap-2 text-purple-800"><Icon name="Activity" size={28} /><div><h1 className="text-xl font-bold leading-none">DeniDental</h1><span className="text-xs text-gray-400 font-medium tracking-wider">PRO v{APP_VERSION}</span></div></div>
                     </header>
                     <div className="p-4 md:p-8">
-                        {view === 'register' && <RegisterView clinics={clinics} treatments={treatments} tariffs={tariffs} logs={logs} altaInicial={altaInicial} onAltaConsumida={() => setAltaInicial(null)} addLog={addLog} updateTariffMaster={updateTariffMaster} labItems={labItems} labTariffs={labTariffs} updateLabTariffMaster={updateLabTariffMaster} />}
+                        {view === 'register' && <RegisterView clinics={clinics} treatments={treatments} tariffs={tariffs} logs={logs} altaInicial={altaInicial && !altaInicial.multiple ? altaInicial : null} onAltaConsumida={() => setAltaInicial(null)} addLog={addLog} updateTariffMaster={updateTariffMaster} labItems={labItems} labTariffs={labTariffs} updateLabTariffMaster={updateLabTariffMaster} />}
                         {view === 'history' && <InvoiceFlowView logs={logs} invoices={invoices} clinics={clinics} treatments={treatments} setLogs={setLogs} setInvoices={setInvoices} profile={profile} updateTariffMaster={updateTariffMaster} schedule={schedule} labItems={labItems} labTariffs={labTariffs} updateLabTariffMaster={updateLabTariffMaster} counters={counters} setCounters={setCounters} />}
                         {view === 'agenda' && <CalendarView schedule={schedule} setSchedule={setSchedule} clinics={clinics} />}
                         {view === 'reports' && <ReportsView logs={logs} clinics={clinics} invoices={invoices} schedule={schedule} profile={profile} setInvoices={setInvoices} />}
                         {view === 'settings' && <SettingsView profile={profile} onSaveProfile={handleSaveProfile} clinics={clinics} setClinics={setClinics} treatments={treatments} setTreatments={setTreatments} tariffs={tariffs} logs={logs} setLogs={setLogs} invoices={invoices} setInvoices={setInvoices} schedule={schedule} setSchedule={setSchedule} labItems={labItems} setLabItems={setLabItems} labTariffs={labTariffs} setLabTariffs={setLabTariffs} counters={counters} setCounters={setCounters} />}
                     </div>
+                    {altaInicial && altaInicial.multiple && <AltaMultipleModal items={altaInicial.items} clinics={clinics} treatments={treatments} addLog={addLog} updateTariffMaster={updateTariffMaster} onClose={() => setAltaInicial(null)} />}
                     <nav className="fixed bottom-0 w-full bg-white border-t border-gray-200 flex justify-around p-2 z-50 md:justify-center md:gap-4 pb-safe">
                         <button onClick={() => setView('register')} className={`flex flex-col items-center p-2 rounded-lg transition-colors ${view === 'register' ? 'text-purple-600' : 'text-gray-400 hover:bg-gray-50'}`}><Icon name="Edit3" size={20} /><span className="text-[9px] font-bold mt-1">TRATAMIENTOS</span></button>
                         <button onClick={() => setView('history')} className={`flex flex-col items-center p-2 rounded-lg transition-colors ${view === 'history' ? 'text-purple-600' : 'text-gray-400 hover:bg-gray-50'}`}><Icon name="Printer" size={20} /><span className="text-[9px] font-bold mt-1">FACTURAS</span></button>

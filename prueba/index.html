@@ -12,30 +12,39 @@
 <style>
   :root { color-scheme: dark; --fondo:#0f172a; --tarjeta:#1e293b; --borde:#334155;
           --texto:#f1f5f9; --suave:#94a3b8; --acento:#14b8a6; --acento2:#0f766e;
-          --error:#7f1d1d; --ok:#14532d; }
+          --error:#7f1d1d; --error-texto:#fecaca; --ok:#14532d; --ok-texto:#bbf7d0;
+          --campo:#0b1220; --ambar-fondo:#451a03; --ambar-texto:#fde68a;
+          --aviso-texto:#fbbf24; --peligro-texto:#fca5a5; }
+  /* Claro: como la app de siempre, blanca con acento morado. */
+  html[data-tema="claro"] { color-scheme: light; --fondo:#f8fafc; --tarjeta:#ffffff;
+          --borde:#e2e8f0; --texto:#1e293b; --suave:#64748b; --acento:#7e22ce;
+          --acento2:#7e22ce; --error:#fee2e2; --error-texto:#991b1b;
+          --ok:#dcfce7; --ok-texto:#166534; --campo:#ffffff;
+          --ambar-fondo:#fffbeb; --ambar-texto:#92400e; --aviso-texto:#92400e;
+          --peligro-texto:#b91c1c; }
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin:0;
          background:var(--fondo); color:var(--texto); line-height:1.45; }
   main { max-width:34rem; margin:0 auto; padding:1rem 1rem 6rem; }
   h1 { font-size:1.5rem; margin:.4rem 0 .2rem; }
   h2 { font-size:1.15rem; margin:1.2rem 0 .6rem; }
-  .aviso { border:1px solid #d97706; color:#fbbf24; border-radius:.6rem;
+  .aviso { border:1px solid #d97706; color:var(--aviso-texto); border-radius:.6rem;
            padding:.45rem .8rem; font-size:.85rem; margin-bottom:1rem; }
   .tarjeta { background:var(--tarjeta); border:1px solid var(--borde);
              border-radius:.9rem; padding:1rem; margin-bottom:.8rem; }
   label { display:block; margin:.8rem 0 .3rem; font-weight:600; font-size:.92rem; }
   input, select, textarea { width:100%; padding:.7rem; font-size:1rem; color:var(--texto);
-    background:#0b1220; border:1px solid var(--borde); border-radius:.55rem; }
+    background:var(--campo); border:1px solid var(--borde); border-radius:.55rem; }
   .fila { display:grid; grid-template-columns:1fr 1fr; gap:.7rem; }
   button { margin-top:1rem; width:100%; padding:.85rem; font-size:1rem; font-weight:700;
     border:0; border-radius:.6rem; background:var(--acento2); color:#fff; cursor:pointer; }
   button.secundario { background:transparent; border:1px solid var(--borde); color:var(--texto); font-weight:600; }
-  button.peligro { background:transparent; border:1px solid #b91c1c; color:#fca5a5; }
+  button.peligro { background:transparent; border:1px solid #b91c1c; color:var(--peligro-texto); }
   button.mini { width:auto; margin:0; padding:.35rem .7rem; font-size:.85rem; }
   button:disabled { opacity:.55; cursor:wait; }
   .mensaje { margin:1rem 0; padding:.75rem 1rem; border-radius:.6rem; display:none; }
-  .mensaje.error { display:block; background:var(--error); color:#fecaca; }
-  .mensaje.ok { display:block; background:var(--ok); color:#bbf7d0; }
+  .mensaje.error { display:block; background:var(--error); color:var(--error-texto); }
+  .mensaje.ok { display:block; background:var(--ok); color:var(--ok-texto); }
   .oculto { display:none !important; }
   .suave { color:var(--suave); font-size:.9rem; }
   .totales { display:grid; grid-template-columns:1fr 1fr 1fr; gap:.6rem; text-align:center; }
@@ -45,7 +54,7 @@
   .linea:last-child { border-bottom:0; }
   .etiqueta { font-size:.75rem; border:1px solid var(--borde); border-radius:1rem;
               padding:.05rem .5rem; color:var(--suave); }
-  nav { position:fixed; left:0; right:0; bottom:0; background:#0b1220;
+  nav { position:fixed; left:0; right:0; bottom:0; background:var(--campo);
         border-top:1px solid var(--borde); display:flex; }
   nav button { flex:1; margin:0; border-radius:0; background:transparent; color:var(--suave);
                padding:.9rem .2rem; font-size:.92rem; }
@@ -53,8 +62,8 @@
   .previa { margin-top:1rem; font-size:1.05rem; }
   .previa strong { color:var(--acento); }
   .acciones { display:flex; gap:.4rem; flex-wrap:wrap; justify-content:flex-end; margin-top:.4rem; }
-  .aviso-campo { font-size:.82rem; margin:.25rem 0 0; color:#fbbf24; }
-  .aviso-campo.ok { color:#86efac; }
+  .aviso-campo { font-size:.82rem; margin:.25rem 0 0; color:var(--aviso-texto); }
+  .aviso-campo.ok { color:var(--ok-texto); }
   .check { display:flex; gap:.5rem; align-items:center; font-weight:600; }
   .check input { width:auto; }
   .tachado { text-decoration:line-through; opacity:.65; }
@@ -67,8 +76,18 @@
   img.logo { max-height:3.5rem; max-width:10rem; background:#fff; border-radius:.4rem; padding:.2rem; }
   nav { overflow-x:auto; }
   nav button { min-width:4.6rem; }
-  .aviso-ambar { margin:.6rem 0; font-size:.85rem; background:#451a03; border:1px solid #d97706;
-                 color:#fde68a; border-radius:.55rem; padding:.55rem .7rem; }
+  .aviso-ambar { margin:.6rem 0; font-size:.85rem; background:var(--ambar-fondo);
+                 border:1px solid #d97706; color:var(--ambar-texto);
+                 border-radius:.55rem; padding:.55rem .7rem; }
+  .modal-fondo { position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:60;
+                 display:flex; align-items:flex-start; justify-content:center;
+                 padding:1rem; overflow-y:auto; }
+  .modal { background:var(--tarjeta); color:var(--texto); border:1px solid var(--borde);
+           border-radius:1rem; padding:1.1rem; width:100%; max-width:32rem;
+           max-height:calc(100vh - 2rem); overflow-y:auto; }
+  .modal h2 { margin-top:0; }
+  button.grande { padding:1.1rem; font-size:1.08rem; }
+  a { color:var(--acento); }
   .rejilla4 { display:grid; grid-template-columns:1fr 1fr; gap:.6rem; }
   @media (min-width:640px) { .rejilla4 { grid-template-columns:repeat(4,1fr); } }
   .cifra { border-left:4px solid var(--borde); }
@@ -84,7 +103,7 @@
   .calendario .cab { text-align:center; font-size:.72rem; font-weight:700; color:var(--suave);
     text-transform:uppercase; padding:.2rem 0; }
   .dia { min-height:4.2rem; border:1px solid var(--borde); border-radius:.55rem; padding:.3rem;
-    cursor:pointer; background:#0b1220; overflow:hidden; }
+    cursor:pointer; background:var(--campo); overflow:hidden; }
   .dia:hover { border-color:var(--acento); }
   .dia.seleccionado { border-color:var(--acento); outline:1px solid var(--acento); }
   .dia.hoy .num-dia { color:var(--acento); }
@@ -107,9 +126,12 @@
   table.tabla td.num, table.tabla th.num { text-align:right; }
   table.tabla tbody tr { border-top:1px solid var(--borde); }
   table.tabla tr.total { font-weight:800; border-top:2px solid var(--borde); }
-  .barra-fondo { height:.55rem; background:#0b1220; border-radius:1rem; overflow:hidden; }
+  .barra-fondo { height:.55rem; background:var(--campo); border-radius:1rem; overflow:hidden; }
   .barra { height:100%; background:#a855f7; border-radius:1rem; }
 </style>
+<script>try{document.documentElement.setAttribute("data-tema",
+  localStorage.getItem("denidental_prueba_tema")==="claro"?"claro":"oscuro");}
+  catch(e){document.documentElement.setAttribute("data-tema","oscuro");}</script>
 </head>
 <body>
 <main>
@@ -176,6 +198,7 @@
     <div id="tab-registrar" class="oculto">
       <h2>Registrar tratamiento</h2>
       <form id="form-registro" class="tarjeta">
+        <div id="reg-aviso-alta" class="aviso-ambar oculto"></div>
         <label for="reg-clinica">Clínica</label>
         <select id="reg-clinica" required></select>
         <label for="reg-tratamiento">Tratamiento</label>
@@ -471,6 +494,48 @@
     <div id="tab-ajustes" class="oculto">
       <h2>Ajustes</h2>
 
+      <div class="tarjeta" id="tarjeta-backup">
+        <strong>Gestión de Datos (Backup)</strong>
+        <p class="suave" id="backup-ultima"></p>
+        <p class="suave">La copia lleva todo: perfil, clínicas, tratamientos,
+          laboratorio, tarifas e histórico de precios, agenda, facturas y
+          contadores de numeración, en el mismo formato que la copia de la
+          app de siempre (puedes volver atrás restaurándola allí).</p>
+        <p class="suave" id="backup-sensible"></p>
+        <div class="rejilla2">
+          <button type="button" id="backup-compartir">Compartir Copia</button>
+          <button type="button" class="secundario" id="backup-descargar">Descargar</button>
+        </div>
+        <label for="backup-archivo">Importar una copia (archivo)</label>
+        <input id="backup-archivo" type="file" accept=".json,application/json">
+        <label for="backup-codigo">…o pega aquí el código de la copia</label>
+        <textarea id="backup-codigo" rows="3"
+          placeholder='{"schemaVersion":2,"clinics":[…]}'></textarea>
+        <button type="button" class="secundario" id="backup-pegar">Revisar código pegado</button>
+        <p class="suave">Importar <strong>no borra ni sobrescribe nada</strong>,
+          a diferencia de restaurar en la app de siempre: lo que ya exista en
+          tu cuenta se salta y solo entra lo nuevo, con resumen y comparación
+          de totales por clínica y mes. Reimportar la misma copia no duplica.</p>
+        <div id="backup-previa" class="oculto"></div>
+        <div id="backup-resultado"></div>
+      </div>
+
+      <div class="tarjeta">
+        <strong>Aspecto y manual</strong>
+        <p class="suave">El tema claro es como la app de siempre (blanca con
+          acento morado); el oscuro es el de esta prueba. Se recuerda en este
+          navegador.</p>
+        <div class="segmentado">
+          <button type="button" data-tema-btn="oscuro">Oscuro</button>
+          <button type="button" data-tema-btn="claro">Claro</button>
+        </div>
+        <p class="suave"><a href="manual.html" target="_blank" rel="noopener">
+          Manual de esta app</a> — entrar, importar tu histórico, altas por
+          enlace, facturar y copias de seguridad.</p>
+        <p class="suave">Esta app necesita conexión para entrar y para tus
+          datos; el modo sin conexión aún no está hecho.</p>
+      </div>
+
       <form id="form-perfil" class="tarjeta">
         <strong>Datos fiscales (perfil)</strong>
         <label for="perfil-nombre">Nombre</label>
@@ -637,6 +702,80 @@
       <button type="button" data-tab="ajustes">Ajustes</button>
     </nav>
   </section>
+
+  <div id="modal-alta-multiple" class="modal-fondo oculto" role="dialog"
+       aria-modal="true" aria-label="Alta múltiple">
+    <div class="modal">
+      <h2>Alta múltiple</h2>
+      <div class="aviso-ambar">🔗 Tratamientos recibidos por enlace. Revísalos:
+        aún no se ha guardado nada. Las filas con error no se guardarán;
+        puedes quitar cualquier fila antes de confirmar.</div>
+      <div id="alta-multiple-lista"></div>
+      <p class="previa" id="alta-multiple-total"></p>
+      <div class="rejilla2">
+        <button type="button" class="secundario" id="alta-multiple-cancelar">Cancelar</button>
+        <button type="button" id="alta-multiple-guardar">Guardar todos</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-backup" class="modal-fondo oculto" role="dialog"
+       aria-modal="true" aria-label="Copia de seguridad">
+    <div class="modal">
+      <h2>Copia de seguridad</h2>
+      <p>🔗 Has llegado por un enlace directo a la copia de seguridad.
+        Aún no se ha generado nada.</p>
+      <p class="suave">Al tocar el botón se crea el fichero de copia con todos
+        tus datos y se abre el menú de compartir del móvil para que elijas
+        destino (Muse, WhatsApp, Drive…). Si tu navegador no puede compartir
+        ficheros, la copia se descargará en el dispositivo. Si tu perfil
+        tiene NIF e IBAN, irán dentro: trátala como sensible.</p>
+      <p class="suave" id="modal-backup-estado"></p>
+      <div class="rejilla2">
+        <button type="button" class="secundario" id="modal-backup-cerrar">Cerrar</button>
+        <button type="button" class="grande" id="modal-backup-guardar">
+          Guardar / compartir backup</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-aviso" class="modal-fondo oculto" role="dialog"
+       aria-modal="true" aria-label="Antes de empezar">
+    <div class="modal">
+      <h2>🦷 Antes de empezar</h2>
+      <p class="suave">Cuatro cosas que conviene tener claras en esta app nueva.</p>
+      <p><strong>🔐 Tus datos, en tu cuenta.</strong><br>
+        <span class="suave">Aquí los datos viven en una base de datos con tu
+        correo y contraseña, así que son los mismos en el móvil y en el
+        ordenador. Solo entra quien tenga cuenta: no compartas tu contraseña.</span></p>
+      <p><strong>🦷 La app de siempre sigue intacta.</strong><br>
+        <span class="suave">Esta es la versión de prueba. Tu Denidental de
+        siempre no se ha tocado y sigue con sus datos en su navegador hasta
+        que tú decidas otra cosa.</span></p>
+      <p><strong>💾 Trae tu histórico con una copia.</strong><br>
+        <span class="suave">En la app de siempre: Ajustes → Compartir copia.
+        Aquí: Ajustes → Gestión de Datos → Cargar archivo. Importar no borra
+        ni sobrescribe nada y reimportar no duplica; al terminar verás la
+        comparación de totales por clínica y mes.</span></p>
+      <p><strong>📄 Es un cuaderno de trabajo.</strong><br>
+        <span class="suave">No es un programa de facturación certificado y no
+        cumple Verifactu. Revisa siempre los importes antes de enviar una
+        factura, no escribas datos de pacientes y haz copia a menudo desde
+        Ajustes: la copia puede llevar tu NIF e IBAN, trátala como sensible.
+        Esta app necesita conexión; sin cobertura aún no funciona.</span></p>
+      <div id="aviso-vacia" class="aviso-ambar oculto">
+        <strong>¿Ya usabas DeniDental en otro sitio?</strong><br>
+        Esta cuenta empieza vacía, pero no has perdido nada: tus datos siguen
+        en la app de siempre. Trae una copia como se explica arriba o empieza
+        por Ajustes si es tu primera vez.
+      </div>
+      <p class="suave"><a href="manual.html" target="_blank" rel="noopener">
+        Manual de esta app</a></p>
+      <button type="button" class="grande" id="aviso-aceptar">Entendido, empezar</button>
+      <p class="suave" style="text-align:center">Este aviso no volverá a aparecer
+        en este navegador.</p>
+    </div>
+  </div>
 
   <div id="mensaje" class="mensaje" role="status"></div>
 </main>
@@ -862,6 +1001,7 @@ function pintarTodo() {
     (c) => c.name + (c.active === false ? " (inactiva)" : ""));
   pintarPerfil(); pintarInicio(); pintarHistorial(); pintarFacturas();
   pintarAgenda(); pintarInformes(); pintarAjustes(); aplicarTarifa();
+  pintarBackupInfo();
 }
 
 function registrosDelMes(mes) {
@@ -2972,6 +3112,7 @@ async function entrarConSesion(s) {
   mostrar("vista-app");
   try { await cargarDatos(); }
   catch (e) { mensaje("No se pudieron cargar los datos: " + e.message, "error"); }
+  aplicarPendientesYAviso();
 }
 function cambiarTab(tab) {
   for (const t of ["inicio", "registrar", "historial", "facturas", "agenda", "informes", "ajustes"])
@@ -3197,8 +3338,9 @@ $("form-registro").addEventListener("submit", async (ev) => {
     await guardarTarifa(clinica.id, tratamiento.id, precio, descuento);
     if (lab && labCoste > 0) await guardarTarifaLab(clinica.id, lab.id, labCoste);
     $("reg-nota").value = ""; $("reg-lab").value = ""; $("reg-lab-coste").value = 0;
+    $("reg-aviso-alta").classList.add("oculto");
     mensaje("Tratamiento guardado en " + clinica.name + ".");
-    await cargarDatos(); cambiarTab("inicio");
+    await cargarDatos(); cambiarTab("inicio"); alTerminarAlta();
   } catch (e) { mensaje("No se pudo guardar: " + e.message, "error"); }
   boton.disabled = false;
 });
@@ -3416,12 +3558,1035 @@ $("tarifas-clinica").addEventListener("change", () => {
   pintarTarifasClinica();
 });
 
+
+// ================================================================ fase 4
+// Backup exportar/importar, altas por enlace, ?backup=1, aviso inicial y
+// aspecto claro/oscuro. Formatos calcados de la app actual v10.10.3 para
+// que los enlaces de la skill y las copias locales sigan valiendo.
+
+// ---------------------------------------------------------------- aspecto
+function aplicarTema(tema) {
+  const t = tema === "claro" ? "claro" : "oscuro";
+  document.documentElement.setAttribute("data-tema", t);
+  try { localStorage.setItem("denidental_prueba_tema", t); } catch (e) {}
+  for (const b of document.querySelectorAll("[data-tema-btn]"))
+    b.classList.toggle("activa", b.getAttribute("data-tema-btn") === t);
+}
+for (const b of document.querySelectorAll("[data-tema-btn]"))
+  b.addEventListener("click", () => aplicarTema(b.getAttribute("data-tema-btn")));
+aplicarTema(document.documentElement.getAttribute("data-tema") || "oscuro");
+
+// ------------------------------------------------- pendientes por enlace
+// Un enlace ?alta=1… o ?backup=1 puede llegar sin sesión: se guarda el
+// pendiente (sessionStorage, solo esta pestaña), se limpia la URL y tras
+// entrar se enseña para revisar. Nada se guarda ni se comparte solo.
+const CLAVE_PENDIENTE = "denidental_prueba_pendiente";
+let pendienteEnlace = { alta: null, backup: false };
+let backupTrasAlta = false;
+function normalizarNombre(s) {
+  return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/\s+/g, " ").trim();
+}
+function esSi(v) { return ["1", "true", "si"].includes(normalizarNombre(v)); }
+function guardarPendiente() {
+  try {
+    if (pendienteEnlace.alta || pendienteEnlace.backup)
+      sessionStorage.setItem(CLAVE_PENDIENTE, JSON.stringify(pendienteEnlace));
+    else sessionStorage.removeItem(CLAVE_PENDIENTE);
+  } catch (e) {}
+}
+function leerPendientesDeURL() {
+  try {
+    const guardado = JSON.parse(sessionStorage.getItem(CLAVE_PENDIENTE) || "null");
+    if (guardado && typeof guardado === "object")
+      pendienteEnlace = { alta: guardado.alta || null, backup: !!guardado.backup };
+  } catch (e) {}
+  const p = new URLSearchParams(location.search);
+  const alta = esSi(p.get("alta")), backup = esSi(p.get("backup"));
+  if (!alta && !backup) return;
+  if (alta) {
+    const params = {};
+    for (const [k, v] of p.entries()) params[k] = v;
+    pendienteEnlace.alta = params;
+  }
+  if (backup) pendienteEnlace.backup = true;
+  guardarPendiente();
+  // URL limpia tras leer (se conserva el hash de Auth si lo hubiera).
+  history.replaceState(null, "", location.pathname + location.hash);
+}
+function mensajePendienteSinSesion() {
+  if (pendienteEnlace.alta)
+    mensaje("Has llegado con un alta por enlace. Entra y te la enseño para " +
+      "revisarla: aún no se ha guardado nada.");
+  else if (pendienteEnlace.backup)
+    mensaje("Has llegado con un enlace a la copia de seguridad. Entra y " +
+      "podrás guardarla con un toque: aún no se ha generado nada.");
+}
+function aplicarPendientesYAviso() {
+  if (pendienteEnlace.alta) {
+    const params = pendienteEnlace.alta;
+    backupTrasAlta = pendienteEnlace.backup;
+    pendienteEnlace = { alta: null, backup: false }; guardarPendiente();
+    if (Object.prototype.hasOwnProperty.call(params, "items"))
+      mostrarAltaMultiple(parsearItemsAlta(params.items));
+    else aplicarAltaSimple(params);
+    return;
+  }
+  if (pendienteEnlace.backup) {
+    pendienteEnlace = { alta: null, backup: false }; guardarPendiente();
+    mostrarModalBackup();
+    return;
+  }
+  mostrarAvisoInicialSiToca();
+}
+function alTerminarAlta() {
+  if (backupTrasAlta) { backupTrasAlta = false; mostrarModalBackup(); }
+  else mostrarAvisoInicialSiToca();
+}
+
+// ------------------------------------------------------- aviso inicial
+const CLAVE_AVISO = "denidental_prueba_aviso_v1";
+function mostrarAvisoInicialSiToca() {
+  try { if (localStorage.getItem(CLAVE_AVISO)) return; } catch (e) {}
+  const vacia = !clinicas.length && !registros.length && !facturas.length;
+  $("aviso-vacia").classList.toggle("oculto", !vacia);
+  $("modal-aviso").classList.remove("oculto");
+}
+$("aviso-aceptar").addEventListener("click", () => {
+  try { localStorage.setItem(CLAVE_AVISO, new Date().toISOString()); } catch (e) {}
+  $("modal-aviso").classList.add("oculto");
+});
+
+// ------------------------------------------------------- altas por enlace
+// Formato exacto de la actual: ?alta=1&clinica=&tratamiento=&fecha= y
+// opcionales precio/descuento/extra/nota/estado/laboratorio/costeLab, o
+// múltiple ?alta=1&items=clinica|tratamiento|fecha|precio;…
+function fechaValida(s) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(s || ""))) return false;
+  const [a, m, d] = String(s).split("-").map(Number);
+  const f = new Date(Date.UTC(a, m - 1, d));
+  return f.getUTCFullYear() === a && f.getUTCMonth() === m - 1 && f.getUTCDate() === d;
+}
+function resolverPorIdONombre(lista, valor, etiqueta, avisos) {
+  if (!valor) return "";
+  const porId = lista.find((x) => String(x.id) === String(valor) ||
+                                   String(x.legacy_id || "") === String(valor));
+  if (porId) return porId.id;
+  const buscado = normalizarNombre(valor);
+  const coincidencias = lista.filter((x) => normalizarNombre(x.name) === buscado);
+  if (coincidencias.length === 1) return coincidencias[0].id;
+  if (coincidencias.length > 1)
+    avisos.push("Hay varias opciones de " + etiqueta + " llamadas «" + valor +
+      "»: elige la correcta en el formulario.");
+  else avisos.push("No se ha encontrado " + etiqueta + " «" + valor +
+    "»: elige en el formulario.");
+  return "";
+}
+function numeroEnlace(valor, etiqueta, avisos) {
+  if (valor === null || valor === undefined || valor === "") return null;
+  const n = parseFloat(String(valor).replace(",", "."));
+  if (isNaN(n) || n < 0) {
+    avisos.push("El valor de " + etiqueta + " («" + valor + "») no es válido y se ha ignorado.");
+    return null;
+  }
+  return n;
+}
+function aplicarAltaSimple(p) {
+  const avisos = [];
+  const clinicaId = resolverPorIdONombre(
+    clinicas.filter((c) => c.active !== false),
+    p.clinica || p.clinic, "clínica", avisos);
+  const tratamientoId = resolverPorIdONombre(
+    tratamientos.filter((t) => t.active !== false),
+    p.tratamiento || p.treatment, "tratamiento", avisos);
+  const labId = resolverPorIdONombre(
+    labItems.filter((l) => l.active !== false),
+    p.laboratorio || p.lab, "laboratorio", avisos);
+  if (clinicaId) $("reg-clinica").value = clinicaId;
+  if (tratamientoId) $("reg-tratamiento").value = tratamientoId;
+  $("reg-lab").value = labId || "";
+  if (clinicaId && tratamientoId) aplicarTarifa(); else aplicarTarifaLab();
+  const precio = numeroEnlace(p.precio || p.price, "precio", avisos);
+  if (precio !== null) $("reg-precio").value = precio;
+  const descuento = numeroEnlace(
+    p.descuento || p.dto || p.discount, "descuento", avisos);
+  if (descuento !== null) $("reg-descuento").value = descuento;
+  const extra = numeroEnlace(p.extra, "extra", avisos);
+  if (extra !== null) $("reg-extra").value = extra;
+  const costeLab = numeroEnlace(
+    p.costeLab || p.costelab || p.labCost, "coste de laboratorio", avisos);
+  if (costeLab !== null) $("reg-lab-coste").value = costeLab;
+  const fechaRaw = p.fecha || p.date;
+  if (fechaRaw) {
+    if (fechaValida(fechaRaw)) $("reg-fecha").value = fechaRaw;
+    else avisos.push("La fecha «" + fechaRaw + "» no es válida (usa AAAA-MM-DD) y se ha ignorado.");
+  }
+  const estado = normalizarNombre(p.estado || p.status);
+  if (estado) $("reg-estado").value = estado === "pendiente" ? "pendiente" : "ok";
+  const nota = p.nota || p.notas || p.obs;
+  if (nota) $("reg-nota").value = nota;
+  const precioFinal = Number($("reg-precio").value || 0);
+  const duplicado = clinicaId && tratamientoId && registros.some((r) =>
+    r.clinic_id === clinicaId && r.treatment_id === tratamientoId &&
+    r.record_date === $("reg-fecha").value &&
+    Math.abs(Number(r.price) - precioFinal) < 0.005 && r.status !== "anulado");
+  if (duplicado) avisos.push("Posible duplicado: ya hay un registro de este " +
+    "tratamiento en esta clínica, en esta fecha y por este precio. " +
+    "Puedes guardarlo igualmente si es otro tratamiento.");
+  const banner = $("reg-aviso-alta");
+  banner.innerHTML = "🔗 Datos recibidos por enlace de alta rápida. Revísalos y " +
+    "pulsa «Guardar tratamiento» para guardarlos; aún no se ha guardado nada." +
+    avisos.map((a) => '<div style="margin-top:.3rem">⚠ ' + esc(a) + "</div>").join("") +
+    '<div style="margin-top:.5rem"><button type="button" class="mini secundario" ' +
+    'id="reg-alta-descartar">Descartar el enlace</button></div>';
+  banner.classList.remove("oculto");
+  $("reg-alta-descartar").addEventListener("click", () => {
+    banner.classList.add("oculto");
+    mensaje("Alta por enlace descartada. No se ha guardado nada.");
+    alTerminarAlta();
+  });
+  cambiarTab("registrar");
+  pintarPrevia();
+}
+function resolverParaItem(lista, valor, etiqueta) {
+  if (!valor) return { id: "", error: "Falta " + etiqueta + "." };
+  const avisos = [];
+  const id = resolverPorIdONombre(lista, valor, etiqueta, avisos);
+  return id ? { id, error: null } : { id: "", error: avisos[0] };
+}
+function parsearItemsAlta(raw) {
+  const activas = clinicas.filter((c) => c.active !== false);
+  const activos = tratamientos.filter((t) => t.active !== false);
+  return String(raw || "").split(";").map((s) => s.trim()).filter(Boolean)
+    .map((segmento, idx) => {
+      const partes = segmento.split("|").map((s) => (s || "").trim());
+      const clinicaRaw = partes[0] || "", tratamientoRaw = partes[1] || "";
+      const fechaRaw = partes[2] || "", precioRaw = partes[3];
+      const errores = [];
+      const cRes = resolverParaItem(activas, clinicaRaw, "clínica");
+      if (cRes.error) errores.push(cRes.error);
+      const tRes = resolverParaItem(activos, tratamientoRaw, "tratamiento");
+      if (tRes.error) errores.push(tRes.error);
+      let fecha = hoy();
+      if (fechaRaw) {
+        if (fechaValida(fechaRaw)) fecha = fechaRaw;
+        else { fecha = fechaRaw; errores.push("La fecha «" + fechaRaw + "» no es válida (usa AAAA-MM-DD)."); }
+      }
+      let price = null, discount = 0;
+      if (precioRaw !== undefined && precioRaw !== "") {
+        const n = parseFloat(String(precioRaw).replace(",", "."));
+        if (isNaN(n) || n < 0) errores.push("El precio «" + precioRaw + "» no es válido.");
+        else price = n;
+      } else if (cRes.id && tRes.id) {
+        const tf = tarifas.find((x) => x.clinic_id === cRes.id &&
+                                       x.treatment_id === tRes.id);
+        if (tf) { price = Number(tf.price); discount = Number(tf.discount_pct || 0); }
+        else errores.push("Sin precio en el enlace ni tarifa configurada para esta clínica y tratamiento.");
+      }
+      const clinica = clinicas.find((c) => c.id === cRes.id);
+      const tratamiento = tratamientos.find((t) => t.id === tRes.id);
+      const pct = clinica ? pctClinica(clinica) : 0;
+      const earned = clinica && price !== null
+        ? honorarios(price, discount, pct, 0) : null;
+      const duplicado = !!(cRes.id && tRes.id && price !== null && !errores.length &&
+        registros.some((r) => r.clinic_id === cRes.id &&
+          r.treatment_id === tRes.id && r.record_date === fecha &&
+          Math.abs(Number(r.price) - price) < 0.005 && r.status !== "anulado"));
+      return { key: idx, clinicId: cRes.id,
+        clinicName: clinica ? clinica.name : clinicaRaw,
+        treatmentId: tRes.id,
+        treatmentName: tratamiento ? tratamiento.name : tratamientoRaw,
+        date: fecha, price, discount, earned, duplicado,
+        error: errores.length ? errores.join(" ") : null };
+    });
+}
+let filasAlta = [];
+function mostrarAltaMultiple(items) {
+  filasAlta = items;
+  $("modal-alta-multiple").classList.remove("oculto");
+  pintarAltaMultiple();
+}
+function pintarAltaMultiple() {
+  const validas = filasAlta.filter((f) => !f.error);
+  $("alta-multiple-lista").innerHTML = filasAlta.length ? filasAlta.map((f) =>
+    '<div class="tarjeta" style="margin-bottom:.5rem;' +
+    (f.error ? "border-color:#b91c1c" : "") + '"><div class="linea" style="border:0;padding:0">' +
+    "<div><strong>" + esc(f.treatmentName) + '</strong> <span class="suave">· ' +
+    esc(f.clinicName) + '</span><br><span class="suave">' + esc(f.date) +
+    (f.price !== null ? " · Tarifa " + euros(f.price) +
+      (f.discount > 0 ? " (−" + f.discount + "% dto.)" : "") : "") +
+    (f.earned !== null ? " · Honorarios <strong>" + euros(f.earned) + "</strong>" : "") +
+    "</span>" +
+    (f.error ? '<div class="aviso-campo">⚠ ' + esc(f.error) +
+      " Esta fila no se guardará.</div>" : "") +
+    (!f.error && f.duplicado
+      ? '<div class="aviso-ambar">⚠️ Posible duplicado: ya hay un registro de ' +
+        "este tratamiento en esta clínica, en esta fecha y por este precio. " +
+        "Quita la fila si no debe guardarse otra vez.</div>" : "") +
+    '</div><button type="button" class="mini secundario" data-quitar-alta="' +
+    f.key + '">Eliminar</button></div></div>').join("")
+    : '<p class="suave">No hay tratamientos en el enlace.</p>';
+  for (const b of $("alta-multiple-lista").querySelectorAll("[data-quitar-alta]"))
+    b.addEventListener("click", () => {
+      filasAlta = filasAlta.filter((f) =>
+        f.key !== Number(b.getAttribute("data-quitar-alta")));
+      pintarAltaMultiple();
+    });
+  const total = validas.reduce((s, f) => s + Number(f.earned || 0), 0);
+  $("alta-multiple-total").textContent = validas.length
+    ? "Honorarios totales: " + euros(total) : "";
+  const guardar = $("alta-multiple-guardar");
+  guardar.textContent = "Guardar todos (" + validas.length + ")";
+  guardar.disabled = validas.length === 0;
+}
+function cerrarAltaMultiple() {
+  $("modal-alta-multiple").classList.add("oculto");
+  filasAlta = [];
+}
+$("alta-multiple-cancelar").addEventListener("click", () => {
+  cerrarAltaMultiple();
+  mensaje("Alta múltiple cancelada. No se ha guardado nada.");
+  alTerminarAlta();
+});
+$("alta-multiple-guardar").addEventListener("click", async () => {
+  const boton = $("alta-multiple-guardar"); boton.disabled = true;
+  let guardados = 0;
+  for (const f of filasAlta.filter((x) => !x.error)) {
+    const clinica = clinicas.find((c) => c.id === f.clinicId);
+    const tratamiento = tratamientos.find((t) => t.id === f.treatmentId);
+    try {
+      const pct = pctClinica(clinica);
+      await api("records", { method: "POST", body: JSON.stringify({
+        user_id: usuario.id, clinic_id: clinica.id, treatment_id: tratamiento.id,
+        clinic_name: clinica.name, treatment_name: tratamiento.name,
+        record_date: f.date, price: f.price, discount_pct: f.discount, extra: 0,
+        percentage_applied: pct, earned: honorarios(f.price, f.discount, pct, 0),
+        lab_item_id: null, lab_item_name: null, lab_cost: 0,
+        lab_percentage_applied: null, lab_share: 0, status: "ok", note: null
+      })});
+      await guardarTarifa(clinica.id, tratamiento.id, f.price, f.discount);
+      filasAlta = filasAlta.filter((x) => x.key !== f.key);
+      guardados++;
+    } catch (e) {
+      f.error = "No se pudo guardar: " + e.message;
+    }
+    pintarAltaMultiple();
+  }
+  boton.disabled = false;
+  if (!filasAlta.length) {
+    cerrarAltaMultiple();
+    mensaje("✅ Se guardaron " + guardados + " tratamiento(s).");
+    await cargarDatos().catch(() => {});
+    alTerminarAlta();
+  } else if (guardados) {
+    mensaje("Se guardaron " + guardados + " tratamiento(s); quedan filas " +
+      "con error sin guardar.", "error");
+    await cargarDatos().catch(() => {});
+    pintarAltaMultiple();
+  }
+});
+
+// ---------------------------------------------------------------- backup
+// Exportar en el formato de la copia local de la actual (schemaVersion 2)
+// para poder volver atrás restaurándola allí; importar sin borrar ni
+// sobrescribir: lo que ya existe (por legacy_id o por id) se salta.
+const CLAVE_ULTIMO_BACKUP = "denidental_prueba_lastbackup";
+async function traerTabla(tabla, orden) {
+  const filas = [];
+  for (let desde = 0; ; desde += 1000) {
+    const lote = await api(tabla + "?select=*&order=" + orden +
+      "&limit=1000&offset=" + desde);
+    filas.push(...(lote || []));
+    if (!lote || lote.length < 1000) break;
+  }
+  return filas;
+}
+async function traerTodo() {
+  const [profiles, clinics, treatments, clinic_treatments, lab_items,
+         lab_tariffs, records, invoices, invoice_lines, agendaT,
+         invoice_counters] = await Promise.all([
+    traerTabla("profiles", "user_id"),
+    traerTabla("clinics", "created_at.asc,id.asc"),
+    traerTabla("treatments", "created_at.asc,id.asc"),
+    traerTabla("clinic_treatments", "created_at.asc,id.asc"),
+    traerTabla("lab_items", "created_at.asc,id.asc"),
+    traerTabla("lab_tariffs", "created_at.asc,id.asc"),
+    traerTabla("records", "created_at.asc,id.asc"),
+    traerTabla("invoices", "created_at.asc,id.asc"),
+    traerTabla("invoice_lines", "created_at.asc,id.asc"),
+    traerTabla("agenda", "created_at.asc,id.asc"),
+    traerTabla("invoice_counters", "series")
+  ]);
+  return { profiles, clinics, treatments, clinic_treatments, lab_items,
+           lab_tariffs, records, invoices, invoice_lines, agenda: agendaT,
+           invoice_counters };
+}
+const idExportado = (f) => f.legacy_id || f.id;
+function totalesClinicaMes(logs) {
+  const mapa = {};
+  for (const l of logs || []) {
+    if ((l.status || "ok") === "anulado") continue;
+    const mes = String(l.date || "").slice(0, 7);
+    const clinica = l.clinicName || "(sin clínica)";
+    const k = clinica + "|" + mes;
+    mapa[k] = mapa[k] || { clinica, mes, registros: 0, honorarios: 0 };
+    mapa[k].registros++;
+    mapa[k].honorarios = redondea(mapa[k].honorarios + Number(l.earned || 0));
+  }
+  return Object.values(mapa).sort((a, b) =>
+    (a.mes + a.clinica).localeCompare(b.mes + b.clinica));
+}
+function construirBackupDesde(t) {
+  const expClinica = {}, expTrat = {}, expLab = {}, expFactura = {}, expLog = {};
+  for (const c of t.clinics) expClinica[c.id] = idExportado(c);
+  for (const x of t.treatments) expTrat[x.id] = idExportado(x);
+  for (const x of t.lab_items) expLab[x.id] = idExportado(x);
+  for (const f of t.invoices) expFactura[f.id] = idExportado(f);
+  for (const r of t.records) expLog[r.id] = idExportado(r);
+  const p = t.profiles[0] || {};
+  const logIdsPorFactura = {};
+  for (const l of t.invoice_lines) {
+    const fid = expFactura[l.invoice_id], lid = expLog[l.record_id];
+    if (fid && lid) (logIdsPorFactura[fid] = logIdsPorFactura[fid] || []).push(lid);
+  }
+  for (const r of t.records) {
+    if (!r.invoice_id) continue;
+    const fid = expFactura[r.invoice_id], lid = expLog[r.id];
+    if (fid && lid && !(logIdsPorFactura[fid] || []).includes(lid))
+      (logIdsPorFactura[fid] = logIdsPorFactura[fid] || []).push(lid);
+  }
+  const tariffs = {}, labTariffs = {};
+  for (const tf of t.clinic_treatments) {
+    if (!expClinica[tf.clinic_id] || !expTrat[tf.treatment_id]) continue;
+    tariffs[expClinica[tf.clinic_id] + "_" + expTrat[tf.treatment_id]] = {
+      price: Number(tf.price || 0), discount: Number(tf.discount_pct || 0),
+      history: tf.price_history || [], updatedAt: tf.updated_at || null };
+  }
+  for (const lt of t.lab_tariffs) {
+    if (!expClinica[lt.clinic_id] || !expLab[lt.lab_item_id]) continue;
+    labTariffs[expClinica[lt.clinic_id] + "_" + expLab[lt.lab_item_id]] = {
+      cost: Number(lt.cost || 0), history: lt.cost_history || [],
+      updatedAt: lt.updated_at || null };
+  }
+  const counters = {};
+  for (const c of t.invoice_counters) counters[c.series] = Number(c.last_number || 0);
+  for (const f of t.invoices) {
+    if (!f.series) continue;
+    const m = String(f.number == null ? "" : f.number).match(/(\d+)\s*$/);
+    if (m) counters[f.series] = Math.max(counters[f.series] || 0, parseInt(m[1], 10));
+  }
+  const logs = t.records.map((r) => ({
+    id: idExportado(r),
+    clinicId: r.clinic_id ? (expClinica[r.clinic_id] || null) : null,
+    clinicName: r.clinic_name || null,
+    treatmentId: r.treatment_id ? (expTrat[r.treatment_id] || null) : null,
+    treatmentName: r.treatment_name || null,
+    date: r.record_date, price: Number(r.price || 0),
+    discount: Number(r.discount_pct || 0), extra: Number(r.extra || 0),
+    percentageApplied: r.percentage_applied == null ? null : Number(r.percentage_applied),
+    earned: Number(r.earned || 0),
+    labItemId: r.lab_item_id ? (expLab[r.lab_item_id] || null) : null,
+    labItemName: r.lab_item_name || null, labCost: Number(r.lab_cost || 0),
+    labPct: r.lab_percentage_applied == null ? null : Number(r.lab_percentage_applied),
+    labShare: Number(r.lab_share || 0), status: r.status || "ok",
+    isPaid: !!r.is_paid, obs: r.note || "",
+    invoiceId: r.invoice_id ? (expFactura[r.invoice_id] || null) : null
+  }));
+  const porClinicaMes = totalesClinicaMes(logs);
+  return {
+    schemaVersion: 2, appVersion: "10.10.3-prueba",
+    exportedAt: new Date().toISOString(), exportedFrom: "denidental-prueba",
+    profile: {
+      fullName: p.full_name || "", dni: p.tax_id || "", iban: p.iban || "",
+      address: p.address || "", city: p.city || "",
+      irpf: p.irpf_rate == null ? "" : Number(p.irpf_rate),
+      emailTemplate: p.email_template || "", phone: p.phone || "",
+      emailContact: p.contact_email || "", logo: p.logo || null,
+      invoiceFooterText: p.invoice_footer_text || "",
+      invoiceDateFormat: p.invoice_date_format || "DD/MM/YYYY",
+      invoiceTotalColor: p.invoice_total_color || "#7e22ce"
+    },
+    clinics: t.clinics.map((c) => ({
+      id: idExportado(c), name: c.name, businessName: c.business_name || "",
+      email: c.email || "", cif: c.tax_id || "", address: c.address || "",
+      percentage: c.percentage == null ? "" : Number(c.percentage),
+      theoreticalPercentage: c.theoretical_percentage == null ? "" : Number(c.theoretical_percentage),
+      paymentType: c.payment_type || "percent",
+      dailyRate: c.daily_rate == null ? "" : Number(c.daily_rate),
+      labMinMode: c.lab_min_mode || "", series: c.series || "",
+      active: c.active !== false })),
+    treatments: t.treatments.map((x) => ({
+      id: idExportado(x), name: x.name, active: x.active !== false })),
+    logs, tariffs,
+    invoices: t.invoices.map((f) => ({
+      id: idExportado(f),
+      clinicId: f.clinic_id ? (expClinica[f.clinic_id] || null) : null,
+      clinicName: f.clinic_name || "", clinicCif: f.clinic_tax_id || "",
+      clinicAddress: f.clinic_address || "", series: f.series || "",
+      number: /^\d+$/.test(String(f.number)) ? Number(f.number) : f.number,
+      date: f.invoice_date, monthStr: f.month_label || "",
+      billedDates: f.billed_dates || [], daysText: f.days_text || "",
+      servicesAmount: Number(f.services_amount || 0),
+      labAmount: Number(f.lab_amount || 0), amount: Number(f.amount || 0),
+      irpfRate: f.irpf_rate == null ? null : Number(f.irpf_rate),
+      issuer: f.issuer || {}, isPaid: !!f.is_paid, paidAt: f.paid_at || null,
+      isPendingOnly: !!f.is_pending_only, voided: !!f.voided,
+      voidedAt: f.voided_at || null, voidReason: f.void_reason || "",
+      computedDays: f.computed_days == null ? null : Number(f.computed_days),
+      dailyRate: f.daily_rate == null ? null : Number(f.daily_rate),
+      calculationMode: f.calculation_mode || null,
+      agreedAdjustment: f.agreed_adjustment == null ? null : Number(f.agreed_adjustment),
+      logIds: logIdsPorFactura[idExportado(f)] || [], schemaVersion: 2 })),
+    schedule: t.agenda.map((a) => ({
+      id: idExportado(a),
+      clinicId: a.clinic_id ? (expClinica[a.clinic_id] || null) : null,
+      date: a.agenda_date,
+      startTime: a.start_time ? String(a.start_time).slice(0, 5) : null,
+      endTime: a.end_time ? String(a.end_time).slice(0, 5) : null,
+      type: a.entry_type || "full",
+      weight: a.weight == null ? null : Number(a.weight),
+      customWeight: a.custom_weight == null ? null : Number(a.custom_weight) })),
+    labItems: t.lab_items.map((x) => ({
+      id: idExportado(x), name: x.name, active: x.active !== false })),
+    labTariffs, counters,
+    resumen: {
+      registros: logs.length, facturas: t.invoices.length,
+      totalHonorarios: redondea(porClinicaMes.reduce((s, x) => s + x.honorarios, 0)),
+      porClinicaMes }
+  };
+}
+function nombreFicheroBackup() {
+  return "backup_" + new Date().toISOString().slice(0, 10) + ".json";
+}
+function descargarBlob(blob, nombre) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = nombre; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+function pintarBackupInfo() {
+  const sensible = perfil && (perfil.tax_id || perfil.iban);
+  $("backup-sensible").textContent = sensible
+    ? "⚠ La copia incluirá tu NIF e IBAN (están en tu perfil): trátala como " +
+      "sensible y guárdala solo donde confíes."
+    : "La copia lleva todos tus datos. Si algún día pones NIF e IBAN en el " +
+      "perfil, también irán dentro: trátala como sensible.";
+  let texto = "No hay constancia de ninguna copia hecha desde esta app. Hazla ahora.";
+  try {
+    const v = localStorage.getItem(CLAVE_ULTIMO_BACKUP);
+    if (v) {
+      const dias = Math.floor((Date.now() - new Date(v).getTime()) / 86400000);
+      texto = dias <= 0 ? "Última copia: hoy."
+        : "Última copia: hace " + dias + " día(s).";
+    }
+  } catch (e) {}
+  $("backup-ultima").textContent = texto;
+}
+async function exportarBackup(modo) {
+  const datos = construirBackupDesde(await traerTodo());
+  const blob = new Blob([JSON.stringify(datos)], { type: "application/json" });
+  const nombre = nombreFicheroBackup();
+  let resultado;
+  if (modo === "compartir" && navigator.canShare) {
+    const file = new File([blob], nombre, { type: "application/json" });
+    if (navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: "Backup DeniDental" });
+        resultado = "compartido";
+      } catch (e) {
+        if (e && e.name === "AbortError") return "cancelado";
+        throw e;
+      }
+    }
+  }
+  if (!resultado) { descargarBlob(blob, nombre); resultado = "descargado"; }
+  try { localStorage.setItem(CLAVE_ULTIMO_BACKUP, new Date().toISOString()); } catch (e) {}
+  pintarBackupInfo();
+  return resultado;
+}
+async function accionBackup(modo, estadoEl) {
+  try {
+    const r = await exportarBackup(modo);
+    const texto = r === "compartido"
+      ? "✅ Copia compartida. Elige el destino en el menú del móvil si aún no lo has hecho."
+      : r === "descargado" ? "✅ Copia descargada como fichero en este dispositivo."
+      : "No se ha enviado nada. Puedes volver a intentarlo o cerrar.";
+    if (estadoEl) estadoEl.textContent = texto; else mensaje(texto);
+  } catch (e) {
+    const texto = "⚠ No se ha podido generar la copia: " + e.message;
+    if (estadoEl) estadoEl.textContent = texto; else mensaje(texto, "error");
+  }
+}
+$("backup-compartir").addEventListener("click", () => accionBackup("compartir"));
+$("backup-descargar").addEventListener("click", () => accionBackup("descargar"));
+function mostrarModalBackup() {
+  cambiarTab("ajustes");
+  $("modal-backup-estado").textContent = "";
+  $("modal-backup").classList.remove("oculto");
+}
+$("modal-backup-cerrar").addEventListener("click", () => {
+  $("modal-backup").classList.add("oculto");
+  mostrarAvisoInicialSiToca();
+});
+$("modal-backup-guardar").addEventListener("click", async () => {
+  const boton = $("modal-backup-guardar"); boton.disabled = true;
+  await accionBackup("compartir", $("modal-backup-estado"));
+  boton.disabled = false;
+});
+
+// ------------------------------------------------- importar (sin borrar)
+function validarBackup(d) {
+  const errores = [], avisos = [];
+  if (!d || typeof d !== "object" || Array.isArray(d))
+    return { errores: ["El archivo no tiene el formato esperado."], avisos };
+  const parece = ["profile", "clinics", "treatments", "logs", "invoices"]
+    .some((k) => d[k] !== undefined);
+  if (!parece) errores.push("Ese archivo no parece una copia de DeniDental.");
+  for (const col of ["clinics", "treatments", "logs", "invoices", "schedule", "labItems"])
+    if (d[col] !== undefined && !Array.isArray(d[col]))
+      errores.push("La colección «" + col + "» no es una lista.");
+  for (const col of ["tariffs", "labTariffs", "counters"])
+    if (d[col] !== undefined && (typeof d[col] !== "object" || Array.isArray(d[col])))
+      errores.push("La colección «" + col + "» no es un objeto.");
+  const idsDe = (col) => new Set((d[col] || []).map((x) => x && x.id).filter(Boolean));
+  for (const col of ["clinics", "treatments", "logs", "invoices", "labItems"]) {
+    const lista = d[col] || [];
+    const ids = lista.map((x) => x && x.id).filter(Boolean);
+    if (ids.length !== new Set(ids).size) errores.push("IDs duplicados en «" + col + "».");
+    if (lista.some((x) => !x || !x.id))
+      avisos.push("Hay elementos sin id en «" + col + "»: se omitirán.");
+  }
+  const clinicasIds = idsDe("clinics"), tratIds = idsDe("treatments");
+  let huerfanosC = 0, huerfanosT = 0, fechasMalas = 0, negativos = 0;
+  for (const log of d.logs || []) {
+    if (log.clinicId && !clinicasIds.has(log.clinicId)) huerfanosC++;
+    if (log.treatmentId && !tratIds.has(log.treatmentId)) huerfanosT++;
+    if (!fechaValida(String(log.date || "").slice(0, 10))) fechasMalas++;
+    if (Number(log.price) < 0 || Number(log.earned) < 0) negativos++;
+  }
+  if (huerfanosC) avisos.push(huerfanosC + " registros con clínica no encontrada (se guardan con su nombre).");
+  if (huerfanosT) avisos.push(huerfanosT + " registros con tratamiento no encontrado (se guardan con su nombre).");
+  if (fechasMalas) errores.push(fechasMalas + " registros con fecha inválida.");
+  if (negativos) avisos.push(negativos + " registros con importe negativo.");
+  return { errores, avisos };
+}
+const numeroBackup = (v, defecto) => {
+  const n = Number(v); return v === "" || v == null || isNaN(n) ? defecto : n;
+};
+async function insertarFilas(tabla, filas) {
+  const devueltas = [];
+  for (let i = 0; i < filas.length; i += 200) {
+    const lote = filas.slice(i, i + 200);
+    const r = await api(tabla, { method: "POST", body: JSON.stringify(lote) });
+    devueltas.push(...(r || []));
+  }
+  return devueltas;
+}
+async function importarBackup(d) {
+  const t = await traerTodo();
+  const res = { colecciones: {}, perfil: [], avisos: [], errores: [] };
+  const cuenta = (nombre, nuevos, existian, omitidos) => {
+    res.colecciones[nombre] = { nuevos, existian, omitidos: omitidos || 0 };
+  };
+  const mapaExistente = (filas) => {
+    const m = new Map();
+    for (const f of filas) {
+      if (f.legacy_id) m.set(String(f.legacy_id), f);
+      m.set(String(f.id), f);
+    }
+    return m;
+  };
+  // Perfil: solo se rellenan huecos, nunca se pisa lo que ya hay.
+  try {
+    const bp = d.profile || {};
+    const actual = t.profiles[0] || {};
+    const campos = [
+      ["full_name", bp.fullName, "nombre"], ["tax_id", bp.dni, "NIF"],
+      ["iban", bp.iban, "IBAN"], ["address", bp.address, "dirección"],
+      ["city", bp.city, "ciudad"],
+      ["irpf_rate", bp.irpf === "" ? null : numeroBackup(bp.irpf, null), "IRPF"],
+      ["email_template", bp.emailTemplate, "plantilla de correo"],
+      ["phone", bp.phone, "teléfono"], ["contact_email", bp.emailContact, "email de contacto"],
+      ["logo", bp.logo, "logo"], ["invoice_footer_text", bp.invoiceFooterText, "pie de factura"],
+      ["invoice_date_format", bp.invoiceDateFormat, "formato de fecha"],
+      ["invoice_total_color", bp.invoiceTotalColor, "color del total"]];
+    const cuerpo = { user_id: usuario.id };
+    for (const [col, valor, etiqueta] of campos) {
+      const vacio = actual[col] === null || actual[col] === undefined || actual[col] === "";
+      if (vacio && valor !== null && valor !== undefined && valor !== "") {
+        cuerpo[col] = valor; res.perfil.push(etiqueta);
+      }
+    }
+    if (res.perfil.length)
+      await api("profiles?on_conflict=user_id", { method: "POST",
+        headers: { "Prefer": "return=representation,resolution=merge-duplicates" },
+        body: JSON.stringify(cuerpo) });
+  } catch (e) { res.errores.push("Perfil: " + e.message); }
+
+  async function importarSimples(tabla, lista, existentes, construir, nombre) {
+    const mapa = mapaExistente(existentes);
+    const porBackupId = new Map();
+    const nuevas = [];
+    let existian = 0, omitidos = 0;
+    for (const item of lista || []) {
+      if (!item || !item.id) { omitidos++; continue; }
+      const ya = mapa.get(String(item.id));
+      if (ya) { porBackupId.set(String(item.id), ya.id); existian++; continue; }
+      nuevas.push(construir(item));
+    }
+    if (nuevas.length) {
+      const devueltas = await insertarFilas(tabla, nuevas);
+      for (const f of devueltas)
+        if (f.legacy_id) porBackupId.set(String(f.legacy_id), f.id);
+    }
+    cuenta(nombre, nuevas.length, existian, omitidos);
+    return porBackupId;
+  }
+  let mapClinicas = new Map(), mapTrat = new Map(), mapLab = new Map();
+  let mapLogs = new Map(), mapFacturas = new Map();
+  try {
+    mapClinicas = await importarSimples("clinics", d.clinics, t.clinics, (c) => ({
+      user_id: usuario.id, legacy_id: String(c.id), name: c.name || "(sin nombre)",
+      business_name: c.businessName || null, email: c.email || null,
+      tax_id: c.cif || null, address: c.address || null,
+      percentage: numeroBackup(c.percentage, null),
+      theoretical_percentage: numeroBackup(c.theoreticalPercentage, null),
+      payment_type: ["percent", "fixed", "min_diario", "min_mensual"]
+        .includes(c.paymentType) ? c.paymentType : "percent",
+      daily_rate: numeroBackup(c.dailyRate, null),
+      lab_min_mode: c.labMinMode || null, series: c.series || null,
+      active: c.active !== false }), "Clínicas");
+  } catch (e) { res.errores.push("Clínicas: " + e.message); }
+  try {
+    mapTrat = await importarSimples("treatments", d.treatments, t.treatments, (x) => ({
+      user_id: usuario.id, legacy_id: String(x.id),
+      name: String(x.name || "").trim() || "(sin nombre)",
+      active: x.active !== false }), "Tratamientos");
+  } catch (e) { res.errores.push("Tratamientos: " + e.message); }
+  try {
+    mapLab = await importarSimples("lab_items", d.labItems, t.lab_items, (x) => ({
+      user_id: usuario.id, legacy_id: String(x.id), name: x.name || "(sin nombre)",
+      active: x.active !== false }), "Laboratorio");
+  } catch (e) { res.errores.push("Laboratorio: " + e.message); }
+
+  const resolverClave = (clave, idsA, idsB) => {
+    for (const a of idsA)
+      if (clave.startsWith(a + "_") && idsB.includes(clave.slice(a.length + 1)))
+        return [a, clave.slice(a.length + 1)];
+    const i = clave.indexOf("_");
+    return i > 0 ? [clave.slice(0, i), clave.slice(i + 1)] : [null, null];
+  };
+  try {
+    const idsC = (d.clinics || []).map((c) => String(c.id));
+    const idsT = (d.treatments || []).map((x) => String(x.id));
+    const existentes = new Set(t.clinic_treatments.map((x) => x.clinic_id + "|" + x.treatment_id));
+    const nuevas = []; let existian = 0, omitidos = 0;
+    for (const [clave, tf] of Object.entries(d.tariffs || {})) {
+      const [cid, tid] = resolverClave(clave, idsC, idsT);
+      const clinicUuid = mapClinicas.get(cid), tratUuid = mapTrat.get(tid);
+      if (!clinicUuid || !tratUuid) { omitidos++; continue; }
+      if (existentes.has(clinicUuid + "|" + tratUuid)) { existian++; continue; }
+      nuevas.push({ user_id: usuario.id, clinic_id: clinicUuid,
+        treatment_id: tratUuid, price: numeroBackup(tf.price, 0),
+        discount_pct: numeroBackup(tf.discount, 0),
+        price_history: Array.isArray(tf.history) ? tf.history : [] });
+    }
+    if (nuevas.length) await insertarFilas("clinic_treatments", nuevas);
+    cuenta("Tarifas", nuevas.length, existian, omitidos);
+  } catch (e) { res.errores.push("Tarifas: " + e.message); }
+  try {
+    const idsC = (d.clinics || []).map((c) => String(c.id));
+    const idsL = (d.labItems || []).map((x) => String(x.id));
+    const existentes = new Set(t.lab_tariffs.map((x) => x.clinic_id + "|" + x.lab_item_id));
+    const nuevas = []; let existian = 0, omitidos = 0;
+    for (const [clave, tf] of Object.entries(d.labTariffs || {})) {
+      const [cid, lid] = resolverClave(clave, idsC, idsL);
+      const clinicUuid = mapClinicas.get(cid), labUuid = mapLab.get(lid);
+      if (!clinicUuid || !labUuid) { omitidos++; continue; }
+      if (existentes.has(clinicUuid + "|" + labUuid)) { existian++; continue; }
+      nuevas.push({ user_id: usuario.id, clinic_id: clinicUuid,
+        lab_item_id: labUuid, cost: numeroBackup(tf.cost, 0),
+        cost_history: Array.isArray(tf.history) ? tf.history : [] });
+    }
+    if (nuevas.length) await insertarFilas("lab_tariffs", nuevas);
+    cuenta("Tarifas de laboratorio", nuevas.length, existian, omitidos);
+  } catch (e) { res.errores.push("Tarifas de laboratorio: " + e.message); }
+
+  const clinicaBackup = {};
+  for (const c of d.clinics || []) clinicaBackup[String(c.id)] = c;
+  try {
+    mapLogs = await importarSimples("records", d.logs, t.records, (log) => {
+      const cb = clinicaBackup[String(log.clinicId)] || {};
+      const pct = log.percentageApplied != null
+        ? numeroBackup(log.percentageApplied, null)
+        : numeroBackup(cb.paymentType === "fixed" ? cb.theoreticalPercentage
+                                                  : cb.percentage, null);
+      return { user_id: usuario.id, legacy_id: String(log.id),
+        clinic_id: mapClinicas.get(String(log.clinicId)) || null,
+        treatment_id: mapTrat.get(String(log.treatmentId)) || null,
+        clinic_name: log.clinicName || cb.name || null,
+        treatment_name: String(log.treatmentName || "").trim() || null,
+        record_date: String(log.date).slice(0, 10),
+        price: numeroBackup(log.price, 0),
+        discount_pct: numeroBackup(log.discount, 0),
+        extra: numeroBackup(log.extra, 0), percentage_applied: pct,
+        earned: numeroBackup(log.earned, 0),
+        lab_item_id: mapLab.get(String(log.labItemId)) || null,
+        lab_item_name: log.labItemName || null,
+        lab_cost: numeroBackup(log.labCost, 0),
+        lab_percentage_applied: numeroBackup(log.labPct, null),
+        lab_share: numeroBackup(log.labShare, 0),
+        status: ["ok", "pendiente", "anulado"].includes(log.status) ? log.status : "ok",
+        is_paid: !!log.isPaid, note: log.obs || null, invoice_id: null };
+    }, "Registros");
+  } catch (e) { res.errores.push("Registros: " + e.message); }
+  try {
+    mapFacturas = await importarSimples("invoices", d.invoices, t.invoices, (inv) => ({
+      user_id: usuario.id, legacy_id: String(inv.id),
+      clinic_id: mapClinicas.get(String(inv.clinicId)) || null,
+      clinic_name: inv.clinicName || null, clinic_tax_id: inv.clinicCif || null,
+      clinic_address: inv.clinicAddress || null, series: inv.series || null,
+      number: inv.number == null ? null : String(inv.number),
+      invoice_date: inv.date ? String(inv.date).slice(0, 10) : null,
+      month_label: inv.monthStr || (inv.date ? String(inv.date).slice(0, 7) : null),
+      billed_dates: Array.isArray(inv.billedDates) ? inv.billedDates : [],
+      days_text: inv.daysText || "",
+      services_amount: numeroBackup(inv.servicesAmount, 0),
+      lab_amount: numeroBackup(inv.labAmount, 0),
+      amount: numeroBackup(inv.amount, 0),
+      irpf_rate: numeroBackup(inv.irpfRate, null),
+      is_paid: !!inv.isPaid, paid_at: inv.paidAt || null,
+      is_pending_only: !!inv.isPendingOnly, voided: !!inv.voided,
+      voided_at: inv.voidedAt || null, void_reason: inv.voidReason || null,
+      computed_days: numeroBackup(inv.computedDays, null),
+      daily_rate: numeroBackup(inv.dailyRate, null),
+      calculation_mode: inv.calculationMode || null,
+      agreed_adjustment: numeroBackup(inv.agreedAdjustment, null),
+      issuer: inv.issuer && typeof inv.issuer === "object" ? inv.issuer : {}
+    }), "Facturas");
+  } catch (e) { res.errores.push("Facturas: " + e.message); }
+
+  // Enlaces factura↔registros: se añaden los que falten y solo se enlaza
+  // un registro si aún no está en otra factura (nunca se roba de otra).
+  try {
+    const parejas = new Map();
+    for (const inv of d.invoices || [])
+      for (const logId of inv.logIds || [])
+        parejas.set(String(inv.id) + "|" + String(logId),
+                    [String(inv.id), String(logId)]);
+    for (const log of d.logs || [])
+      if (log.invoiceId)
+        parejas.set(String(log.invoiceId) + "|" + String(log.id),
+                    [String(log.invoiceId), String(log.id)]);
+    const lineasYa = new Set(t.invoice_lines.map((l) => l.invoice_id + "|" + l.record_id));
+    const registroPorUuid = {};
+    for (const r of t.records) registroPorUuid[r.id] = r;
+    const nuevasLineas = [], porFactura = {};
+    let existian = 0, omitidos = 0, conflictos = 0;
+    for (const [invBackup, logBackup] of parejas.values()) {
+      const invUuid = mapFacturas.get(invBackup), logUuid = mapLogs.get(logBackup);
+      if (!invUuid || !logUuid) { omitidos++; continue; }
+      if (lineasYa.has(invUuid + "|" + logUuid)) existian++;
+      else nuevasLineas.push({ user_id: usuario.id, invoice_id: invUuid, record_id: logUuid });
+      const previo = registroPorUuid[logUuid];
+      if (previo && previo.invoice_id && previo.invoice_id !== invUuid) conflictos++;
+      else (porFactura[invUuid] = porFactura[invUuid] || []).push(logUuid);
+    }
+    if (nuevasLineas.length) await insertarFilas("invoice_lines", nuevasLineas);
+    for (const [invUuid, logUuids] of Object.entries(porFactura)) {
+      const enLista = logUuids.map((id) => '"' + id + '"').join(",");
+      await api("records?id=in.(" + enLista + ")&invoice_id=is.null",
+        { method: "PATCH", body: JSON.stringify({ invoice_id: invUuid }) });
+    }
+    cuenta("Enlaces factura-registro", nuevasLineas.length, existian, omitidos);
+    if (conflictos) res.avisos.push(conflictos + " registro(s) ya estaban en " +
+      "otra factura y no se han movido.");
+  } catch (e) { res.errores.push("Enlaces factura-registro: " + e.message); }
+
+  try {
+    const agendaConId = (d.schedule || []).map((s) => ({
+      ...s, id: s.id || (String(s.clinicId) + "_" + String(s.date).slice(0, 10) +
+                         "_" + (s.startTime || "")) }));
+    await importarSimples("agenda", agendaConId, t.agenda, (s) => ({
+      user_id: usuario.id, legacy_id: String(s.id),
+      clinic_id: mapClinicas.get(String(s.clinicId)) || null,
+      agenda_date: String(s.date).slice(0, 10),
+      start_time: s.startTime ? String(s.startTime).slice(0, 5) : null,
+      end_time: s.endTime ? String(s.endTime).slice(0, 5) : null,
+      entry_type: ["full", "morning", "afternoon", "custom"].includes(s.type)
+        ? s.type : "full",
+      weight: numeroBackup(s.weight, null),
+      custom_weight: numeroBackup(s.customWeight, null) }), "Agenda");
+  } catch (e) { res.errores.push("Agenda: " + e.message); }
+
+  // Contadores: solo suben, nunca bajan.
+  try {
+    const existentes = {};
+    for (const c of t.invoice_counters) existentes[c.series] = Number(c.last_number || 0);
+    const destino = {};
+    for (const [serie, ultimo] of Object.entries(d.counters || {}))
+      destino[serie] = Math.max(destino[serie] || 0, numeroBackup(ultimo, 0));
+    for (const inv of d.invoices || []) {
+      if (!inv.series) continue;
+      const m = String(inv.number == null ? "" : inv.number).match(/(\d+)\s*$/);
+      if (m) destino[inv.series] = Math.max(destino[inv.series] || 0, parseInt(m[1], 10));
+    }
+    let subidos = 0;
+    for (const [serie, ultimo] of Object.entries(destino)) {
+      if (ultimo > (existentes[serie] || 0)) {
+        await api("invoice_counters?on_conflict=user_id,series", { method: "POST",
+          headers: { "Prefer": "return=representation,resolution=merge-duplicates" },
+          body: JSON.stringify({ user_id: usuario.id, series: serie,
+                                 last_number: Math.floor(ultimo) }) });
+        subidos++;
+      }
+    }
+    cuenta("Contadores de numeración", subidos,
+           Object.keys(destino).length - subidos, 0);
+  } catch (e) { res.errores.push("Contadores: " + e.message); }
+
+  await cargarDatos();
+  const enApp = {};
+  for (const r of registros) {
+    if (r.status === "anulado") continue;
+    const k = (r.clinic_name || "(sin clínica)") + "|" +
+              String(r.record_date || "").slice(0, 7);
+    enApp[k] = enApp[k] || { registros: 0, honorarios: 0 };
+    enApp[k].registros++;
+    enApp[k].honorarios = redondea(enApp[k].honorarios + Number(r.earned || 0));
+  }
+  res.comparacion = totalesClinicaMes(d.logs || []).map((fila) => {
+    const app = enApp[fila.clinica + "|" + fila.mes] || { registros: 0, honorarios: 0 };
+    return { ...fila, registrosApp: app.registros, honorariosApp: app.honorarios,
+             diferencia: redondea(app.honorarios - fila.honorarios) };
+  });
+  return res;
+}
+let backupPendienteImportar = null;
+function prepararImportacion(datos) {
+  const { errores, avisos } = validarBackup(datos);
+  const caja = $("backup-previa");
+  caja.classList.remove("oculto");
+  $("backup-resultado").innerHTML = "";
+  if (errores.length) {
+    backupPendienteImportar = null;
+    caja.innerHTML = "<strong>No se puede importar esta copia:</strong>" +
+      errores.map((e) => '<div class="aviso-campo">⚠ ' + esc(e) + "</div>").join("");
+    return;
+  }
+  backupPendienteImportar = datos;
+  const cuando = datos.exportedAt
+    ? new Date(datos.exportedAt).toLocaleString("es-ES") : "fecha desconocida";
+  const porClinica = {};
+  for (const fila of totalesClinicaMes(datos.logs || [])) {
+    porClinica[fila.clinica] = porClinica[fila.clinica] || { n: 0, h: 0 };
+    porClinica[fila.clinica].n += fila.registros;
+    porClinica[fila.clinica].h = redondea(porClinica[fila.clinica].h + fila.honorarios);
+  }
+  const sensible = datos.profile && (datos.profile.dni || datos.profile.iban);
+  caja.innerHTML =
+    "<strong>Copia a importar</strong>" +
+    '<p class="suave">Fecha: ' + esc(cuando) + " · Versión: " +
+    esc(datos.appVersion || "anterior a 10.7") + "<br>" +
+    (datos.clinics || []).length + " clínicas · " +
+    (datos.treatments || []).length + " tratamientos · " +
+    (datos.logs || []).length + " registros · " +
+    (datos.invoices || []).length + " facturas · " +
+    (datos.schedule || []).length + " turnos de agenda</p>" +
+    Object.keys(porClinica).sort().map((k) =>
+      '<div class="linea"><span>' + esc(k) + '</span><span class="suave">' +
+      porClinica[k].n + " registros · " + euros(porClinica[k].h) +
+      " de honorarios</span></div>").join("") +
+    (sensible ? '<div class="aviso-ambar">⚠ Esta copia incluye NIF/IBAN. ' +
+      "Solo se rellenarán en tu perfil si están vacíos; nunca se pisan los " +
+      "que ya tengas.</div>" : "") +
+    avisos.map((a) => '<div class="aviso-campo">⚠ ' + esc(a) + "</div>").join("") +
+    '<p class="suave">Importar <strong>no borra ni sobrescribe nada</strong>: ' +
+    "lo que ya exista en tu cuenta se salta y solo entra lo nuevo. " +
+    "Reimportar la misma copia no duplica.</p>" +
+    '<div class="rejilla2"><button type="button" id="backup-importar-confirmar">' +
+    "Importar sin borrar</button>" +
+    '<button type="button" class="secundario" id="backup-importar-cancelar">' +
+    "Cancelar</button></div>";
+  $("backup-importar-cancelar").addEventListener("click", () => {
+    backupPendienteImportar = null;
+    caja.classList.add("oculto"); caja.innerHTML = "";
+    mensaje("Importación cancelada. No se ha tocado nada.");
+  });
+  $("backup-importar-confirmar").addEventListener("click", async () => {
+    const boton = $("backup-importar-confirmar"); boton.disabled = true;
+    try {
+      const res = await importarBackup(backupPendienteImportar);
+      backupPendienteImportar = null;
+      caja.classList.add("oculto"); caja.innerHTML = "";
+      pintarResultadoImportacion(res);
+      mensaje(res.errores.length
+        ? "Importación terminada con avisos: revisa el resumen."
+        : "✅ Copia importada sin borrar nada. Revisa la comparación de totales.",
+        res.errores.length ? "error" : "ok");
+    } catch (e) {
+      mensaje("No se pudo importar: " + e.message, "error");
+      boton.disabled = false;
+    }
+  });
+}
+function pintarResultadoImportacion(res) {
+  const filas = Object.entries(res.colecciones).map(([nombre, c]) =>
+    '<div class="linea"><span>' + esc(nombre) + '</span><span class="suave">' +
+    c.nuevos + " nuevos · " + c.existian + " ya existían" +
+    (c.omitidos ? " · " + c.omitidos + " omitidos" : "") + "</span></div>").join("");
+  const comparacion = res.comparacion && res.comparacion.length
+    ? '<p class="suave" style="margin-top:.8rem"><strong>Comparación de ' +
+      "totales por clínica y mes</strong> (honorarios, sin anulados): lo que " +
+      "traía la copia frente a lo que hay ahora en la app. Si ya tenías datos " +
+      "propios de ese mes que no venían en la copia, la app puede dar más.</p>" +
+      '<div class="tabla-envoltorio"><table class="tabla"><thead><tr>' +
+      "<th>Clínica</th><th>Mes</th><th class=\"num\">Copia</th>" +
+      "<th class=\"num\">App ahora</th><th class=\"num\">Diferencia</th></tr></thead><tbody>" +
+      res.comparacion.map((f) => "<tr><td>" + esc(f.clinica) + "</td><td>" +
+        esc(f.mes) + '</td><td class="num">' + euros(f.honorarios) + " (" +
+        f.registros + ')</td><td class="num">' + euros(f.honorariosApp) + " (" +
+        f.registrosApp + ')</td><td class="num">' +
+        (Math.abs(f.diferencia) < 0.005 ? "✓ 0 €" : euros(f.diferencia)) +
+        "</td></tr>").join("") + "</tbody></table></div>"
+    : "";
+  $("backup-resultado").innerHTML = "<strong>Resumen de la importación</strong>" +
+    filas +
+    (res.perfil.length ? '<p class="suave">Perfil: se han rellenado ' +
+      esc(res.perfil.join(", ")) + " (estaban vacíos).</p>"
+      : '<p class="suave">Perfil: sin cambios.</p>') +
+    res.avisos.map((a) => '<div class="aviso-campo">⚠ ' + esc(a) + "</div>").join("") +
+    res.errores.map((e) => '<div class="aviso-campo">⚠ ' + esc(e) + "</div>").join("") +
+    comparacion;
+}
+function leerCopiaTexto(texto) {
+  try { prepararImportacion(JSON.parse(texto)); }
+  catch (e) { mensaje("Esa copia no es un JSON válido.", "error"); }
+}
+$("backup-archivo").addEventListener("change", () => {
+  const f = $("backup-archivo").files && $("backup-archivo").files[0];
+  if (!f) return;
+  const lector = new FileReader();
+  lector.onload = () => leerCopiaTexto(String(lector.result));
+  lector.onerror = () => mensaje("No se ha podido leer el archivo.", "error");
+  lector.readAsText(f);
+  $("backup-archivo").value = "";
+});
+$("backup-pegar").addEventListener("click", () => {
+  const texto = $("backup-codigo").value.trim();
+  if (!texto) { mensaje("Pega primero el código de la copia.", "error"); return; }
+  leerCopiaTexto(texto);
+});
+pintarBackupInfo();
+
 // ---------------------------------------------------------------- arranque
+leerPendientesDeURL();
 if (!procesarEnlace()) {
   const guardada = leerSesion();
   if (guardada && guardada.access_token) entrarConSesion(guardada);
-  else mostrar("vista-login");
+  else { mostrar("vista-login"); mensajePendienteSinSesion(); }
 }
+
 </script>
 </body>
 </html>

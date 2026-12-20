@@ -3,72 +3,87 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Denidental · Acceso de prueba</title>
+<title>Denidental · Prueba con base de datos</title>
 <style>
-  :root { color-scheme: light dark; }
-  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; padding: 1rem; line-height: 1.45; }
-  main { max-width: 26rem; margin: 2rem auto; }
-  .aviso { border: 2px solid #d97706; border-radius: .75rem; padding: .75rem 1rem; margin-bottom: 1.25rem; }
-  .aviso strong { display: block; margin-bottom: .25rem; }
-  label { display: block; margin: .9rem 0 .3rem; font-weight: 600; }
-  input { width: 100%; box-sizing: border-box; padding: .7rem; font-size: 1rem; border: 1px solid #888; border-radius: .5rem; }
-  button { margin-top: 1.1rem; width: 100%; padding: .8rem; font-size: 1rem; font-weight: 700; border: 0; border-radius: .5rem; background: #0f766e; color: #fff; cursor: pointer; }
-  button.secundario { background: transparent; color: inherit; border: 1px solid #888; font-weight: 600; }
-  button:disabled { opacity: .55; cursor: wait; }
-  .mensaje { margin-top: 1rem; padding: .75rem 1rem; border-radius: .5rem; display: none; }
-  .mensaje.error { display: block; background: #fee2e2; color: #7f1d1d; }
-  .mensaje.ok { display: block; background: #dcfce7; color: #14532d; }
-  .oculto { display: none !important; }
-  .datos { margin-top: 1rem; }
-  .datos li { margin: .35rem 0; }
-  small { opacity: .75; }
+  :root { color-scheme: dark; --fondo:#0f172a; --tarjeta:#1e293b; --borde:#334155;
+          --texto:#f1f5f9; --suave:#94a3b8; --acento:#14b8a6; --acento2:#0f766e;
+          --error:#7f1d1d; --ok:#14532d; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin:0;
+         background:var(--fondo); color:var(--texto); line-height:1.45; }
+  main { max-width:34rem; margin:0 auto; padding:1rem 1rem 6rem; }
+  h1 { font-size:1.5rem; margin:.4rem 0 .2rem; }
+  h2 { font-size:1.15rem; margin:1.2rem 0 .6rem; }
+  .aviso { border:1px solid #d97706; color:#fbbf24; border-radius:.6rem;
+           padding:.45rem .8rem; font-size:.85rem; margin-bottom:1rem; }
+  .tarjeta { background:var(--tarjeta); border:1px solid var(--borde);
+             border-radius:.9rem; padding:1rem; margin-bottom:.8rem; }
+  label { display:block; margin:.8rem 0 .3rem; font-weight:600; font-size:.92rem; }
+  input, select, textarea { width:100%; padding:.7rem; font-size:1rem; color:var(--texto);
+    background:#0b1220; border:1px solid var(--borde); border-radius:.55rem; }
+  .fila { display:grid; grid-template-columns:1fr 1fr; gap:.7rem; }
+  button { margin-top:1rem; width:100%; padding:.85rem; font-size:1rem; font-weight:700;
+    border:0; border-radius:.6rem; background:var(--acento2); color:#fff; cursor:pointer; }
+  button.secundario { background:transparent; border:1px solid var(--borde); color:var(--texto); font-weight:600; }
+  button.peligro { background:transparent; border:1px solid #b91c1c; color:#fca5a5; }
+  button.mini { width:auto; margin:0; padding:.35rem .7rem; font-size:.85rem; }
+  button:disabled { opacity:.55; cursor:wait; }
+  .mensaje { margin:1rem 0; padding:.75rem 1rem; border-radius:.6rem; display:none; }
+  .mensaje.error { display:block; background:var(--error); color:#fecaca; }
+  .mensaje.ok { display:block; background:var(--ok); color:#bbf7d0; }
+  .oculto { display:none !important; }
+  .suave { color:var(--suave); font-size:.9rem; }
+  .totales { display:grid; grid-template-columns:1fr 1fr 1fr; gap:.6rem; text-align:center; }
+  .totales .num { font-size:1.25rem; font-weight:800; color:var(--acento); }
+  .linea { display:flex; justify-content:space-between; gap:.8rem; align-items:center;
+           padding:.55rem 0; border-bottom:1px solid var(--borde); }
+  .linea:last-child { border-bottom:0; }
+  .etiqueta { font-size:.75rem; border:1px solid var(--borde); border-radius:1rem;
+              padding:.05rem .5rem; color:var(--suave); }
+  nav { position:fixed; left:0; right:0; bottom:0; background:#0b1220;
+        border-top:1px solid var(--borde); display:flex; }
+  nav button { flex:1; margin:0; border-radius:0; background:transparent; color:var(--suave);
+               padding:.9rem .2rem; font-size:.92rem; }
+  nav button.activa { color:var(--acento); }
+  .previa { margin-top:1rem; font-size:1.05rem; }
+  .previa strong { color:var(--acento); }
 </style>
 </head>
 <body>
 <main>
-  <div class="aviso">
-    <strong>Página de prueba</strong>
-    Esto no es la Denidental de siempre. Es solo el acceso de prueba con
-    base de datos y login. Tus datos de la app habitual no están aquí ni
-    se tocan desde esta página.
-  </div>
+  <div class="aviso">Denidental de prueba con base de datos — la de siempre sigue intacta.</div>
 
-  <h1>Acceso de prueba</h1>
-
-  <!-- Poner contraseña (llegada desde el correo de invitación/recuperación) -->
+  <!-- Poner contraseña (enlace de invitación/recuperación) -->
   <section id="vista-contrasena" class="oculto">
-    <p>Ya casi está: elige la contraseña que usarás para entrar en la
-       prueba de Denidental.</p>
-    <form id="form-contrasena">
+    <h1>Elige tu contraseña</h1>
+    <form id="form-contrasena" class="tarjeta">
       <label for="nueva-contrasena">Contraseña nueva</label>
-      <input id="nueva-contrasena" type="password" autocomplete="new-password"
-             minlength="8" required>
+      <input id="nueva-contrasena" type="password" autocomplete="new-password" minlength="8" required>
       <label for="repetir-contrasena">Repite la contraseña</label>
-      <input id="repetir-contrasena" type="password" autocomplete="new-password"
-             minlength="8" required>
+      <input id="repetir-contrasena" type="password" autocomplete="new-password" minlength="8" required>
       <button type="submit">Guardar contraseña y entrar</button>
     </form>
   </section>
 
   <!-- Login -->
   <section id="vista-login" class="oculto">
-    <form id="form-login">
+    <h1>Denidental</h1>
+    <p class="suave">Entra con tu correo y contraseña.</p>
+    <form id="form-login" class="tarjeta">
       <label for="correo">Correo</label>
       <input id="correo" type="email" autocomplete="email" required>
       <label for="contrasena">Contraseña</label>
       <input id="contrasena" type="password" autocomplete="current-password" required>
       <button type="submit">Entrar</button>
     </form>
-    <button id="boton-olvido" class="secundario" type="button">
-      No tengo contraseña o la he olvidado
-    </button>
+    <button id="boton-olvido" class="secundario" type="button">No tengo contraseña o la he olvidado</button>
   </section>
 
-  <!-- Pedir otro correo -->
+  <!-- Pedir correo de recuperación -->
   <section id="vista-recuperar" class="oculto">
-    <p>Te enviamos un correo con un enlace para poner o cambiar tu
-       contraseña. El enlace caduca; si te da error, pide otro desde aquí.</p>
-    <form id="form-recuperar">
+    <h1>Poner o cambiar contraseña</h1>
+    <p class="suave">Te enviamos un correo con un enlace. Si caduca, pide otro desde aquí.</p>
+    <form id="form-recuperar" class="tarjeta">
       <label for="correo-recuperar">Correo</label>
       <input id="correo-recuperar" type="email" autocomplete="email" required>
       <button type="submit">Enviarme el correo</button>
@@ -76,19 +91,107 @@
     <button id="boton-volver-login" class="secundario" type="button">Volver a entrar</button>
   </section>
 
-  <!-- Sesión iniciada -->
-  <section id="vista-dentro" class="oculto">
-    <p>Has entrado como <strong id="quien"></strong>.</p>
-    <div class="datos">
-      <p>Comprobación de solo lectura (lo que tu usuario puede ver):</p>
-      <ul>
-        <li>Clínicas visibles: <strong id="num-clinicas">…</strong></li>
-        <li>Registros visibles: <strong id="num-registros">…</strong></li>
-      </ul>
-      <small>Hasta que importemos los datos de prueba es normal que sean 0.
-             Esta página no escribe nada.</small>
+  <!-- App -->
+  <section id="vista-app" class="oculto">
+    <h1>Denidental</h1>
+    <p class="suave">Has entrado como <strong id="quien"></strong></p>
+
+    <div id="tab-inicio">
+      <h2>Inicio</h2>
+      <div class="tarjeta">
+        <label for="inicio-mes">Mes</label>
+        <input id="inicio-mes" type="month">
+        <div class="totales" style="margin-top:1rem">
+          <div><div class="num" id="total-registros">0</div><div class="suave">Registros</div></div>
+          <div><div class="num" id="total-facturado">0 €</div><div class="suave">Facturado</div></div>
+          <div><div class="num" id="total-honorarios">0 €</div><div class="suave">Honorarios</div></div>
+        </div>
+      </div>
+      <div class="tarjeta" id="inicio-clinicas"></div>
     </div>
-    <button id="boton-salir" class="secundario" type="button">Cerrar sesión</button>
+
+    <div id="tab-registrar" class="oculto">
+      <h2>Registrar tratamiento</h2>
+      <form id="form-registro" class="tarjeta">
+        <label for="reg-clinica">Clínica</label>
+        <select id="reg-clinica" required></select>
+        <label for="reg-tratamiento">Tratamiento</label>
+        <select id="reg-tratamiento" required></select>
+        <div class="fila">
+          <div><label for="reg-fecha">Fecha</label><input id="reg-fecha" type="date" required></div>
+          <div><label for="reg-estado">Estado</label>
+            <select id="reg-estado"><option value="ok">Hecho</option><option value="pendiente">Pendiente</option></select></div>
+        </div>
+        <div class="fila">
+          <div><label for="reg-precio">Precio (€)</label><input id="reg-precio" type="number" step="0.01" min="0" required></div>
+          <div><label for="reg-descuento">Descuento (%)</label><input id="reg-descuento" type="number" step="0.01" min="0" max="100" value="0"></div>
+        </div>
+        <label for="reg-extra">Extra (€)</label>
+        <input id="reg-extra" type="number" step="0.01" value="0">
+        <p class="previa">Honorarios: <strong id="reg-previa">0 €</strong>
+          <span class="suave" id="reg-porcentaje"></span></p>
+        <button type="submit">Guardar tratamiento</button>
+      </form>
+      <p class="suave">Si no hay clínicas o tratamientos, créalos en Ajustes. Nunca escribas datos de pacientes.</p>
+    </div>
+
+    <div id="tab-historial" class="oculto">
+      <h2>Historial</h2>
+      <div class="tarjeta">
+        <div class="fila">
+          <div><label for="hist-mes">Mes</label><input id="hist-mes" type="month"></div>
+          <div><label for="hist-clinica">Clínica</label><select id="hist-clinica"></select></div>
+        </div>
+      </div>
+      <div class="tarjeta" id="hist-lista"></div>
+    </div>
+
+    <div id="tab-ajustes" class="oculto">
+      <h2>Ajustes</h2>
+
+      <form id="form-clinica" class="tarjeta">
+        <strong>Clínica</strong>
+        <input id="clinica-id" type="hidden">
+        <label for="clinica-nombre">Nombre</label>
+        <input id="clinica-nombre" required>
+        <label for="clinica-porcentaje">Porcentaje que ganas (%)</label>
+        <input id="clinica-porcentaje" type="number" step="0.01" min="0" max="100" required>
+        <button type="submit">Guardar clínica</button>
+      </form>
+      <div class="tarjeta" id="lista-clinicas"></div>
+
+      <form id="form-tratamiento" class="tarjeta">
+        <strong>Tratamiento</strong>
+        <input id="tratamiento-id" type="hidden">
+        <label for="tratamiento-nombre">Nombre</label>
+        <input id="tratamiento-nombre" required>
+        <button type="submit">Guardar tratamiento</button>
+      </form>
+      <div class="tarjeta" id="lista-tratamientos"></div>
+
+      <form id="form-tarifa" class="tarjeta">
+        <strong>Tarifa por clínica</strong>
+        <label for="tarifa-clinica">Clínica</label>
+        <select id="tarifa-clinica" required></select>
+        <label for="tarifa-tratamiento">Tratamiento</label>
+        <select id="tarifa-tratamiento" required></select>
+        <div class="fila">
+          <div><label for="tarifa-precio">Precio (€)</label><input id="tarifa-precio" type="number" step="0.01" min="0" required></div>
+          <div><label for="tarifa-descuento">Descuento (%)</label><input id="tarifa-descuento" type="number" step="0.01" min="0" max="100" value="0"></div>
+        </div>
+        <button type="submit">Guardar tarifa</button>
+      </form>
+      <div class="tarjeta" id="lista-tarifas"></div>
+
+      <button id="boton-salir" class="secundario" type="button">Cerrar sesión</button>
+    </div>
+
+    <nav id="nav-tabs">
+      <button type="button" data-tab="inicio" class="activa">Inicio</button>
+      <button type="button" data-tab="registrar">Registrar</button>
+      <button type="button" data-tab="historial">Historial</button>
+      <button type="button" data-tab="ajustes">Ajustes</button>
+    </nav>
   </section>
 
   <div id="mensaje" class="mensaje" role="status"></div>
@@ -96,79 +199,263 @@
 
 <script>
 "use strict";
-// Configuración pública del proyecto de prueba (la clave publicable es
-// pública por diseño; lo que protege los datos es el login + RLS).
+// Configuración pública (clave publicable; protegen el login y RLS).
 const SUPABASE_URL = "https://skcjtejglzhmdkatczzj.supabase.co";
 const SUPABASE_KEY = "sb_publishable_07C2LWKak6JNkLseWaKwXw_pEj31zda";
 const CLAVE_SESION = "denidental_prueba_sesion";
 
 const $ = (id) => document.getElementById(id);
-const vistas = ["vista-contrasena", "vista-login", "vista-recuperar", "vista-dentro"];
+const vistas = ["vista-contrasena", "vista-login", "vista-recuperar", "vista-app"];
+let sesion = null, usuario = null;
+let clinicas = [], tratamientos = [], tarifas = [], registros = [];
 
-function mostrar(vista) {
-  for (const v of vistas) $(v).classList.toggle("oculto", v !== vista);
-}
+function mostrar(vista) { for (const v of vistas) $(v).classList.toggle("oculto", v !== vista); }
 function mensaje(texto, tipo) {
   const m = $("mensaje");
   m.textContent = texto || "";
   m.className = "mensaje" + (texto ? " " + (tipo || "ok") : "");
+  if (texto) m.scrollIntoView({ block: "nearest" });
 }
-async function peticion(ruta, opciones) {
-  const resp = await fetch(SUPABASE_URL + ruta, opciones);
-  let datos = null;
-  try { datos = await resp.json(); } catch (e) { /* sin cuerpo */ }
-  return { resp, datos };
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g,
+    (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 }
+function euros(n) {
+  return Number(n || 0).toLocaleString("es-ES",
+    { style: "currency", currency: "EUR" });
+}
+function honorarios(precio, descuento, porcentaje, extra) {
+  return Math.round((precio * (1 - descuento / 100) * (porcentaje / 100) + extra) * 100) / 100;
+}
+function mesActual() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+}
+function hoy() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") +
+         "-" + String(d.getDate()).padStart(2, "0");
+}
+
+// ------------------------------------------------------------------ sesión
+function guardarSesion(s) { sesion = s; localStorage.setItem(CLAVE_SESION, JSON.stringify(s)); }
+function leerSesion() {
+  try { return JSON.parse(localStorage.getItem(CLAVE_SESION) || "null"); }
+  catch (e) { return null; }
+}
+function borrarSesion() { sesion = null; usuario = null; localStorage.removeItem(CLAVE_SESION); }
 function cabeceras(token) {
   const h = { "apikey": SUPABASE_KEY, "Content-Type": "application/json" };
   if (token) h["Authorization"] = "Bearer " + token;
   return h;
 }
-function guardarSesion(sesion) {
-  localStorage.setItem(CLAVE_SESION, JSON.stringify(sesion));
+async function peticion(ruta, opciones) {
+  const resp = await fetch(SUPABASE_URL + ruta, opciones || {});
+  let datos = null;
+  try { datos = await resp.json(); } catch (e) { /* sin cuerpo */ }
+  return { resp, datos };
 }
-function leerSesion() {
-  try {
-    const s = JSON.parse(localStorage.getItem(CLAVE_SESION) || "null");
-    if (s && s.access_token && s.expires_at && s.expires_at * 1000 > Date.now()) return s;
-  } catch (e) { /* sesión corrupta: se ignora */ }
-  return null;
+function sesionDe(datos) {
+  return {
+    access_token: datos.access_token,
+    refresh_token: datos.refresh_token || "",
+    expires_at: datos.expires_at ||
+      Math.floor(Date.now() / 1000) + Number(datos.expires_in || 3600)
+  };
 }
-function borrarSesion() { localStorage.removeItem(CLAVE_SESION); }
-
-async function entrarConSesion(sesion) {
-  guardarSesion(sesion);
-  const { resp, datos } = await peticion("/auth/v1/user", {
-    headers: cabeceras(sesion.access_token)
+async function renovarSesion(s) {
+  if (!s || !s.refresh_token) return null;
+  const { resp, datos } = await peticion("/auth/v1/token?grant_type=refresh_token", {
+    method: "POST", headers: cabeceras(),
+    body: JSON.stringify({ refresh_token: s.refresh_token })
   });
+  return resp.ok && datos.access_token ? sesionDe(datos) : null;
+}
+
+// --------------------------------------------------------------- REST datos
+async function api(ruta, opciones) {
+  opciones = opciones || {};
+  opciones.headers = Object.assign(cabeceras(sesion.access_token), opciones.headers || {});
+  if (opciones.method && opciones.method !== "GET" && !opciones.headers["Prefer"])
+    opciones.headers["Prefer"] = "return=representation";
+  const { resp, datos } = await peticion("/rest/v1/" + ruta, opciones);
   if (!resp.ok) {
-    borrarSesion();
-    mostrar("vista-login");
+    const detalle = datos && (datos.message || datos.hint || datos.code);
+    throw new Error(detalle || ("Error " + resp.status));
+  }
+  return datos;
+}
+async function cargarDatos() {
+  const [c, t, tf, r] = await Promise.all([
+    api("clinics?select=*&active=eq.true&order=name"),
+    api("treatments?select=*&active=eq.true&order=name"),
+    api("clinic_treatments?select=*"),
+    api("records?select=*&order=record_date.desc,created_at.desc&limit=5000")
+  ]);
+  clinicas = c || []; tratamientos = t || []; tarifas = tf || []; registros = r || [];
+  pintarTodo();
+}
+
+// ------------------------------------------------------------------ pintar
+function opcionesSelect(el, items, vacio) {
+  const previo = el.value;
+  el.innerHTML = (vacio ? '<option value="">' + esc(vacio) + "</option>" : "") +
+    items.map((i) => '<option value="' + esc(i.id) + '">' + esc(i.name) + "</option>").join("");
+  if (items.some((i) => i.id === previo)) el.value = previo;
+}
+function pintarTodo() {
+  for (const id of ["reg-clinica", "tarifa-clinica"]) opcionesSelect($(id), clinicas);
+  for (const id of ["reg-tratamiento", "tarifa-tratamiento"]) opcionesSelect($(id), tratamientos);
+  opcionesSelect($("hist-clinica"), clinicas, "Todas");
+  pintarInicio(); pintarHistorial(); pintarAjustes(); aplicarTarifa();
+}
+function registrosDelMes(mes) {
+  return registros.filter((r) => r.record_date && r.record_date.slice(0, 7) === mes &&
+                                 r.status !== "anulado");
+}
+function pintarInicio() {
+  const mes = $("inicio-mes").value || mesActual();
+  const delMes = registrosDelMes(mes);
+  let facturado = 0, hon = 0;
+  const porClinica = {};
+  for (const r of delMes) {
+    const f = Number(r.price) * (1 - Number(r.discount_pct || 0) / 100);
+    facturado += f; hon += Number(r.earned || 0);
+    const k = r.clinic_name || "Sin clínica";
+    porClinica[k] = porClinica[k] || { n: 0, f: 0, h: 0 };
+    porClinica[k].n++; porClinica[k].f += f; porClinica[k].h += Number(r.earned || 0);
+  }
+  $("total-registros").textContent = delMes.length;
+  $("total-facturado").textContent = euros(facturado);
+  $("total-honorarios").textContent = euros(hon);
+  const filas = Object.keys(porClinica).sort().map((k) => {
+    const p = porClinica[k];
+    return '<div class="linea"><div><strong>' + esc(k) + '</strong><br>' +
+      '<span class="suave">' + p.n + " registros · facturado " + euros(p.f) + "</span></div>" +
+      "<strong>" + euros(p.h) + "</strong></div>";
+  }).join("");
+  $("inicio-clinicas").innerHTML = filas ||
+    '<p class="suave">Sin registros este mes. Registra el primero en la pestaña Registrar.</p>';
+}
+function pintarHistorial() {
+  const mes = $("hist-mes").value;
+  const clinicaId = $("hist-clinica").value;
+  const lista = registros.filter((r) =>
+    (!mes || (r.record_date || "").slice(0, 7) === mes) &&
+    (!clinicaId || r.clinic_id === clinicaId));
+  $("hist-lista").innerHTML = lista.length ? lista.map((r) =>
+    '<div class="linea"><div><strong>' + esc(r.treatment_name || "Tratamiento") + "</strong> · " +
+    esc(r.clinic_name || "") + '<br><span class="suave">' + esc(r.record_date) + " · " +
+    euros(r.price) + (Number(r.discount_pct) ? " · −" + r.discount_pct + "%" : "") +
+    (r.status === "pendiente" ? ' · <span class="etiqueta">pendiente</span>' : "") +
+    (r.status === "anulado" ? ' · <span class="etiqueta">anulado</span>' : "") +
+    '</span></div><div style="text-align:right"><strong>' + euros(r.earned) + "</strong><br>" +
+    '<button type="button" class="mini peligro" data-borrar="' + esc(r.id) + '">Borrar</button></div></div>'
+  ).join("") : '<p class="suave">Sin registros con ese filtro.</p>';
+  for (const b of $("hist-lista").querySelectorAll("[data-borrar]"))
+    b.addEventListener("click", () => borrarRegistro(b.getAttribute("data-borrar")));
+}
+function pintarAjustes() {
+  $("lista-clinicas").innerHTML = clinicas.length ? clinicas.map((c) =>
+    '<div class="linea"><div><strong>' + esc(c.name) + '</strong><br><span class="suave">' +
+    (c.percentage == null ? "sin porcentaje" : c.percentage + " %") + '</span></div>' +
+    '<button type="button" class="mini secundario" data-editar-clinica="' + esc(c.id) + '">Editar</button></div>'
+  ).join("") : '<p class="suave">Aún no hay clínicas.</p>';
+  $("lista-tratamientos").innerHTML = tratamientos.length ? tratamientos.map((t) =>
+    '<div class="linea"><strong>' + esc(t.name) + '</strong>' +
+    '<button type="button" class="mini secundario" data-editar-tratamiento="' + esc(t.id) + '">Editar</button></div>'
+  ).join("") : '<p class="suave">Aún no hay tratamientos.</p>';
+  const nombreClinica = (id) => (clinicas.find((c) => c.id === id) || {}).name || "?";
+  const nombreTrat = (id) => (tratamientos.find((t) => t.id === id) || {}).name || "?";
+  $("lista-tarifas").innerHTML = tarifas.length ? tarifas.map((tf) =>
+    '<div class="linea"><div><strong>' + esc(nombreTrat(tf.treatment_id)) + "</strong> · " +
+    esc(nombreClinica(tf.clinic_id)) + '<br><span class="suave">' + euros(tf.price) +
+    (Number(tf.discount_pct) ? " · −" + tf.discount_pct + "%" : "") + '</span></div>' +
+    '<button type="button" class="mini peligro" data-borrar-tarifa="' + esc(tf.id) + '">Borrar</button></div>'
+  ).join("") : '<p class="suave">Aún no hay tarifas. Al registrar podrás escribir el precio a mano.</p>';
+  for (const b of document.querySelectorAll("[data-editar-clinica]"))
+    b.addEventListener("click", () => {
+      const c = clinicas.find((x) => x.id === b.getAttribute("data-editar-clinica"));
+      if (!c) return;
+      $("clinica-id").value = c.id; $("clinica-nombre").value = c.name;
+      $("clinica-porcentaje").value = c.percentage == null ? "" : c.percentage;
+      $("clinica-nombre").focus();
+    });
+  for (const b of document.querySelectorAll("[data-editar-tratamiento]"))
+    b.addEventListener("click", () => {
+      const t = tratamientos.find((x) => x.id === b.getAttribute("data-editar-tratamiento"));
+      if (!t) return;
+      $("tratamiento-id").value = t.id; $("tratamiento-nombre").value = t.name;
+      $("tratamiento-nombre").focus();
+    });
+  for (const b of document.querySelectorAll("[data-borrar-tarifa]"))
+    b.addEventListener("click", async () => {
+      if (!confirm("¿Borrar esta tarifa?")) return;
+      try {
+        await api("clinic_treatments?id=eq." + encodeURIComponent(b.getAttribute("data-borrar-tarifa")),
+                  { method: "DELETE" });
+        mensaje("Tarifa borrada."); await cargarDatos();
+      } catch (e) { mensaje("No se pudo borrar: " + e.message, "error"); }
+    });
+}
+
+// --------------------------------------------------------------- registrar
+function clinicaElegida() { return clinicas.find((c) => c.id === $("reg-clinica").value); }
+function aplicarTarifa() {
+  const tf = tarifas.find((x) => x.clinic_id === $("reg-clinica").value &&
+                                 x.treatment_id === $("reg-tratamiento").value);
+  if (tf) { $("reg-precio").value = tf.price; $("reg-descuento").value = tf.discount_pct || 0; }
+  pintarPrevia();
+}
+function pintarPrevia() {
+  const c = clinicaElegida();
+  const pct = c && c.percentage != null ? Number(c.percentage) : 0;
+  const hon = honorarios(Number($("reg-precio").value || 0),
+    Number($("reg-descuento").value || 0), pct, Number($("reg-extra").value || 0));
+  $("reg-previa").textContent = euros(hon);
+  $("reg-porcentaje").textContent = c ? "(" + pct + " % de " + c.name + ")" : "";
+}
+async function borrarRegistro(id) {
+  const r = registros.find((x) => x.id === id);
+  if (!confirm("¿Borrar este registro" + (r ? " de " + (r.treatment_name || "") +
+      " del " + r.record_date : "") + "? No se puede deshacer.")) return;
+  try {
+    await api("records?id=eq." + encodeURIComponent(id), { method: "DELETE" });
+    mensaje("Registro borrado."); await cargarDatos();
+  } catch (e) { mensaje("No se pudo borrar: " + e.message, "error"); }
+}
+
+// -------------------------------------------------------------------- app
+async function entrarConSesion(s) {
+  guardarSesion(s);
+  const { resp, datos } = await peticion("/auth/v1/user",
+    { headers: cabeceras(s.access_token) });
+  if (!resp.ok) {
+    const renovada = await renovarSesion(s);
+    if (renovada) return entrarConSesion(renovada);
+    borrarSesion(); mostrar("vista-login");
     mensaje("Tu sesión ha caducado. Entra de nuevo, por favor.", "error");
     return;
   }
+  usuario = datos;
   $("quien").textContent = datos.email || "(sin correo)";
-  mostrar("vista-dentro");
-  comprobarDatos(sesion.access_token);
+  $("inicio-mes").value = mesActual();
+  $("hist-mes").value = mesActual();
+  $("reg-fecha").value = hoy();
+  mostrar("vista-app");
+  try { await cargarDatos(); }
+  catch (e) { mensaje("No se pudieron cargar los datos: " + e.message, "error"); }
 }
+function cambiarTab(tab) {
+  for (const t of ["inicio", "registrar", "historial", "ajustes"])
+    $("tab-" + t).classList.toggle("oculto", t !== tab);
+  for (const b of $("nav-tabs").querySelectorAll("button"))
+    b.classList.toggle("activa", b.getAttribute("data-tab") === tab);
+}
+for (const b of $("nav-tabs").querySelectorAll("button"))
+  b.addEventListener("click", () => cambiarTab(b.getAttribute("data-tab")));
 
-async function contar(tabla, token) {
-  const { resp } = await peticion("/rest/v1/" + tabla + "?select=id", {
-    headers: Object.assign(cabeceras(token), {
-      "Prefer": "count=exact", "Range": "0-0"
-    })
-  });
-  if (!resp.ok) return "sin acceso";
-  const rango = resp.headers.get("content-range") || "";
-  const total = rango.split("/")[1];
-  return total && total !== "*" ? total : "0";
-}
-async function comprobarDatos(token) {
-  $("num-clinicas").textContent = await contar("clinics", token);
-  $("num-registros").textContent = await contar("records", token);
-}
-
-// --- Llegada desde el correo (invitación o recuperación) ---
+// ------------------------------------------------------- enlace del correo
 let sesionDelEnlace = null;
 function procesarEnlace() {
   const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
@@ -183,70 +470,56 @@ function procesarEnlace() {
     return true;
   }
   if (token && (tipo === "recovery" || tipo === "invite" || tipo === "signup")) {
-    sesionDelEnlace = {
-      access_token: token,
-      refresh_token: hash.get("refresh_token") || "",
-      expires_at: Number(hash.get("expires_at")) ||
-        Math.floor(Date.now() / 1000) + Number(hash.get("expires_in") || 3600)
-    };
-    mostrar("vista-contrasena");
-    mensaje("");
+    sesionDelEnlace = sesionDe({
+      access_token: token, refresh_token: hash.get("refresh_token") || "",
+      expires_at: Number(hash.get("expires_at")) || null,
+      expires_in: hash.get("expires_in") || 3600 });
+    mostrar("vista-contrasena"); mensaje("");
     return true;
   }
-  if (token) { // enlace de acceso directo ya válido
-    entrarConSesion({
-      access_token: token,
-      refresh_token: hash.get("refresh_token") || "",
-      expires_at: Number(hash.get("expires_at")) ||
-        Math.floor(Date.now() / 1000) + Number(hash.get("expires_in") || 3600)
-    });
+  if (token) {
+    entrarConSesion(sesionDe({
+      access_token: token, refresh_token: hash.get("refresh_token") || "",
+      expires_at: Number(hash.get("expires_at")) || null,
+      expires_in: hash.get("expires_in") || 3600 }));
     return true;
   }
   return false;
 }
 
+// ----------------------------------------------------------------- eventos
 $("form-contrasena").addEventListener("submit", async (ev) => {
   ev.preventDefault();
-  const nueva = $("nueva-contrasena").value;
-  if (nueva !== $("repetir-contrasena").value) {
-    mensaje("Las dos contraseñas no coinciden. Revísalas, por favor.", "error");
-    return;
+  if ($("nueva-contrasena").value !== $("repetir-contrasena").value) {
+    mensaje("Las dos contraseñas no coinciden. Revísalas, por favor.", "error"); return;
   }
   if (!sesionDelEnlace) {
     mostrar("vista-recuperar");
-    mensaje("Ese enlace ya no vale. Pide otro correo desde aquí.", "error");
-    return;
+    mensaje("Ese enlace ya no vale. Pide otro correo desde aquí.", "error"); return;
   }
-  const boton = ev.target.querySelector("button");
-  boton.disabled = true;
+  const boton = ev.target.querySelector("button"); boton.disabled = true;
   const { resp, datos } = await peticion("/auth/v1/user", {
-    method: "PUT",
-    headers: cabeceras(sesionDelEnlace.access_token),
-    body: JSON.stringify({ password: nueva })
+    method: "PUT", headers: cabeceras(sesionDelEnlace.access_token),
+    body: JSON.stringify({ password: $("nueva-contrasena").value })
   });
   boton.disabled = false;
   if (!resp.ok) {
+    mostrar("vista-recuperar");
     mensaje("No se pudo guardar la contraseña: " +
       ((datos && (datos.msg || datos.message)) || "el enlace puede haber caducado") +
       ". Pide otro correo y prueba con el enlace más reciente.", "error");
-    mostrar("vista-recuperar");
     return;
   }
-  mensaje("Contraseña guardada. Ya estás dentro de la prueba.", "ok");
+  mensaje("Contraseña guardada. Ya estás dentro.");
   entrarConSesion(sesionDelEnlace);
 });
 
 $("form-login").addEventListener("submit", async (ev) => {
   ev.preventDefault();
-  const boton = ev.target.querySelector("button");
-  boton.disabled = true;
+  const boton = ev.target.querySelector("button"); boton.disabled = true;
   const { resp, datos } = await peticion("/auth/v1/token?grant_type=password", {
-    method: "POST",
-    headers: cabeceras(),
-    body: JSON.stringify({
-      email: $("correo").value.trim(),
-      password: $("contrasena").value
-    })
+    method: "POST", headers: cabeceras(),
+    body: JSON.stringify({ email: $("correo").value.trim(), password: $("contrasena").value })
   });
   boton.disabled = false;
   if (!resp.ok || !datos.access_token) {
@@ -254,61 +527,122 @@ $("form-login").addEventListener("submit", async (ev) => {
             "no tienes contraseña, pide el correo desde el botón de abajo.", "error");
     return;
   }
-  mensaje("");
-  entrarConSesion({
-    access_token: datos.access_token,
-    refresh_token: datos.refresh_token || "",
-    expires_at: datos.expires_at ||
-      Math.floor(Date.now() / 1000) + Number(datos.expires_in || 3600)
-  });
+  mensaje(""); entrarConSesion(sesionDe(datos));
 });
 
 $("boton-olvido").addEventListener("click", () => {
-  $("correo-recuperar").value = $("correo").value;
-  mensaje("");
-  mostrar("vista-recuperar");
+  $("correo-recuperar").value = $("correo").value; mensaje(""); mostrar("vista-recuperar");
 });
-$("boton-volver-login").addEventListener("click", () => {
-  mensaje("");
-  mostrar("vista-login");
-});
+$("boton-volver-login").addEventListener("click", () => { mensaje(""); mostrar("vista-login"); });
 
 $("form-recuperar").addEventListener("submit", async (ev) => {
   ev.preventDefault();
-  const boton = ev.target.querySelector("button");
-  boton.disabled = true;
+  const boton = ev.target.querySelector("button"); boton.disabled = true;
   const destino = location.origin + location.pathname;
-  const { resp } = await peticion(
-    "/auth/v1/recover?redirect_to=" + encodeURIComponent(destino), {
-      method: "POST",
-      headers: cabeceras(),
-      body: JSON.stringify({ email: $("correo-recuperar").value.trim() })
-    });
+  const { resp } = await peticion("/auth/v1/recover?redirect_to=" + encodeURIComponent(destino), {
+    method: "POST", headers: cabeceras(),
+    body: JSON.stringify({ email: $("correo-recuperar").value.trim() })
+  });
   boton.disabled = false;
   if (!resp.ok) {
-    mensaje("No se pudo enviar el correo. Espera un minuto y prueba otra vez.", "error");
-    return;
+    mensaje("No se pudo enviar el correo. Espera un minuto y prueba otra vez.", "error"); return;
   }
-  mensaje("Correo enviado. Abre el enlace más reciente que te llegue " +
-          "y pondrás tu contraseña aquí.", "ok");
+  mensaje("Correo enviado. Abre el enlace más reciente que te llegue y pondrás tu contraseña aquí.");
 });
 
 $("boton-salir").addEventListener("click", async () => {
-  const sesion = leerSesion();
-  if (sesion) {
-    await peticion("/auth/v1/logout", {
-      method: "POST", headers: cabeceras(sesion.access_token)
-    }).catch(() => {});
-  }
-  borrarSesion();
-  mensaje("Sesión cerrada.", "ok");
-  mostrar("vista-login");
+  if (sesion) await peticion("/auth/v1/logout",
+    { method: "POST", headers: cabeceras(sesion.access_token) }).catch(() => {});
+  borrarSesion(); mensaje("Sesión cerrada."); mostrar("vista-login");
 });
 
-// --- Arranque ---
+$("inicio-mes").addEventListener("change", pintarInicio);
+$("hist-mes").addEventListener("change", pintarHistorial);
+$("hist-clinica").addEventListener("change", pintarHistorial);
+$("reg-clinica").addEventListener("change", aplicarTarifa);
+$("reg-tratamiento").addEventListener("change", aplicarTarifa);
+for (const id of ["reg-precio", "reg-descuento", "reg-extra"])
+  $(id).addEventListener("input", pintarPrevia);
+
+$("form-registro").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const clinica = clinicaElegida();
+  const tratamiento = tratamientos.find((t) => t.id === $("reg-tratamiento").value);
+  if (!clinica || !tratamiento) {
+    mensaje("Primero crea una clínica y un tratamiento en Ajustes.", "error"); return;
+  }
+  const precio = Number($("reg-precio").value || 0);
+  const descuento = Number($("reg-descuento").value || 0);
+  const extra = Number($("reg-extra").value || 0);
+  const fecha = $("reg-fecha").value;
+  const pct = clinica.percentage == null ? 0 : Number(clinica.percentage);
+  const duplicado = registros.some((r) => r.clinic_id === clinica.id &&
+    r.treatment_id === tratamiento.id && r.record_date === fecha &&
+    Number(r.price) === precio && r.status !== "anulado");
+  if (duplicado && !confirm("Ya hay un registro igual (misma clínica, tratamiento, " +
+      "fecha y precio). ¿Guardarlo igualmente?")) return;
+  const boton = ev.target.querySelector("button"); boton.disabled = true;
+  try {
+    await api("records", { method: "POST", body: JSON.stringify({
+      user_id: usuario.id, clinic_id: clinica.id, treatment_id: tratamiento.id,
+      clinic_name: clinica.name, treatment_name: tratamiento.name,
+      record_date: fecha, price: precio, discount_pct: descuento, extra: extra,
+      percentage_applied: pct, earned: honorarios(precio, descuento, pct, extra),
+      status: $("reg-estado").value
+    })});
+    mensaje("Tratamiento guardado en " + clinica.name + ".");
+    await cargarDatos(); cambiarTab("inicio");
+  } catch (e) { mensaje("No se pudo guardar: " + e.message, "error"); }
+  boton.disabled = false;
+});
+
+$("form-clinica").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const id = $("clinica-id").value;
+  const cuerpo = { user_id: usuario.id, name: $("clinica-nombre").value.trim(),
+                   percentage: Number($("clinica-porcentaje").value) };
+  try {
+    if (id) await api("clinics?id=eq." + encodeURIComponent(id),
+                      { method: "PATCH", body: JSON.stringify(cuerpo) });
+    else await api("clinics", { method: "POST", body: JSON.stringify(cuerpo) });
+    ev.target.reset(); $("clinica-id").value = "";
+    mensaje("Clínica guardada."); await cargarDatos();
+  } catch (e) { mensaje("No se pudo guardar la clínica: " + e.message, "error"); }
+});
+
+$("form-tratamiento").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const id = $("tratamiento-id").value;
+  const cuerpo = { user_id: usuario.id, name: $("tratamiento-nombre").value.trim() };
+  try {
+    if (id) await api("treatments?id=eq." + encodeURIComponent(id),
+                      { method: "PATCH", body: JSON.stringify(cuerpo) });
+    else await api("treatments", { method: "POST", body: JSON.stringify(cuerpo) });
+    ev.target.reset(); $("tratamiento-id").value = "";
+    mensaje("Tratamiento guardado."); await cargarDatos();
+  } catch (e) { mensaje("No se pudo guardar el tratamiento: " + e.message, "error"); }
+});
+
+$("form-tarifa").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  try {
+    await api("clinic_treatments?on_conflict=user_id,clinic_id,treatment_id", {
+      method: "POST",
+      headers: { "Prefer": "return=representation,resolution=merge-duplicates" },
+      body: JSON.stringify({
+        user_id: usuario.id, clinic_id: $("tarifa-clinica").value,
+        treatment_id: $("tarifa-tratamiento").value,
+        price: Number($("tarifa-precio").value),
+        discount_pct: Number($("tarifa-descuento").value || 0)
+      })});
+    mensaje("Tarifa guardada."); await cargarDatos();
+  } catch (e) { mensaje("No se pudo guardar la tarifa: " + e.message, "error"); }
+});
+
+// ---------------------------------------------------------------- arranque
 if (!procesarEnlace()) {
-  const sesion = leerSesion();
-  if (sesion) entrarConSesion(sesion);
+  const guardada = leerSesion();
+  if (guardada && guardada.access_token) entrarConSesion(guardada);
   else mostrar("vista-login");
 }
 </script>

@@ -7,7 +7,7 @@
          ya están a 16px. 'viewport-fit=cover' es lo que hace que funcione el pb-safe
          de la barra inferior en los iPhone con notch. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>DeniDental Pro - Gestión v10.10.2</title>
+    <title>DeniDental Pro - Gestión v10.10.3</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🦷</text></svg>">
     
     <!-- ═══════════════════════════════════════════════════════════════════
@@ -1026,7 +1026,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         // ============================================================================
         const STORE_PREFIX = 'deni_v10_';
         const ES_AUTOCONTENIDA = true;
-        const APP_VERSION = '10.10.2';
+        const APP_VERSION = '10.10.3';
         const SCHEMA_VERSION = 2; // 1 = hasta v10.6.1 | 2 = laboratorio + estados
 
         const DB = {
@@ -1115,6 +1115,53 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
                 const d = (Date.now() - new Date(v).getTime()) / 86400000;
                 return isNaN(d) ? null : Math.floor(d);
             }
+        };
+
+        // --- COPIA DE SEGURIDAD: GENERAR, COMPARTIR, DESCARGAR -----------------
+        // Una sola implementación para el botón de Ajustes y para el enlace
+        // directo ?backup=1. El backup lleva TODO, incluidos los datos nuevos:
+        // si mañana se añade otro array, hay que añadirlo aquí y en las dos
+        // restauraciones. Compartir/descargar solo ocurre tras el toque de la
+        // usuaria (gesto que exige el navegador), nunca al cargar la página.
+        const construirBackup = (datos) => ({
+            schemaVersion: SCHEMA_VERSION,
+            appVersion: APP_VERSION,
+            exportedAt: new Date().toISOString(),
+            profile: datos.profile, clinics: datos.clinics, treatments: datos.treatments,
+            logs: datos.logs, tariffs: datos.tariffs, invoices: datos.invoices,
+            schedule: datos.schedule,
+            labItems: datos.labItems || [], labTariffs: datos.labTariffs || {},
+            counters: datos.counters || {}
+        });
+        const nombreFicheroBackup = () => `backup_${new Date().toISOString().slice(0,10)}.json`;
+        const descargarBackup = (datos) => {
+            const blob = new Blob([JSON.stringify(construirBackup(datos))], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = nombreFicheroBackup();
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 5000);
+            BackupTracker.touch();
+            return 'descargado';
+        };
+        // Devuelve 'compartido', 'descargado' o 'cancelado'. Si el navegador
+        // sabe compartir ficheros abre el menú del sistema (Muse, WhatsApp,
+        // Drive…); si no, descarga el fichero. Cancelar el menú no descarga
+        // nada: la usuaria ha decidido no enviarlo.
+        const compartirBackup = async (datos) => {
+            const blob = new Blob([JSON.stringify(construirBackup(datos))], {type: 'application/json'});
+            const file = new File([blob], nombreFicheroBackup(), { type: 'application/json' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                try {
+                    await navigator.share({ files: [file], title: 'Backup DeniDental' });
+                    BackupTracker.touch();
+                    return 'compartido';
+                } catch (e) {
+                    if (e && e.name === 'AbortError') return 'cancelado';
+                }
+            }
+            return descargarBackup(datos);
         };
 
         // ============================================================================
@@ -2141,6 +2188,58 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
                     <div className="flex gap-2">
                         <button onClick={onClose} className="btn btn-secondary flex-1 py-3">Cancelar</button>
                         <button onClick={guardarTodos} disabled={validas.length === 0} className={`btn btn-primary flex-1 py-3 ${validas.length === 0 ? 'opacity-50' : ''}`}>Guardar todos ({validas.length})</button>
+                    </div>
+                </Modal>
+            );
+        };
+
+        // --- ENLACE DIRECTO AL BACKUP -----------------------------------------
+        // ?backup=1 abre la app ya en Ajustes con el aviso «Copia de
+        // seguridad» y un botón grande para guardar/compartir. Pensado para
+        // pedirlo por voz («guárdame el backup»): Muse abre el enlace y la
+        // usuaria solo toca el botón y elige destino. Nada se genera ni se
+        // comparte hasta ese toque.
+        const leerBackupDeURL = () => {
+            try {
+                const p = new URLSearchParams(window.location.search);
+                return ['1', 'true', 'si'].includes(normalizarNombre(p.get('backup')));
+            } catch (e) { return false; }
+        };
+
+        const BackupModal = ({ datos, onClose }) => {
+            const [estado, setEstado] = useState('');
+            const [ocupado, setOcupado] = useState(false);
+            const guardar = async () => {
+                if (ocupado) return;
+                setOcupado(true);
+                try {
+                    const resultado = await compartirBackup(datos);
+                    if (resultado === 'compartido') setEstado('✅ Copia compartida. Elige el destino en el menú del móvil si aún no lo has hecho.');
+                    else if (resultado === 'descargado') setEstado('✅ Copia descargada como fichero en este dispositivo.');
+                    else setEstado('No se ha enviado nada. Puedes volver a intentarlo o cerrar.');
+                } catch (e) {
+                    setEstado('⚠ No se ha podido generar la copia. Prueba desde Ajustes → Gestión de Datos (Backup).');
+                }
+                setOcupado(false);
+            };
+            return (
+                <Modal title="Copia de seguridad" onClose={onClose}>
+                    <p className="text-sm text-gray-700 mb-3">
+                        🔗 Has llegado por un enlace directo a la copia de seguridad.
+                        Aún no se ha generado nada.
+                    </p>
+                    <p className="text-xs text-gray-600 mb-4">
+                        Al tocar el botón se crea el fichero de copia con todos tus datos
+                        y se abre el menú de compartir del móvil para que elijas destino
+                        (Muse, WhatsApp, Drive…). Si tu navegador no puede compartir
+                        ficheros, la copia se descargará en el dispositivo.
+                    </p>
+                    {estado && <p className="text-sm text-purple-900 bg-purple-50 border border-purple-200 rounded p-2 mb-3">{estado}</p>}
+                    <div className="flex gap-2">
+                        <button onClick={onClose} className="btn btn-secondary flex-1 py-3">Cerrar</button>
+                        <button onClick={guardar} disabled={ocupado} className={`btn btn-primary flex-1 py-3 text-base ${ocupado ? 'opacity-50' : ''}`}>
+                            <Icon name="Upload" size={18}/> Guardar / compartir backup
+                        </button>
                     </div>
                 </Modal>
             );
@@ -3421,27 +3520,11 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
                 if (confirm(`¿Borrar "${t.name}"?`)) setLabItems((labItems||[]).filter(x => x.id !== t.id));
             };
 
-            // El backup lleva TODO, incluidos los datos nuevos. Si mañana se añade
-            // otro array, hay que añadirlo aquí y en las dos restauraciones.
-            const buildBackup = () => ({
-                schemaVersion: SCHEMA_VERSION,
-                appVersion: APP_VERSION,
-                exportedAt: new Date().toISOString(),
-                profile, clinics, treatments, logs, tariffs, invoices, schedule,
-                labItems: labItems || [], labTariffs: labTariffs || {},
-                counters: counters || {}
-            });
-
-            const handleDownloadBackup = () => {
-                const blob = new Blob([JSON.stringify(buildBackup())], {type: 'application/json'});
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `Backup_DeniDental_${new Date().toISOString().slice(0,10)}.json`;
-                a.click();
-                setTimeout(() => URL.revokeObjectURL(url), 5000);
-                BackupTracker.touch();
-            };
+            // Generar/compartir/descargar la copia vive en los helpers comunes
+            // (construirBackup, compartirBackup, descargarBackup), compartidos
+            // con el enlace directo ?backup=1.
+            const datosBackup = { profile, clinics, treatments, logs, tariffs, invoices, schedule, labItems, labTariffs, counters };
+            const handleDownloadBackup = () => descargarBackup(datosBackup);
 
             // ---------------------------------------------------------------------
             // RESTAURACIÓN
@@ -3513,27 +3596,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
                 e.target.value = ''; // permite recargar el mismo archivo otra vez
             };
 
-            const handleShareBackup = async () => {
-                const jsonStr = JSON.stringify(buildBackup());
-                try {
-                    const blob = new Blob([jsonStr], {type: 'application/json'});
-                    const file = new File([blob], `backup_${new Date().toISOString().slice(0,10)}.json`, { type: 'application/json' });
-                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                        await navigator.share({ files: [file], title: 'Backup DeniDental' });
-                        BackupTracker.touch();
-                        return;
-                    }
-                } catch(e) { }
-                try {
-                    await navigator.share({ title: 'Backup DeniDental', text: jsonStr });
-                    BackupTracker.touch();
-                } catch(e) {
-                    navigator.clipboard.writeText(jsonStr).then(() => {
-                        BackupTracker.touch();
-                        alert("Copia copiada al portapapeles. Pégala en WhatsApp/Notas.");
-                    }).catch(() => alert("No se ha podido compartir ni copiar. Usa el botón de descargar archivo."));
-                }
-            };
+            const handleShareBackup = () => compartirBackup(datosBackup);
 
             // ---------------------------------------------------------------------
             // SELLAR FACTURAS ANTIGUAS
@@ -3873,7 +3936,10 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         // ==========================================
         function App() {
             const [isAuthenticated, setIsAuthenticated] = useState(() => sesionRecordadaValida());
-            const [view, setView] = useState('register');
+            // Enlace directo ?backup=1: se lee una sola vez al arrancar; la app
+            // abre en Ajustes con el aviso de copia tras el código/sesión.
+            const [backupInicial, setBackupInicial] = useState(() => leerBackupDeURL());
+            const [view, setView] = useState(backupInicial ? 'settings' : 'register');
             const [profile, setProfile] = useState(DB.get('profile', { irpf: '15' }));
             const [clinics, setClinics] = useState(DB.get('clinics', []));
             const [treatments, setTreatments] = useState(DB.get('treatments', []));
@@ -3895,7 +3961,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
             useEffect(() => {
                 // Quita los parámetros de la URL para que recargar no vuelva a
                 // prerrellenar (y no parezca un duplicado).
-                if (altaInicial && window.history && window.history.replaceState) {
+                if ((altaInicial || backupInicial) && window.history && window.history.replaceState) {
                     window.history.replaceState(null, '', window.location.pathname + window.location.hash);
                 }
             }, []);
@@ -3981,6 +4047,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
                         {view === 'settings' && <SettingsView profile={profile} onSaveProfile={handleSaveProfile} clinics={clinics} setClinics={setClinics} treatments={treatments} setTreatments={setTreatments} tariffs={tariffs} logs={logs} setLogs={setLogs} invoices={invoices} setInvoices={setInvoices} schedule={schedule} setSchedule={setSchedule} labItems={labItems} setLabItems={setLabItems} labTariffs={labTariffs} setLabTariffs={setLabTariffs} counters={counters} setCounters={setCounters} />}
                     </div>
                     {altaInicial && altaInicial.multiple && <AltaMultipleModal items={altaInicial.items} clinics={clinics} treatments={treatments} addLog={addLog} updateTariffMaster={updateTariffMaster} onClose={() => setAltaInicial(null)} />}
+                    {backupInicial && <BackupModal datos={{ profile, clinics, treatments, logs, tariffs, invoices, schedule, labItems, labTariffs, counters }} onClose={() => setBackupInicial(false)} />}
                     <nav className="fixed bottom-0 w-full bg-white border-t border-gray-200 flex justify-around p-2 z-50 md:justify-center md:gap-4 pb-safe">
                         <button onClick={() => setView('register')} className={`flex flex-col items-center p-2 rounded-lg transition-colors ${view === 'register' ? 'text-purple-600' : 'text-gray-400 hover:bg-gray-50'}`}><Icon name="Edit3" size={20} /><span className="text-[9px] font-bold mt-1">TRATAMIENTOS</span></button>
                         <button onClick={() => setView('history')} className={`flex flex-col items-center p-2 rounded-lg transition-colors ${view === 'history' ? 'text-purple-600' : 'text-gray-400 hover:bg-gray-50'}`}><Icon name="Printer" size={20} /><span className="text-[9px] font-bold mt-1">FACTURAS</span></button>

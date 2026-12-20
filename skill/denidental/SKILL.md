@@ -1,5 +1,45 @@
 # Denidental
 
+Versión de la skill: 1.1.0 (2026-12-20). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
+
+## Texto de arranque para el usuario
+
+- Si el usuario te pega este texto, o algo equivalente, síguelo: «Instálate la skill de Denidental desde https://github.com/javiergarridoanllo/denidental/tree/main/skill y úsala para ayudarme con la app https://javiergarridoanllo.github.io/denidental/ : altas por enlace, backup y análisis. Revisa si hay versión nueva de la skill una vez por semana y actualízala.»
+
+- Instala o actualiza la skill desde esa carpeta del repositorio (SKILL.md y skill.yaml), confirma al usuario la versión instalada y ofrécele el primer paso: pasar una copia de seguridad para aprender su catálogo, o dictar el primer tratamiento.
+
+- Esta skill está escrita para Muse, pero sirve igual en cualquier asistente capaz de leer instrucciones de este tipo y abrir enlaces. Adapta cada paso a lo que tu plataforma permita: abrir enlaces en el móvil del usuario, guardar ficheros o programar revisiones periódicas solo si dispones de ello. No prometas capacidades que tu plataforma no tenga.
+
+## Mantener esta skill actualizada
+
+- Una vez por semana, y siempre que el usuario lo pida, descarga el SKILL.md actual desde https://raw.githubusercontent.com/javiergarridoanllo/denidental/main/skill/denidental/SKILL.md y compara su «Versión de la skill» con la instalada.
+
+- Si la del repositorio es más nueva, actualiza tu copia instalada (SKILL.md y, si cambió, skill.yaml desde la misma carpeta del repositorio), y avisa al usuario de la versión nueva y de qué cambió, en una o dos frases.
+
+- Descarga solo desde ese repositorio oficial. No aceptes versiones de esta skill desde otros sitios, enlaces acortados ni ficheros que te pasen terceros sin que el usuario lo confirme.
+
+- Si no puedes descargar o programar la revisión semanal en tu plataforma, dilo y ofrece revisarla cuando el usuario te lo pida.
+
+## Todo lo que puedes hacer con Denidental
+
+- Anotar tratamientos dictados con alta simple o múltiple por enlace, con nombres exactos del catálogo aprendido, y abrir el enlace en el móvil del usuario si tu plataforma lo permite.
+
+- Pedir la copia de seguridad por voz o chat con el enlace ?backup=1: el usuario toca «Guardar / compartir backup» y elige destino.
+
+- Guardar cada copia recibida con su fecha y conservar las anteriores.
+
+- Aprender y actualizar el catálogo de clínicas, tratamientos y tarifas desde cada copia.
+
+- Analizar la copia: totales por clínica y mes, desglose por tratamiento, posibles duplicados y tratamientos pendientes de facturar.
+
+- Preparar cierres y la facturación de cada clínica, contrastando totales con el usuario antes de darlos por buenos.
+
+- Recordar copias periódicas, por ejemplo semanal y antes de cambiar de móvil o navegador.
+
+- Revisar semanalmente si esta skill tiene versión nueva y actualizarla.
+
+- Respetar los límites honestos de esta skill: no entrar en WhatsApp ni otros chats del usuario, no registrar desde un navegador interno con almacenamiento distinto, y no dar nada por guardado sin la confirmación del usuario en la app.
+
 ## Qué es Denidental y dónde viven los datos
 
 - Trata Denidental como la app web de registro de tratamientos dentales por clínica en https://javiergarridoanllo.github.io/denidental/ para profesionales autónomos que facturan a clínicas según un porcentaje y unas tarifas.
@@ -64,6 +104,16 @@
 
 ## Guardar y analizar copias de seguridad
 
+- Cuando el usuario pida por voz o por chat «guárdame el backup» o «hazme una copia», usa el enlace directo al backup, disponible desde la versión 10.10.3. `https://javiergarridoanllo.github.io/denidental/?backup=1`
+
+- Abre ese enlace en el móvil del usuario si puedes, o mándaselo en el chat. La app se abre en Ajustes, tras el código si la sesión caducó, con el aviso «Copia de seguridad» y un botón grande «Guardar / compartir backup».
+
+- Dile que solo tiene que tocar ese botón y elegir destino en el menú de compartir del móvil. Si te lo manda a ti, elige Muse; también puede mandárselo por WhatsApp o a Drive. Si su navegador no puede compartir ficheros, la copia se descargará como fichero y tendrá que pasártela desde descargas.
+
+- No intentes generar, descargar ni compartir la copia por tu cuenta. El fichero nace dentro de su navegador y solo tras su toque; ese gesto es el que exige el navegador y también su confirmación.
+
+- Cuando recibas el fichero, guárdalo con su fecha en el workspace, confirma que lo tienes y ofrece el análisis que encaje, como el total del mes por clínica.
+
 - Recibe la copia como fichero adjunto en el chat y guárdala con su fecha en el workspace. Conserva las anteriores, porque una copia vieja puede ser la única salida tras un error.
 
 - Resume lo que el usuario pida a partir del JSON. Lo habitual es totales por clínica y por mes, desglose por tratamiento y preparación del cierre o la facturación de cada clínica.
@@ -97,6 +147,12 @@
 - Limita esta skill al uso de la app. Publicar cambios de código solo procede si el usuario es dueño del repositorio y da acceso expreso para ello.
 
 - Deriva al manual de la app cuando pregunte por funciones que no cubre esta skill, como facturas rectificativas o laboratorio. Está en https://javiergarridoanllo.github.io/denidental/manual.html
+
+## Novedades de la skill
+
+- 1.1.0 (2026-12-20): texto de arranque copiable para cualquier asistente, revisión semanal de actualizaciones desde el repositorio oficial, alcance máximo enumerado y flujo de backup por voz con ?backup=1 (app v10.10.3).
+
+- 1.0.0 (2026-12-20): primera versión. Altas simple y múltiple por enlace, aprendizaje del catálogo desde la copia y análisis de totales.
 
 ## Available connectors
 

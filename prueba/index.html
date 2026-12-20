@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Denidental · Acceso de prueba</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; padding: 1rem; line-height: 1.45; }
+  main { max-width: 26rem; margin: 2rem auto; }
+  .aviso { border: 2px solid #d97706; border-radius: .75rem; padding: .75rem 1rem; margin-bottom: 1.25rem; }
+  .aviso strong { display: block; margin-bottom: .25rem; }
+  label { display: block; margin: .9rem 0 .3rem; font-weight: 600; }
+  input { width: 100%; box-sizing: border-box; padding: .7rem; font-size: 1rem; border: 1px solid #888; border-radius: .5rem; }
+  button { margin-top: 1.1rem; width: 100%; padding: .8rem; font-size: 1rem; font-weight: 700; border: 0; border-radius: .5rem; background: #0f766e; color: #fff; cursor: pointer; }
+  button.secundario { background: transparent; color: inherit; border: 1px solid #888; font-weight: 600; }
+  button:disabled { opacity: .55; cursor: wait; }
+  .mensaje { margin-top: 1rem; padding: .75rem 1rem; border-radius: .5rem; display: none; }
+  .mensaje.error { display: block; background: #fee2e2; color: #7f1d1d; }
+  .mensaje.ok { display: block; background: #dcfce7; color: #14532d; }
+  .oculto { display: none !important; }
+  .datos { margin-top: 1rem; }
+  .datos li { margin: .35rem 0; }
+  small { opacity: .75; }
+</style>
+</head>
+<body>
+<main>
+  <div class="aviso">
+    <strong>Página de prueba</strong>
+    Esto no es la Denidental de siempre. Es solo el acceso de prueba con
+    base de datos y login. Tus datos de la app habitual no están aquí ni
+    se tocan desde esta página.
+  </div>
+
+  <h1>Acceso de prueba</h1>
+
+  <!-- Poner contraseña (llegada desde el correo de invitación/recuperación) -->
+  <section id="vista-contrasena" class="oculto">
+    <p>Ya casi está: elige la contraseña que usarás para entrar en la
+       prueba de Denidental.</p>
+    <form id="form-contrasena">
+      <label for="nueva-contrasena">Contraseña nueva</label>
+      <input id="nueva-contrasena" type="password" autocomplete="new-password"
+             minlength="8" required>
+      <label for="repetir-contrasena">Repite la contraseña</label>
+      <input id="repetir-contrasena" type="password" autocomplete="new-password"
+             minlength="8" required>
+      <button type="submit">Guardar contraseña y entrar</button>
+    </form>
+  </section>
+
+  <!-- Login -->
+  <section id="vista-login" class="oculto">
+    <form id="form-login">
+      <label for="correo">Correo</label>
+      <input id="correo" type="email" autocomplete="email" required>
+      <label for="contrasena">Contraseña</label>
+      <input id="contrasena" type="password" autocomplete="current-password" required>
+      <button type="submit">Entrar</button>
+    </form>
+    <button id="boton-olvido" class="secundario" type="button">
+      No tengo contraseña o la he olvidado
+    </button>
+  </section>
+
+  <!-- Pedir otro correo -->
+  <section id="vista-recuperar" class="oculto">
+    <p>Te enviamos un correo con un enlace para poner o cambiar tu
+       contraseña. El enlace caduca; si te da error, pide otro desde aquí.</p>
+    <form id="form-recuperar">
+      <label for="correo-recuperar">Correo</label>
+      <input id="correo-recuperar" type="email" autocomplete="email" required>
+      <button type="submit">Enviarme el correo</button>
+    </form>
+    <button id="boton-volver-login" class="secundario" type="button">Volver a entrar</button>
+  </section>
+
+  <!-- Sesión iniciada -->
+  <section id="vista-dentro" class="oculto">
+    <p>Has entrado como <strong id="quien"></strong>.</p>
+    <div class="datos">
+      <p>Comprobación de solo lectura (lo que tu usuario puede ver):</p>
+      <ul>
+        <li>Clínicas visibles: <strong id="num-clinicas">…</strong></li>
+        <li>Registros visibles: <strong id="num-registros">…</strong></li>
+      </ul>
+      <small>Hasta que importemos los datos de prueba es normal que sean 0.
+             Esta página no escribe nada.</small>
+    </div>
+    <button id="boton-salir" class="secundario" type="button">Cerrar sesión</button>
+  </section>
+
+  <div id="mensaje" class="mensaje" role="status"></div>
+</main>
+
+<script>
+"use strict";
+// Configuración pública del proyecto de prueba (la clave publicable es
+// pública por diseño; lo que protege los datos es el login + RLS).
+const SUPABASE_URL = "https://skcjtejglzhmdkatczzj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_07C2LWKak6JNkLseWaKwXw_pEj31zda";
+const CLAVE_SESION = "denidental_prueba_sesion";
+
+const $ = (id) => document.getElementById(id);
+const vistas = ["vista-contrasena", "vista-login", "vista-recuperar", "vista-dentro"];
+
+function mostrar(vista) {
+  for (const v of vistas) $(v).classList.toggle("oculto", v !== vista);
+}
+function mensaje(texto, tipo) {
+  const m = $("mensaje");
+  m.textContent = texto || "";
+  m.className = "mensaje" + (texto ? " " + (tipo || "ok") : "");
+}
+async function peticion(ruta, opciones) {
+  const resp = await fetch(SUPABASE_URL + ruta, opciones);
+  let datos = null;
+  try { datos = await resp.json(); } catch (e) { /* sin cuerpo */ }
+  return { resp, datos };
+}
+function cabeceras(token) {
+  const h = { "apikey": SUPABASE_KEY, "Content-Type": "application/json" };
+  if (token) h["Authorization"] = "Bearer " + token;
+  return h;
+}
+function guardarSesion(sesion) {
+  localStorage.setItem(CLAVE_SESION, JSON.stringify(sesion));
+}
+function leerSesion() {
+  try {
+    const s = JSON.parse(localStorage.getItem(CLAVE_SESION) || "null");
+    if (s && s.access_token && s.expires_at && s.expires_at * 1000 > Date.now()) return s;
+  } catch (e) { /* sesión corrupta: se ignora */ }
+  return null;
+}
+function borrarSesion() { localStorage.removeItem(CLAVE_SESION); }
+
+async function entrarConSesion(sesion) {
+  guardarSesion(sesion);
+  const { resp, datos } = await peticion("/auth/v1/user", {
+    headers: cabeceras(sesion.access_token)
+  });
+  if (!resp.ok) {
+    borrarSesion();
+    mostrar("vista-login");
+    mensaje("Tu sesión ha caducado. Entra de nuevo, por favor.", "error");
+    return;
+  }
+  $("quien").textContent = datos.email || "(sin correo)";
+  mostrar("vista-dentro");
+  comprobarDatos(sesion.access_token);
+}
+
+async function contar(tabla, token) {
+  const { resp } = await peticion("/rest/v1/" + tabla + "?select=id", {
+    headers: Object.assign(cabeceras(token), {
+      "Prefer": "count=exact", "Range": "0-0"
+    })
+  });
+  if (!resp.ok) return "sin acceso";
+  const rango = resp.headers.get("content-range") || "";
+  const total = rango.split("/")[1];
+  return total && total !== "*" ? total : "0";
+}
+async function comprobarDatos(token) {
+  $("num-clinicas").textContent = await contar("clinics", token);
+  $("num-registros").textContent = await contar("records", token);
+}
+
+// --- Llegada desde el correo (invitación o recuperación) ---
+let sesionDelEnlace = null;
+function procesarEnlace() {
+  const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
+  const error = hash.get("error_description") || hash.get("error");
+  const token = hash.get("access_token");
+  const tipo = hash.get("type");
+  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  if (error) {
+    mostrar("vista-recuperar");
+    mensaje("Ese enlace ya no vale (puede haber caducado o haberse usado). " +
+            "Pide otro correo desde aquí y usa el enlace más reciente.", "error");
+    return true;
+  }
+  if (token && (tipo === "recovery" || tipo === "invite" || tipo === "signup")) {
+    sesionDelEnlace = {
+      access_token: token,
+      refresh_token: hash.get("refresh_token") || "",
+      expires_at: Number(hash.get("expires_at")) ||
+        Math.floor(Date.now() / 1000) + Number(hash.get("expires_in") || 3600)
+    };
+    mostrar("vista-contrasena");
+    mensaje("");
+    return true;
+  }
+  if (token) { // enlace de acceso directo ya válido
+    entrarConSesion({
+      access_token: token,
+      refresh_token: hash.get("refresh_token") || "",
+      expires_at: Number(hash.get("expires_at")) ||
+        Math.floor(Date.now() / 1000) + Number(hash.get("expires_in") || 3600)
+    });
+    return true;
+  }
+  return false;
+}
+
+$("form-contrasena").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const nueva = $("nueva-contrasena").value;
+  if (nueva !== $("repetir-contrasena").value) {
+    mensaje("Las dos contraseñas no coinciden. Revísalas, por favor.", "error");
+    return;
+  }
+  if (!sesionDelEnlace) {
+    mostrar("vista-recuperar");
+    mensaje("Ese enlace ya no vale. Pide otro correo desde aquí.", "error");
+    return;
+  }
+  const boton = ev.target.querySelector("button");
+  boton.disabled = true;
+  const { resp, datos } = await peticion("/auth/v1/user", {
+    method: "PUT",
+    headers: cabeceras(sesionDelEnlace.access_token),
+    body: JSON.stringify({ password: nueva })
+  });
+  boton.disabled = false;
+  if (!resp.ok) {
+    mensaje("No se pudo guardar la contraseña: " +
+      ((datos && (datos.msg || datos.message)) || "el enlace puede haber caducado") +
+      ". Pide otro correo y prueba con el enlace más reciente.", "error");
+    mostrar("vista-recuperar");
+    return;
+  }
+  mensaje("Contraseña guardada. Ya estás dentro de la prueba.", "ok");
+  entrarConSesion(sesionDelEnlace);
+});
+
+$("form-login").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const boton = ev.target.querySelector("button");
+  boton.disabled = true;
+  const { resp, datos } = await peticion("/auth/v1/token?grant_type=password", {
+    method: "POST",
+    headers: cabeceras(),
+    body: JSON.stringify({
+      email: $("correo").value.trim(),
+      password: $("contrasena").value
+    })
+  });
+  boton.disabled = false;
+  if (!resp.ok || !datos.access_token) {
+    mensaje("No se pudo entrar. Revisa el correo y la contraseña; si aún " +
+            "no tienes contraseña, pide el correo desde el botón de abajo.", "error");
+    return;
+  }
+  mensaje("");
+  entrarConSesion({
+    access_token: datos.access_token,
+    refresh_token: datos.refresh_token || "",
+    expires_at: datos.expires_at ||
+      Math.floor(Date.now() / 1000) + Number(datos.expires_in || 3600)
+  });
+});
+
+$("boton-olvido").addEventListener("click", () => {
+  $("correo-recuperar").value = $("correo").value;
+  mensaje("");
+  mostrar("vista-recuperar");
+});
+$("boton-volver-login").addEventListener("click", () => {
+  mensaje("");
+  mostrar("vista-login");
+});
+
+$("form-recuperar").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const boton = ev.target.querySelector("button");
+  boton.disabled = true;
+  const destino = location.origin + location.pathname;
+  const { resp } = await peticion(
+    "/auth/v1/recover?redirect_to=" + encodeURIComponent(destino), {
+      method: "POST",
+      headers: cabeceras(),
+      body: JSON.stringify({ email: $("correo-recuperar").value.trim() })
+    });
+  boton.disabled = false;
+  if (!resp.ok) {
+    mensaje("No se pudo enviar el correo. Espera un minuto y prueba otra vez.", "error");
+    return;
+  }
+  mensaje("Correo enviado. Abre el enlace más reciente que te llegue " +
+          "y pondrás tu contraseña aquí.", "ok");
+});
+
+$("boton-salir").addEventListener("click", async () => {
+  const sesion = leerSesion();
+  if (sesion) {
+    await peticion("/auth/v1/logout", {
+      method: "POST", headers: cabeceras(sesion.access_token)
+    }).catch(() => {});
+  }
+  borrarSesion();
+  mensaje("Sesión cerrada.", "ok");
+  mostrar("vista-login");
+});
+
+// --- Arranque ---
+if (!procesarEnlace()) {
+  const sesion = leerSesion();
+  if (sesion) entrarConSesion(sesion);
+  else mostrar("vista-login");
+}
+</script>
+</body>
+</html>

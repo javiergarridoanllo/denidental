@@ -7,7 +7,7 @@
          ya están a 16px. 'viewport-fit=cover' es lo que hace que funcione el pb-safe
          de la barra inferior en los iPhone con notch. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>DeniDental Pro - Gestión v10.10.0</title>
+    <title>DeniDental Pro - Gestión v10.10.1</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🦷</text></svg>">
     
     <!-- ═══════════════════════════════════════════════════════════════════
@@ -1026,7 +1026,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         // ============================================================================
         const STORE_PREFIX = 'deni_v10_';
         const ES_AUTOCONTENIDA = true;
-        const APP_VERSION = '10.10.0';
+        const APP_VERSION = '10.10.1';
         const SCHEMA_VERSION = 2; // 1 = hasta v10.6.1 | 2 = laboratorio + estados
 
         const DB = {
@@ -1889,6 +1889,30 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
             );
         };
 
+        // --- SESIÓN RECORDADA --------------------------------------------------
+        // Al meter el código correcto se guarda en localStorage una marca con
+        // caducidad de 7 días. Mientras no caduque, la app entra directamente
+        // (también desde un enlace de alta). Cada apertura válida renueva la
+        // caducidad otros 7 días (ventana deslizante), así que con uso diario
+        // el código no se vuelve a pedir. La marca es de este navegador: no
+        // viaja en las copias de seguridad, igual que la aceptación legal.
+        const SESION_KEY = `${STORE_PREFIX}sesion`;
+        const SESION_DURACION_MS = 7 * 24 * 60 * 60 * 1000;
+        const guardarSesion = () => {
+            try { localStorage.setItem(SESION_KEY, String(Date.now() + SESION_DURACION_MS)); } catch (e) {}
+        };
+        const borrarSesion = () => {
+            try { localStorage.removeItem(SESION_KEY); } catch (e) {}
+        };
+        const sesionRecordadaValida = () => {
+            try {
+                const caduca = Number(localStorage.getItem(SESION_KEY));
+                if (caduca && caduca > Date.now()) { guardarSesion(); return true; }
+                borrarSesion();
+            } catch (e) {}
+            return false;
+        };
+
         const LoginScreen = ({ onLogin }) => {
             const [pass, setPass] = useState('');
             const [error, setError] = useState(false);
@@ -1901,7 +1925,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
                     <div className="bg-white/95 backdrop-blur-sm p-8 rounded-2xl shadow-2xl w-full max-w-sm text-center">
                         <div className="mb-6 flex justify-center"><div className="bg-purple-100 p-4 rounded-full text-purple-600"><Icon name="Lock" size={32} /></div></div>
                         <h2 className="text-2xl font-extrabold text-gray-800 mb-2">Bienvenido</h2>
-                        <p className="text-gray-500 mb-8 text-sm">Introduce tu código de acceso.</p>
+                        <p className="text-gray-500 mb-8 text-sm">Introduce tu código de acceso. Se recordará durante 7 días en este navegador.</p>
                         <form onSubmit={handleSubmit} className="space-y-4">
                             <input type="password" value={pass} onChange={e => { setPass(e.target.value); setError(false); }} className={`w-full border-2 rounded-xl p-4 text-center text-2xl tracking-[0.5em] font-bold outline-none transition-all ${error ? 'border-red-500 bg-red-50 text-red-900' : 'border-gray-200 focus:border-purple-500 text-gray-800 bg-white'}`} placeholder="•••••" inputMode="numeric" maxLength={5} autoFocus />
                             <button type="submit" className="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-4 rounded-xl shadow-lg transform transition active:scale-95">Desbloquear</button>
@@ -3693,7 +3717,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         // 5. APP PRINCIPAL
         // ==========================================
         function App() {
-            const [isAuthenticated, setIsAuthenticated] = useState(false);
+            const [isAuthenticated, setIsAuthenticated] = useState(() => sesionRecordadaValida());
             const [view, setView] = useState('register');
             const [profile, setProfile] = useState(DB.get('profile', { irpf: '15' }));
             const [clinics, setClinics] = useState(DB.get('clinics', []));
@@ -3782,15 +3806,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
                 }
             }, [isAuthenticated]);
 
-            useEffect(() => {
-                if (sessionStorage.getItem('deni_auth') === 'true') setIsAuthenticated(true);
-            }, []);
-            
-            useEffect(() => {
-                if (isAuthenticated) sessionStorage.setItem('deni_auth', 'true');
-            }, [isAuthenticated]);
-
-            if (!isAuthenticated) return <LoginScreen onLogin={() => setIsAuthenticated(true)} />;
+            if (!isAuthenticated) return <LoginScreen onLogin={() => { guardarSesion(); setIsAuthenticated(true); }} />;
 
             if (!legalAccepted) return <DisclaimerScreen onAccept={() => {
                 DB.set('legal', { accepted: true, version: LEGAL_VERSION, at: new Date().toISOString() });

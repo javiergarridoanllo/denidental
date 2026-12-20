@@ -7,7 +7,7 @@
          ya están a 16px. 'viewport-fit=cover' es lo que hace que funcione el pb-safe
          de la barra inferior en los iPhone con notch. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>DeniDental Pro - Gestión v10.9.3</title>
+    <title>DeniDental Pro - Gestión v10.10.0</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🦷</text></svg>">
     
     <!-- ═══════════════════════════════════════════════════════════════════
@@ -1026,7 +1026,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         // ============================================================================
         const STORE_PREFIX = 'deni_v10_';
         const ES_AUTOCONTENIDA = true;
-        const APP_VERSION = '10.9.5';
+        const APP_VERSION = '10.10.0';
         const SCHEMA_VERSION = 2; // 1 = hasta v10.6.1 | 2 = laboratorio + estados
 
         const DB = {
@@ -1911,15 +1911,83 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
             );
         };
 
-        const RegisterView = ({ clinics, treatments, tariffs, addLog, updateTariffMaster, labItems, labTariffs, updateLabTariffMaster }) => {
+        // --- ALTA RÁPIDA POR ENLACE -------------------------------------------
+        // Permite abrir el registro prerrellenado desde un enlace, p. ej.
+        //   ?alta=1&clinica=Clinica%20Sol&tratamiento=Pulpotomia&fecha=2026-12-20
+        // No guarda nada por sí solo: solo rellena el formulario (tras el PIN
+        // habitual) y la usuaria confirma con «Guardar Tratamiento». Así el
+        // dato cae en el navegador donde ya están sus datos locales.
+        const normalizarNombre = (s) => String(s || '')
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase().replace(/\s+/g, ' ').trim();
+        // Busca por id exacto o por nombre normalizado (sin acentos ni
+        // mayúsculas). Si hay varios con el mismo nombre, no elige: avisa.
+        const buscarPorIdONombre = (lista, valor, etiqueta, avisos) => {
+            if (!valor) return '';
+            const porId = lista.find(x => String(x.id) === String(valor));
+            if (porId) return porId.id;
+            const buscado = normalizarNombre(valor);
+            const coincidencias = lista.filter(x => normalizarNombre(x.name) === buscado);
+            if (coincidencias.length === 1) return coincidencias[0].id;
+            if (coincidencias.length > 1) avisos.push(`Hay varias opciones de ${etiqueta} llamadas «${valor}»: elige la correcta en el formulario.`);
+            else avisos.push(`No se ha encontrado ${etiqueta} «${valor}»: elige en el formulario.`);
+            return '';
+        };
+        const leerAltaDeURL = (clinics, treatments, labItems) => {
+            try {
+                const p = new URLSearchParams(window.location.search);
+                if (!['1', 'true', 'si'].includes(normalizarNombre(p.get('alta')))) return null;
+                const avisos = [];
+                const num = (valor, etiqueta) => {
+                    if (valor === null || valor === '') return null;
+                    const n = parseFloat(String(valor).replace(',', '.'));
+                    if (isNaN(n) || n < 0) { avisos.push(`El valor de ${etiqueta} («${valor}») no es válido y se ha ignorado.`); return null; }
+                    return String(n);
+                };
+                const fechaRaw = p.get('fecha') || p.get('date');
+                let fecha = null;
+                if (fechaRaw) {
+                    if (/^\d{4}-\d{2}-\d{2}$/.test(fechaRaw) && !isNaN(new Date(fechaRaw + 'T12:00:00').getTime())) fecha = fechaRaw;
+                    else avisos.push(`La fecha «${fechaRaw}» no es válida (usa AAAA-MM-DD) y se ha ignorado.`);
+                }
+                const estadoRaw = normalizarNombre(p.get('estado') || p.get('status'));
+                const form = {
+                    date: fecha,
+                    clinicId: buscarPorIdONombre(clinics.filter(c => c.active !== false), p.get('clinica') || p.get('clinic'), 'clínica', avisos),
+                    treatmentId: buscarPorIdONombre(treatments.filter(t => t.active !== false), p.get('tratamiento') || p.get('treatment'), 'tratamiento', avisos),
+                    price: num(p.get('precio') || p.get('price'), 'precio'),
+                    discount: num(p.get('descuento') || p.get('dto') || p.get('discount'), 'descuento'),
+                    extra: num(p.get('extra'), 'extra'),
+                    obs: p.get('nota') || p.get('notas') || p.get('obs') || null,
+                    status: estadoRaw === 'pendiente' ? 'pendiente' : (estadoRaw ? 'ok' : null),
+                    labItemId: buscarPorIdONombre((labItems || []).filter(t => t.active !== false), p.get('laboratorio') || p.get('lab'), 'laboratorio', avisos),
+                    labCost: num(p.get('costeLab') || p.get('costelab') || p.get('labCost'), 'coste de laboratorio')
+                };
+                return { form, avisos };
+            } catch (e) { return null; }
+        };
+
+        const RegisterView = ({ clinics, treatments, tariffs, logs, altaInicial, onAltaConsumida, addLog, updateTariffMaster, labItems, labTariffs, updateLabTariffMaster }) => {
             const activeClinics = clinics.filter(c => c.active !== false);
             const activeTreatments = treatments.filter(t => t.active !== false);
             const activeLabItems = (labItems || []).filter(t => t.active !== false);
             const emptyForm = { date: new Date().toISOString().split('T')[0], clinicId: '', treatmentId: '', price: '', discount: '0', extra: '', obs: '', status: 'ok', labItemId: '', labCost: '' };
-            const [form, setForm] = useState(emptyForm);
+            // Prerrelleno del enlace de alta rápida: solo campos con valor.
+            const formInicial = { ...emptyForm };
+            if (altaInicial) Object.keys(formInicial).forEach(k => {
+                const v = altaInicial.form[k];
+                if (v !== null && v !== undefined && v !== '') formInicial[k] = v;
+            });
+            const [form, setForm] = useState(formInicial);
+            // Si el enlace traía precio/descuento, la tarifa guardada no debe
+            // pisarlos al abrir; en cuanto cambie clínica o tratamiento, sí.
+            const precioDelEnlace = useRef(!!(altaInicial && (altaInicial.form.price !== null || altaInicial.form.discount !== null)));
+            const primeraTarifa = useRef(true);
 
             useEffect(() => {
                 if (form.clinicId && form.treatmentId) {
+                    if (primeraTarifa.current && precioDelEnlace.current) { primeraTarifa.current = false; return; }
+                    primeraTarifa.current = false;
                     const t = tariffs[`${form.clinicId}_${form.treatmentId}`];
                     if (t) setForm(f => ({ ...f, price: t.price, discount: t.discount || '0' }));
                 }
@@ -1964,6 +2032,16 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
                 const treat = treatments.find(t => t.id === form.treatmentId);
                 if (!cl || !treat) return alert("Clínica o tratamiento no válidos.");
                 const base = safeNum(form.price);
+                // --- AVISO DE POSIBLE DUPLICADO -------------------------------
+                // Mismo día, clínica, tratamiento y precio que un registro ya
+                // guardado (no anulado). No bloquea: puede haber dos iguales
+                // el mismo día; solo pide confirmación.
+                const duplicados = (logs || []).filter(l => l.clinicId === form.clinicId
+                    && l.treatmentId === form.treatmentId
+                    && l.date === form.date
+                    && Math.abs(safeNum(l.price) - base) < 0.005
+                    && (l.status || 'ok') !== 'anulado');
+                if (duplicados.length > 0 && !confirm(`⚠️ POSIBLE DUPLICADO\n\nYa hay ${duplicados.length} registro(s) de «${treat.name}» en «${cl.name}» el ${form.date} por ${base.toFixed(2)} €.\n\n¿Guardar este también?`)) return;
                 const dto = safeNum(form.discount);
                 const extra = safeNum(form.extra);
 
@@ -1991,6 +2069,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
                 updateTariffMaster(form.clinicId, form.treatmentId, form.price, form.discount);
                 if (form.labItemId && labCost > 0) updateLabTariffMaster(form.clinicId, form.labItemId, form.labCost);
                 setForm(prev => ({ ...prev, treatmentId: '', price: '', discount: '0', extra: '', obs: '', status: 'ok', labItemId: '', labCost: '' }));
+                if (onAltaConsumida) onAltaConsumida();
                 alert("✅ Tratamiento guardado.");
             };
 
@@ -1998,6 +2077,12 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
                 <div className="max-w-xl mx-auto space-y-6 fade-in pb-20">
                     <div className="card p-6 border-t-4 border-t-purple-600">
                         <h2 className="text-xl font-bold mb-6 text-gray-800 flex items-center gap-2"><Icon name="Edit3" className="text-purple-600" /> Nuevo Tratamiento</h2>
+                        {altaInicial && (
+                            <div className="-mt-3 mb-4 text-xs bg-purple-50 border border-purple-200 rounded p-2 text-purple-900">
+                                <div>🔗 Datos recibidos por enlace de alta rápida. Revísalos y pulsa «Guardar Tratamiento» para guardarlos; aún no se ha guardado nada.</div>
+                                {altaInicial.avisos.map((a, i) => <div key={i} className="mt-1 text-amber-800">⚠ {a}</div>)}
+                            </div>
+                        )}
                         <div className="grid grid-cols-2 gap-4">
                             <Input type="date" label="Fecha" value={form.date} onChange={e => setForm({...form, date: e.target.value})} />
                             <div className="mb-3">
@@ -3624,6 +3709,17 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
             // Marca de agua de numeración por serie: {A: 12, B: 5}. Si está vacío se
             // deduce del máximo de las facturas existentes, así que no hay que migrar.
             const [counters, setCounters] = useState(DB.get('counters', {}));
+            // Alta rápida por enlace: se lee una sola vez al arrancar, con los
+            // datos locales ya cargados. El formulario se prerrellena tras el
+            // PIN; nada se guarda hasta que la usuaria confirma.
+            const [altaInicial, setAltaInicial] = useState(() => leerAltaDeURL(clinics, treatments, labItems));
+            useEffect(() => {
+                // Quita los parámetros de la URL para que recargar no vuelva a
+                // prerrellenar (y no parezca un duplicado).
+                if (altaInicial && window.history && window.history.replaceState) {
+                    window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+                }
+            }, []);
             // Aceptación del aviso de primer uso. Clave propia, fuera de las copias.
             const [legalAccepted, setLegalAccepted] = useState(() => {
                 const l = DB.get('legal', null);
@@ -3707,7 +3803,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
                         <div className="flex items-center gap-2 text-purple-800"><Icon name="Activity" size={28} /><div><h1 className="text-xl font-bold leading-none">DeniDental</h1><span className="text-xs text-gray-400 font-medium tracking-wider">PRO v{APP_VERSION}</span></div></div>
                     </header>
                     <div className="p-4 md:p-8">
-                        {view === 'register' && <RegisterView clinics={clinics} treatments={treatments} tariffs={tariffs} addLog={addLog} updateTariffMaster={updateTariffMaster} labItems={labItems} labTariffs={labTariffs} updateLabTariffMaster={updateLabTariffMaster} />}
+                        {view === 'register' && <RegisterView clinics={clinics} treatments={treatments} tariffs={tariffs} logs={logs} altaInicial={altaInicial} onAltaConsumida={() => setAltaInicial(null)} addLog={addLog} updateTariffMaster={updateTariffMaster} labItems={labItems} labTariffs={labTariffs} updateLabTariffMaster={updateLabTariffMaster} />}
                         {view === 'history' && <InvoiceFlowView logs={logs} invoices={invoices} clinics={clinics} treatments={treatments} setLogs={setLogs} setInvoices={setInvoices} profile={profile} updateTariffMaster={updateTariffMaster} schedule={schedule} labItems={labItems} labTariffs={labTariffs} updateLabTariffMaster={updateLabTariffMaster} counters={counters} setCounters={setCounters} />}
                         {view === 'agenda' && <CalendarView schedule={schedule} setSchedule={setSchedule} clinics={clinics} />}
                         {view === 'reports' && <ReportsView logs={logs} clinics={clinics} invoices={invoices} schedule={schedule} profile={profile} setInvoices={setInvoices} />}

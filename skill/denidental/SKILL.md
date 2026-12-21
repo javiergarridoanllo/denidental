@@ -1,12 +1,14 @@
 # Denidental
 
-Versión de la skill: 1.3.0 (2026-12-21). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
+Versión de la skill: 1.4.0 (2026-12-21). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
 
 ## Texto de arranque para el usuario
 
 - Si el usuario te pega este texto, o algo equivalente, síguelo: «Instálate la skill de Denidental desde https://github.com/javiergarridoanllo/denidental/tree/main/skill y úsala para ayudarme con la app https://javiergarridoanllo.github.io/denidental/ : altas por enlace, backup y análisis. Revisa si hay versión nueva de la skill una vez por semana y actualízala.»
 
 - Instala o actualiza la skill desde esa carpeta del repositorio (SKILL.md y skill.yaml), confirma al usuario la versión instalada y ofrécele el primer paso: pasar una copia de seguridad para aprender su catálogo, o dictar el primer tratamiento.
+
+- Si el usuario te pega el texto de conexión de Denidental («Quiero conectar mi asistente con mi cuenta de Denidental…»), síguelo entero sin pedirle datos técnicos: instala o actualiza esta skill, crea y conecta el conector MCP remoto con los datos que lleva el texto, guíale en lenguaje llano en cada toque, nunca le pidas su contraseña en el chat y, al terminar, comprueba la conexión llamando a `listar_clinicas` y dile qué clínicas ves. Si algo falla, explícalo en una frase y dile el único toque que debe hacer ahora.
 
 - Esta skill está escrita para Muse, pero sirve igual en cualquier asistente capaz de leer instrucciones de este tipo y abrir enlaces. Adapta cada paso a lo que tu plataforma permita: abrir enlaces en el móvil del usuario, guardar ficheros o programar revisiones periódicas solo si dispones de ello. No prometas capacidades que tu plataforma no tenga.
 
@@ -161,6 +163,10 @@ Versión de la skill: 1.3.0 (2026-12-21). Fuente oficial y única: https://githu
 - Deriva al manual de la app cuando pregunte por funciones que no cubre esta skill, como facturas rectificativas o laboratorio. Está en https://javiergarridoanllo.github.io/denidental/manual.html
 
 ## Novedades de la skill
+
+- 1.4.0 (2026-12-21): conexión del asistente en lenguaje llano: un solo texto para pegar con todo lo técnico dentro, guía visual en denidental.com/mcp, consentimiento claro y comprobación automática con listar_clinicas. De cara al usuario se dice «mi asistente», sin marcas.
+
+- 1.3.0 (2026-12-21): MCP de la app nueva con cuenta y 22 herramientas.
 
 - 1.2.2 (2026-12-20): corrección del navegador en iPhone tras confirmarse un caso real en Chrome de iOS: no dar por hecho Safari; abrir siempre en el navegador habitual donde estén los datos, preguntando cuál es si no se sabe y recordándolo. Si el enlace se abre embebido o en otro navegador, copiarlo y pegarlo en el habitual, o poner ese navegador como predeterminado en iOS (Ajustes → Apps → Chrome → App de navegador predeterminada) para que los enlaces del chat abran ahí. Diagnóstico de app vacía sin cambios.
 

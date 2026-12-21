@@ -12,7 +12,7 @@ Funciona en Muse y en cualquier asistente capaz de leer una skill o instruccione
 
 ## Versión y actualizaciones
 
-Versión de la skill: 1.1.0 (2026-12-20). Una vez por semana, o cuando se lo pidas, tu asistente descarga el SKILL.md actual desde este repositorio, compara la versión y, si hay una nueva, actualiza su copia y te avisa de qué cambió. Solo debe descargar de este repositorio oficial.
+Versión de la skill: 1.4.0 (2026-12-21). Una vez por semana, o cuando se lo pidas, tu asistente descarga el SKILL.md actual desde este repositorio, compara la versión y, si hay una nueva, actualiza su copia y te avisa de qué cambió. Solo debe descargar de este repositorio oficial.
 
 Con la skill instalada, tu asistente puede: anotar tratamientos dictados (alta simple y múltiple), abrirte los enlaces en el móvil, pedirte la copia de seguridad por voz con el enlace de backup para que tú confirmes y elijas destino, guardar tus copias con fecha, aprender tus clínicas y tratamientos, darte totales por clínica y mes, preparar cierres y facturación, avisarte de duplicados y pendientes, y recordarte hacer copia periódica. Nunca guarda nada en la app sin tu confirmación, ni entra en tus chats de WhatsApp.
 
@@ -27,3 +27,8 @@ Con la skill instalada, tu asistente puede: anotar tratamientos dictados (alta s
 Pásale a tu Muse una copia de seguridad reciente de Denidental (Ajustes → copia de seguridad) para que aprenda tus clínicas y tratamientos exactos. La copia puede contener datos fiscales si tu perfil está relleno: trátala como sensible y no la compartas.
 
 Los datos de Denidental viven en tu navegador habitual. Muse genera enlaces de alta que tú abres y confirmas en ese navegador; nada se guarda sin tu toque en Guardar.
+
+
+## Conectar tu asistente con tu cuenta (app nueva)
+
+Si usas la app nueva de https://denidental.com/, entra en Ajustes → «Conectar mi asistente», copia el texto y pégalo en tu asistente. Él hará la conexión, te pedirá aprobar con tu cuenta y comprobará que funciona diciéndote tus clínicas. Guía con dibujos: https://denidental.com/mcp

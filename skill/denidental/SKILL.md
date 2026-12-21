@@ -1,6 +1,6 @@
 # Denidental
 
-Versión de la skill: 1.6.0 (2026-12-21). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
+Versión de la skill: 1.6.1 (2026-12-21). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
 
 ## Texto de arranque para el usuario
 
@@ -166,6 +166,8 @@ Versión de la skill: 1.6.0 (2026-12-21). Fuente oficial y única: https://githu
 
 ## Novedades de la skill
 
+- 1.6.1 (2026-12-21): protocolo de logo en migración: el análisis de importar_backup devuelve el logo extraído de la copia, el asistente lo enseña en pantalla y pide verificación expresa de que es su logo antes de confirmar; tras importar, verificacion_logo confirma logo en perfil y facturas importadas. Checklist anti-regresión en app y MCP.
+
 - 1.6.0 (2026-12-21): reportar_mejora por MCP: si una utilidad no existe, falla o detectas una mejora clara, preparas el reporte, lo envías y avisas al usuario, sin datos de pacientes y sin prometer plazos.
 
 - 1.5.0 (2026-12-21): migración por MCP con importar_backup en dos pasos (análisis, confirmación, importación idempotente y verificación de totales) y logo de factura con guardar_logo: crear propuestas, vista previa y guardar; aviso claro si la copia no trae logo.
@@ -216,11 +218,15 @@ Versión de la skill: 1.6.0 (2026-12-21). Fuente oficial y única: https://githu
 
 - Si el usuario quiere pasar sus datos de la app antigua a su cuenta de denidental.com, pídele el fichero JSON de su copia de seguridad en el chat (en la app antigua: Ajustes → Guardar / compartir backup, o el enlace ?backup=1). Trátalo como sensible: puede traer NIF e IBAN; no los repitas en el chat.
 
-- Llama a importar_backup con el contenido del fichero tal cual en backup y sin confirmar: devuelve el análisis sin guardar nada (clínicas, tratamientos, registros, facturas, totales por clínica y mes, si trae logo y avisos). Enséñaselo en lenguaje llano y pregunta si importa.
+- Llama a importar_backup con el contenido del fichero tal cual en backup y sin confirmar: devuelve el análisis sin guardar nada (clínicas, tratamientos, registros, facturas, totales por clínica y mes, avisos y, si viene, el logo extraído de la copia en analisis.logo.imagen). Enséñaselo en lenguaje llano.
 
-- Solo con su sí expreso, repite la llamada con confirmar=true. Importa sin borrar ni sobrescribir: lo que ya exista se salta y reimportar la misma copia no duplica. Al terminar, enseña qué entró y la comparación de totales (diferencia 0, o unos céntimos por redondeo), y comprueba con listar_clinicas o resumen_mes de un mes conocido.
+- Protocolo del logo, obligatorio: si analisis.logo.imagen viene, muéstrale ese logo en pantalla en grande y pídele verificación expresa: «¿Es este tu logo?». No importes hasta que confirme los datos y que ese es su logo. Si dice que no es su logo, no confirmes la importación tal cual: pregúntale si quiere importar los datos conservando/poniendo otro logo con guardar_logo, o pasar otra copia.
 
-- Si el análisis dice que la copia no trae logo, dilo claramente: las facturas saldrán con el logo y las letras de Denidental hasta que guarde uno. Ofrece crearle uno (abajo) o que te pase el suyo.
+- Solo con su sí expreso a datos y logo, repite la llamada con confirmar=true. Entonces el logo se inserta en su perfil (si no tenía otro; si ya tenía uno, se conserva el suyo y se avisa) y en las facturas importadas. Importa sin borrar ni sobrescribir: lo que ya exista se salta y reimportar la misma copia no duplica.
+
+- Al terminar, revisa verificacion_logo de la respuesta y enséñale el logo en grande con la checklist: logo en perfil sí/no, facturas importadas con logo X/Y y mensaje. Enseña también qué entró y la comparación de totales (diferencia 0, o unos céntimos por redondeo), y comprueba con listar_clinicas o resumen_mes de un mes conocido. Si verificacion_logo.ok es false, dilo claramente y no des la migración por buena.
+
+- Si el análisis dice que la copia no trae logo, dilo claramente antes de importar: las facturas saldrán con el logo y las letras de Denidental hasta que guarde uno. Ofrece crearle uno (abajo) o que te pase el suyo con guardar_logo.
 
 - Si la copia supera el límite de tamaño o da error, explícalo en una frase y deriva a importar desde la app: Ajustes → Datos y copias → Importar copia.
 

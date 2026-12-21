@@ -1,6 +1,6 @@
 # Denidental
 
-Versión de la skill: 1.4.0 (2026-12-21). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
+Versión de la skill: 1.5.0 (2026-12-21). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
 
 ## Texto de arranque para el usuario
 
@@ -164,6 +164,8 @@ Versión de la skill: 1.4.0 (2026-12-21). Fuente oficial y única: https://githu
 
 ## Novedades de la skill
 
+- 1.5.0 (2026-12-21): migración por MCP con importar_backup en dos pasos (análisis, confirmación, importación idempotente y verificación de totales) y logo de factura con guardar_logo: crear propuestas, vista previa y guardar; aviso claro si la copia no trae logo.
+
 - 1.4.0 (2026-12-21): conexión del asistente en lenguaje llano: un solo texto para pegar con todo lo técnico dentro, guía visual en denidental.com/mcp, consentimiento claro y comprobación automática con listar_clinicas. De cara al usuario se dice «mi asistente», sin marcas.
 
 - 1.3.0 (2026-12-21): MCP de la app nueva con cuenta y 22 herramientas.
@@ -198,10 +200,30 @@ Versión de la skill: 1.4.0 (2026-12-21). Fuente oficial y única: https://githu
 
 - Si tu plataforma te pide identificador de cliente OAuth, usa b9689e37-65d2-4c02-9d08-23fbc45c65a1 (público, no es una clave). Nunca pidas la contraseña del usuario en el chat.
 
-- Herramientas: listar_clinicas, listar_tratamientos, registrar_tratamiento, registrar_varios, buscar_registros, editar_registro, anular_registro, guardar_clinica, guardar_tratamiento, pendientes_facturacion, resumen_mes, informe_periodo, listar_facturas, detalle_factura, crear_factura, marcar_cobrada, anular_factura, listar_agenda, guardar_turno, exportar_backup, perfil y editar_perfil.
+- Herramientas: listar_clinicas, listar_tratamientos, registrar_tratamiento, registrar_varios, buscar_registros, editar_registro, anular_registro, guardar_clinica, guardar_tratamiento, pendientes_facturacion, resumen_mes, informe_periodo, listar_facturas, detalle_factura, crear_factura, marcar_cobrada, anular_factura, listar_agenda, guardar_turno, exportar_backup, importar_backup, guardar_logo, perfil, editar_perfil y feedback (listar_feedback, clasificar_feedback, cerrar_feedback).
 
 - Toda escritura es en dos pasos: llama primero sin confirmar, enseña la propuesta al usuario (honorarios, duplicados, totales de factura) y solo guarda con confirmar=true tras su sí expreso.
 
 - NIF e IBAN salen enmascarados; solo se piden completos si el usuario lo exige expresamente. El backup del MCP no los incluye.
 
 - Lo que el MCP no hace: borrar registros o facturas (anula), generar el PDF de la factura ni enviar correos; eso se hace en la app.
+
+## Migrar la copia de la app antigua con importar_backup
+
+- Si el usuario quiere pasar sus datos de la app antigua a su cuenta de denidental.com, pídele el fichero JSON de su copia de seguridad en el chat (en la app antigua: Ajustes → Guardar / compartir backup, o el enlace ?backup=1). Trátalo como sensible: puede traer NIF e IBAN; no los repitas en el chat.
+
+- Llama a importar_backup con el contenido del fichero tal cual en backup y sin confirmar: devuelve el análisis sin guardar nada (clínicas, tratamientos, registros, facturas, totales por clínica y mes, si trae logo y avisos). Enséñaselo en lenguaje llano y pregunta si importa.
+
+- Solo con su sí expreso, repite la llamada con confirmar=true. Importa sin borrar ni sobrescribir: lo que ya exista se salta y reimportar la misma copia no duplica. Al terminar, enseña qué entró y la comparación de totales (diferencia 0, o unos céntimos por redondeo), y comprueba con listar_clinicas o resumen_mes de un mes conocido.
+
+- Si el análisis dice que la copia no trae logo, dilo claramente: las facturas saldrán con el logo y las letras de Denidental hasta que guarde uno. Ofrece crearle uno (abajo) o que te pase el suyo.
+
+- Si la copia supera el límite de tamaño o da error, explícalo en una frase y deriva a importar desde la app: Ajustes → Datos y copias → Importar copia.
+
+## Logo de factura con guardar_logo
+
+- Si el usuario no tiene logo, o quiere cambiarlo, ayúdale: pregúntale nombre comercial, colores y estilo (simple, legible en pequeño, sin texto diminuto), genera 2 o 3 propuestas cuadradas con tu generador de imágenes si lo tienes, enséñaselas y que elija. Si te pasa una imagen suya, úsala tal cual.
+
+- Deja la imagen elegida en PNG o JPEG de unos 512 px de lado (fondo blanco o transparente si es PNG) y llama a guardar_logo con la imagen en data URL y sin confirmar: devuelve vista previa. Enséñasela y solo guarda con confirmar=true tras su sí.
+
+- El logo guardado sale en la cabecera de las facturas nuevas; las ya emitidas conservan el suyo. Sin logo propio, las facturas llevan el logo y las letras de Denidental. Con guardar_logo quitar=true se retira.

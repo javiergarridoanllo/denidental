@@ -1,6 +1,6 @@
 # Denidental
 
-Versión de la skill: 1.6.1 (2026-12-21). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
+Versión de la skill: 1.7.0 (2026-12-21). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
 
 ## Texto de arranque para el usuario
 
@@ -166,6 +166,8 @@ Versión de la skill: 1.6.1 (2026-12-21). Fuente oficial y única: https://githu
 
 ## Novedades de la skill
 
+- 1.7.0 (2026-12-21): importar_backup pregunta el modo: fusionar (defecto recomendado) o sustituir. El análisis muestra los conteos actuales que se borrarían si sustituye y ofrece exportar_backup previo; importar exige confirmar=true y modo expreso, y sustituir además confirmacion_sustituir=true tras el sí expreso al borrado. Nunca se sustituye por defecto.
+
 - 1.6.1 (2026-12-21): protocolo de logo en migración: el análisis de importar_backup devuelve el logo extraído de la copia, el asistente lo enseña en pantalla y pide verificación expresa de que es su logo antes de confirmar; tras importar, verificacion_logo confirma logo en perfil y facturas importadas. Checklist anti-regresión en app y MCP.
 
 - 1.6.0 (2026-12-21): reportar_mejora por MCP: si una utilidad no existe, falla o detectas una mejora clara, preparas el reporte, lo envías y avisas al usuario, sin datos de pacientes y sin prometer plazos.
@@ -212,19 +214,23 @@ Versión de la skill: 1.6.1 (2026-12-21). Fuente oficial y única: https://githu
 
 - NIF e IBAN salen enmascarados; solo se piden completos si el usuario lo exige expresamente. El backup del MCP no los incluye.
 
-- Lo que el MCP no hace: borrar registros o facturas (anula), generar el PDF de la factura ni enviar correos; eso se hace en la app.
+- Lo que el MCP no hace: borrar registros o facturas sueltos (anula; el único borrado es sustituir en importar_backup, con doble confirmación), generar el PDF de la factura ni enviar correos; eso se hace en la app.
 
 ## Migrar la copia de la app antigua con importar_backup
 
 - Si el usuario quiere pasar sus datos de la app antigua a su cuenta de denidental.com, pídele el fichero JSON de su copia de seguridad en el chat (en la app antigua: Ajustes → Guardar / compartir backup, o el enlace ?backup=1). Trátalo como sensible: puede traer NIF e IBAN; no los repitas en el chat.
 
-- Llama a importar_backup con el contenido del fichero tal cual en backup y sin confirmar: devuelve el análisis sin guardar nada (clínicas, tratamientos, registros, facturas, totales por clínica y mes, avisos y, si viene, el logo extraído de la copia en analisis.logo.imagen). Enséñaselo en lenguaje llano.
+- Llama a importar_backup con el contenido del fichero tal cual en backup y sin confirmar: devuelve el análisis sin guardar ni borrar nada (clínicas, tratamientos, registros, facturas, totales por clínica y mes, avisos, el logo extraído de la copia en analisis.logo.imagen si viene, los conteos actuales de su cuenta en que_se_borraria_si_sustituye y la pregunta de modo). Enséñaselo en lenguaje llano.
+
+- Pregunta siempre el modo, sin asumirlo: «¿Fusionamos la copia con lo que ya hay (recomendado) o sustituimos todo lo actual por la copia?». Fusionar es el defecto: no borra ni sobrescribe, lo que ya exista se salta y reimportar la misma copia no duplica. Sustituir borra antes las colecciones de trabajo actuales de su cuenta (clínicas, tratamientos, tarifas, laboratorio, registros, facturas, enlaces, agenda y contadores) y luego importa la copia; el perfil no se borra, solo se sobrescribe con lo que trae la copia, para no perder NIF/IBAN cifrados ni el logo si la copia no trae. Nunca sustituyas por defecto ni porque el usuario diga solo «impórtala».
 
 - Protocolo del logo, obligatorio: si analisis.logo.imagen viene, muéstrale ese logo en pantalla en grande y pídele verificación expresa: «¿Es este tu logo?». No importes hasta que confirme los datos y que ese es su logo. Si dice que no es su logo, no confirmes la importación tal cual: pregúntale si quiere importar los datos conservando/poniendo otro logo con guardar_logo, o pasar otra copia.
 
-- Solo con su sí expreso a datos y logo, repite la llamada con confirmar=true. Entonces el logo se inserta en su perfil (si no tenía otro; si ya tenía uno, se conserva el suyo y se avisa) y en las facturas importadas. Importa sin borrar ni sobrescribir: lo que ya exista se salta y reimportar la misma copia no duplica.
+- Si elige sustituir, antes de confirmar enséñale los conteos de que_se_borraria_si_sustituye (qué se borraría, colección a colección) y ofrécele exportar_backup previo y guardarle ese JSON: es la única forma de deshacer el borrado (ojo: ese export no incluye NIF/IBAN en claro ni el logo del perfil). Solo con su sí expreso a datos, logo, modo y borrado, repite la llamada con confirmar=true, modo="sustituir" y confirmacion_sustituir=true. Sin confirmacion_sustituir=true la herramienta se niega y no borra nada: no lo pongas por tu cuenta sin ese sí al borrado.
 
-- Al terminar, revisa verificacion_logo de la respuesta y enséñale el logo en grande con la checklist: logo en perfil sí/no, facturas importadas con logo X/Y y mensaje. Enseña también qué entró y la comparación de totales (diferencia 0, o unos céntimos por redondeo), y comprueba con listar_clinicas o resumen_mes de un mes conocido. Si verificacion_logo.ok es false, dilo claramente y no des la migración por buena.
+- Si elige fusionar, con su sí expreso a datos y logo repite la llamada con confirmar=true y modo="fusionar". Sin modo expreso la herramienta se niega y no guarda nada. En fusionar el logo se inserta en su perfil si no tenía otro (si ya tenía uno, se conserva el suyo y se avisa); en sustituir, si la copia trae logo válido, sustituye el del perfil. En ambos modos el logo va a las facturas importadas y se verifica igual.
+
+- Al terminar, revisa verificacion_logo de la respuesta y enséñale el logo en grande con la checklist: logo en perfil sí/no, facturas importadas con logo X/Y y mensaje. Enseña también el modo usado, qué entró (y qué se borró en borrados si fue sustituir) y la comparación de totales (diferencia 0, o unos céntimos por redondeo), y comprueba con listar_clinicas o resumen_mes de un mes conocido. Si verificacion_logo.ok es false, dilo claramente y no des la migración por buena. Si sustituir deja errores, reimporta la misma copia en modo fusionar para completar lo que falte sin duplicar.
 
 - Si el análisis dice que la copia no trae logo, dilo claramente antes de importar: las facturas saldrán con el logo y las letras de Denidental hasta que guarde uno. Ofrece crearle uno (abajo) o que te pase el suyo con guardar_logo.
 

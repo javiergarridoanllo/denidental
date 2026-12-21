@@ -12,7 +12,7 @@ Funciona en Muse y en cualquier asistente capaz de leer una skill o instruccione
 
 ## Versión y actualizaciones
 
-Versión de la skill: 1.6.0 (2026-12-21). Una vez por semana, o cuando se lo pidas, tu asistente descarga el SKILL.md actual desde este repositorio, compara la versión y, si hay una nueva, actualiza su copia y te avisa de qué cambió. Solo debe descargar de este repositorio oficial.
+Versión de la skill: 1.7.0 (2026-12-21). Una vez por semana, o cuando se lo pidas, tu asistente descarga el SKILL.md actual desde este repositorio, compara la versión y, si hay una nueva, actualiza su copia y te avisa de qué cambió. Solo debe descargar de este repositorio oficial.
 
 Con la skill instalada, tu asistente puede: anotar tratamientos dictados (alta simple y múltiple), abrirte los enlaces en el móvil, pedirte la copia de seguridad por voz con el enlace de backup para que tú confirmes y elijas destino, guardar tus copias con fecha, aprender tus clínicas y tratamientos, darte totales por clínica y mes, preparar cierres y facturación, avisarte de duplicados y pendientes, y recordarte hacer copia periódica. Nunca guarda nada en la app sin tu confirmación, ni entra en tus chats de WhatsApp.
 
@@ -34,3 +34,5 @@ Los datos de Denidental viven en tu navegador habitual. Muse genera enlaces de a
 Si usas la app nueva de https://denidental.com/, entra en Ajustes → «Conectar mi asistente», copia el texto y pégalo en tu asistente. Él hará la conexión, te pedirá aprobar con tu cuenta y comprobará que funciona diciéndote tus clínicas. Guía con dibujos: https://denidental.com/mcp
 
 Desde la 1.6.0, si pides algo que Denidental aún no sabe hacer o algo falla, tu asistente prepara y envía el reporte de mejora o error por el MCP (reportar_mejora) y te avisa, sin datos de pacientes y sin prometer plazos.
+
+Desde la 1.7.0, al importar una copia con importar_backup tu asistente te pregunta si fusionarla con lo que ya hay (lo recomendado) o sustituir todo lo actual por la copia. Si sustituyes, antes te enseña qué se borraría y te ofrece guardar una copia previa de tu cuenta; sin tu sí expreso al borrado no se borra nada.

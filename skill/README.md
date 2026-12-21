@@ -5,14 +5,14 @@ Esta carpeta enseña a Muse a usar Denidental (https://javiergarridoanllo.github
 ## Texto de arranque (copia y pega en tu asistente)
 
 ```
-Instálate la skill de Denidental desde https://github.com/javiergarridoanllo/denidental/tree/main/skill y úsala para ayudarme con la app https://javiergarridoanllo.github.io/denidental/ : altas por enlace, backup y análisis. Revisa si hay versión nueva de la skill una vez por semana y actualízala.
+Instálate la skill de Denidental desde https://github.com/javiergarridoanllo/denidental/tree/main/skill y úsala para ayudarme con la app https://javiergarridoanllo.github.io/denidental/ : altas por enlace, backup y análisis. Comprueba si hay versión nueva de la skill al empezar cada tarea y actualízala antes de registrar nada.
 ```
 
-Funciona en Muse y en cualquier asistente capaz de leer una skill o instrucciones de este tipo y abrir enlaces; cada paso se adapta a lo que la plataforma permita (abrir el móvil, guardar ficheros, programar la revisión semanal).
+Funciona en Muse y en cualquier asistente capaz de leer una skill o instrucciones de este tipo y abrir enlaces; cada paso se adapta a lo que la plataforma permita (abrir el móvil, guardar ficheros, comprobar la versión al empezar cada tarea).
 
 ## Versión y actualizaciones
 
-Versión de la skill: 1.7.0 (2026-12-21). Una vez por semana, o cuando se lo pidas, tu asistente descarga el SKILL.md actual desde este repositorio, compara la versión y, si hay una nueva, actualiza su copia y te avisa de qué cambió. Solo debe descargar de este repositorio oficial.
+Versión de la skill: 1.9.0 (2026-12-21). Al empezar cada tarea de Denidental, y al conectar por MCP, tu asistente descarga el SKILL.md actual desde este repositorio, compara la versión y, si hay una nueva, actualiza su copia y te avisa de qué cambió. Solo debe descargar de este repositorio oficial.
 
 Con la skill instalada, tu asistente puede: anotar tratamientos dictados (alta simple y múltiple), abrirte los enlaces en el móvil, pedirte la copia de seguridad por voz con el enlace de backup para que tú confirmes y elijas destino, guardar tus copias con fecha, aprender tus clínicas y tratamientos, darte totales por clínica y mes, preparar cierres y facturación, avisarte de duplicados y pendientes, y recordarte hacer copia periódica. Nunca guarda nada en la app sin tu confirmación, ni entra en tus chats de WhatsApp.
 

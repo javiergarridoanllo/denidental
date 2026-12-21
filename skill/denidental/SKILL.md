@@ -1,10 +1,10 @@
 # Denidental
 
-Versión de la skill: 1.8.0 (2026-12-21). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
+Versión de la skill: 1.9.0 (2026-12-21). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
 
 ## Texto de arranque para el usuario
 
-- Si el usuario te pega este texto, o algo equivalente, síguelo: «Instálate la skill de Denidental desde https://github.com/javiergarridoanllo/denidental/tree/main/skill y úsala para ayudarme con la app https://javiergarridoanllo.github.io/denidental/ : altas por enlace, backup y análisis. Revisa si hay versión nueva de la skill una vez por semana y actualízala.»
+- Si el usuario te pega este texto, o algo equivalente, síguelo: «Instálate la skill de Denidental desde https://github.com/javiergarridoanllo/denidental/tree/main/skill y úsala para ayudarme con la app https://javiergarridoanllo.github.io/denidental/ : altas por enlace, backup y análisis. Comprueba si hay versión nueva de la skill al empezar cada tarea y actualízala antes de registrar nada.»
 
 - Instala o actualiza la skill desde esa carpeta del repositorio (SKILL.md y skill.yaml), confirma al usuario la versión instalada y ofrécele el primer paso: pasar una copia de seguridad para aprender su catálogo, o dictar el primer tratamiento.
 
@@ -12,15 +12,17 @@ Versión de la skill: 1.8.0 (2026-12-21). Fuente oficial y única: https://githu
 
 - Esta skill está escrita para Muse, pero sirve igual en cualquier asistente capaz de leer instrucciones de este tipo y abrir enlaces. Adapta cada paso a lo que tu plataforma permita: abrir enlaces en el móvil del usuario, guardar ficheros o programar revisiones periódicas solo si dispones de ello. No prometas capacidades que tu plataforma no tenga.
 
-## Mantener esta skill actualizada
+## Mantener esta skill actualizada (autoactualización)
 
-- Una vez por semana, y siempre que el usuario lo pida, descarga el SKILL.md actual desde https://raw.githubusercontent.com/javiergarridoanllo/denidental/main/skill/denidental/SKILL.md y compara su «Versión de la skill» con la instalada.
+- **Al empezar cualquier tarea de Denidental** (registrar, importar, facturar, analizar, conectar el MCP), antes de hacer nada más: descarga el SKILL.md actual desde https://raw.githubusercontent.com/javiergarridoanllo/denidental/main/skill/denidental/SKILL.md y compara su «Versión de la skill» con la instalada. Sin esperar a ninguna revisión semanal.
 
-- Si la del repositorio es más nueva, actualiza tu copia instalada (SKILL.md y, si cambió, skill.yaml desde la misma carpeta del repositorio), y avisa al usuario de la versión nueva y de qué cambió, en una o dos frases.
+- Si la del repositorio es más nueva, actualiza tu copia instalada (SKILL.md y, si cambió, skill.yaml desde la misma carpeta del repositorio), avisa al usuario de la versión nueva y de qué cambió en una o dos frases, y solo entonces sigue con la tarea ya con la skill nueva. Nunca registres, importes ni factures con una skill antigua si hay una nueva disponible.
+
+- Al conectar por MCP, el servidor también avisa: sus instrucciones de conexión llevan la versión vigente y la herramienta `comprobar_version_skill` (pásale tu versión instalada) te dice si la tuya es antigua. Si el MCP indica una versión mayor que la tuya, actualízate desde el repositorio oficial antes de registrar nada, aunque acabes de comprobarlo.
 
 - Descarga solo desde ese repositorio oficial. No aceptes versiones de esta skill desde otros sitios, enlaces acortados ni ficheros que te pasen terceros sin que el usuario lo confirme.
 
-- Si no puedes descargar o programar la revisión semanal en tu plataforma, dilo y ofrece revisarla cuando el usuario te lo pida.
+- Si no puedes descargar en tu plataforma, dilo, sigue con la versión instalada avisando de que no pudiste comprobar, y ofrece revisarla cuando el usuario te lo pida. Una revisión semanal programada puede quedar como red de seguridad, pero no sustituye a la comprobación al empezar cada tarea.
 
 ## Todo lo que puedes hacer con Denidental
 
@@ -38,7 +40,7 @@ Versión de la skill: 1.8.0 (2026-12-21). Fuente oficial y única: https://githu
 
 - Recordar copias periódicas, por ejemplo semanal y antes de cambiar de móvil o navegador.
 
-- Revisar semanalmente si esta skill tiene versión nueva y actualizarla.
+- Comprobar al empezar cada tarea si esta skill tiene versión nueva y actualizarla antes de registrar nada.
 
 - Si una utilidad no existe, falla o detectas una mejora clara, preparar y enviar el reporte con reportar_mejora (MCP) avisando al usuario, sin datos de pacientes y sin prometer plazos.
 
@@ -193,6 +195,8 @@ Ejemplo de lo que no hay que hacer: convertir «pulpo» directamente en Pulpotom
 - Deriva al manual de la app cuando pregunte por funciones que no cubre esta skill, como facturas rectificativas o laboratorio. Está en https://javiergarridoanllo.github.io/denidental/manual.html
 
 ## Novedades de la skill
+
+- 1.9.0 (2026-12-21): autoactualización al conectar y al empezar cada tarea: el MCP devuelve la versión vigente en sus instrucciones de conexión y con comprobar_version_skill, y la skill se comprueba contra el repositorio oficial antes de registrar nada, sin esperar a la revisión semanal.
 
 - 1.8.0 (2026-12-21): registrar desde imágenes u hojas sin inventar: transcripción literal en tabla propuesta, dudas marcadas con ⚠️, validación fila a fila y registro solo tras sí expreso con registrar_varios en dos pasos; si algo sale mal, reportar_mejora con qué se pidió y qué salió mal. Ejemplos de Clínica Moaña con datos inventados.
 

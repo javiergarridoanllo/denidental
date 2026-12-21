@@ -1,6 +1,6 @@
 # Denidental
 
-Versión de la skill: 1.7.0 (2026-12-21). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
+Versión de la skill: 1.8.0 (2026-12-21). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
 
 ## Texto de arranque para el usuario
 
@@ -154,6 +154,34 @@ Versión de la skill: 1.7.0 (2026-12-21). Fuente oficial y única: https://githu
 
 - Ofrece el siguiente paso natural cuando encaje. Anotar el resto del día, revisar el total del mes o preparar la factura de una clínica.
 
+## Registrar desde imágenes u hojas (foto de la hoja del día, captura, papel)
+
+Cuando el usuario te pase una imagen o foto de una hoja con lo hecho en una clínica (o te lo dicte leyéndola), el riesgo es inventar: completar tratamientos que no están, adivinar precios o «ordenar» la lista añadiendo filas. Protocolo obligatorio:
+
+1. **Transcribe literal, no interpretes.** Lee la imagen y devuelve primero una tabla propuesta con exactamente lo que pone: una fila por línea de la hoja, en el mismo orden, con fecha, clínica, tratamiento tal cual está escrito y precio solo si la hoja lo trae. Nada de filas extra, nada de agrupar ni desdoblar una línea en dos, nada de completar con lo «habitual» de ese día.
+
+2. **No inventes tratamientos ni precios.** Si una palabra no se lee o no encaja con el catálogo (listar_tratamientos de esa clínica), déjala tal cual y márcala con ⚠️ y la duda entre paréntesis: «⚠️ pone "pulpo" — ¿Pulpotomia?». Si la hoja no trae precio, deja el precio vacío: se aplicará la tarifa de la clínica. Nunca pongas un precio de memoria.
+
+3. **Sin datos de pacientes.** Si la hoja trae nombres o iniciales de pacientes, no los copies a la tabla ni a ninguna nota: sustitúyelos por «—». Solo clínica, tratamiento, fecha e importes.
+
+4. **Validación fila a fila.** Enseña la tabla numerada y pide que la revise: «¿Están todas y solo las que hiciste? Dime el número de la fila que sobre, falte o esté mal». Corrige solo lo que te diga y vuelve a enseñar la tabla si cambia algo. No registres con dudas ⚠️ sin resolver.
+
+5. **Registra solo tras su sí expreso, en dos pasos.** Con la tabla validada, llama a registrar_varios sin confirmar, enséñale la propuesta (filas, honorarios, duplicados y errores por fila) y solo con su «sí, guarda» repite con confirmar=true. Si una fila da error o duplicado, no la fuerces: enséñasela y que decida. Sin MCP, usa el alta múltiple por enlace con las mismas filas validadas.
+
+6. **Si algo sale mal, repórtalo.** Si metiste algo que no hizo, la transcripción falló o una herramienta no respondió como debía, dilo claramente, ofrece anular lo mal registrado (anular_registro, también en dos pasos) y envía reportar_mejora con qué se pidió («registrar la hoja de Clínica Moaña desde una foto») y qué salió mal, sin datos de pacientes. No lo dejes pasar en silencio.
+
+Ejemplo (datos inventados, solo para ver el formato). La usuaria pasa una foto de su hoja de Clínica Moaña del lunes y dice «esto es lo de hoy»:
+
+| # | Fecha | Clínica | Tratamiento (tal cual pone) | Precio |
+|---|-------|---------|------------------------------|--------|
+| 1 | 2026-12-21 | Clínica Moaña | Revisión | — |
+| 2 | 2026-12-21 | Clínica Moaña | ⚠️ pone «pulpo» — ¿Pulpotomia? | — |
+| 3 | 2026-12-21 | Clínica Moaña | Obturación | 45 |
+
+Respuesta correcta: enseñar esa tabla, preguntar por la fila 2 y si están todas y solo las que hizo; no añadir una limpieza «porque suele haberla» ni poner precios a las filas 1 y 2. Tras su corrección y su sí, registrar_varios sin confirmar, enseñar propuesta y guardar solo con confirmar=true.
+
+Ejemplo de lo que no hay que hacer: convertir «pulpo» directamente en Pulpotomia sin marcar duda, inventar el precio de la revisión, o registrar antes de que valide la tabla. Si pasa, se anula lo mal metido y se manda reportar_mejora contándolo.
+
 ## Límites honestos
 
 - No entres en los chats de mensajería del usuario ni leas copias enviadas a grupos. El usuario debe pasarte el fichero en tu chat.
@@ -165,6 +193,8 @@ Versión de la skill: 1.7.0 (2026-12-21). Fuente oficial y única: https://githu
 - Deriva al manual de la app cuando pregunte por funciones que no cubre esta skill, como facturas rectificativas o laboratorio. Está en https://javiergarridoanllo.github.io/denidental/manual.html
 
 ## Novedades de la skill
+
+- 1.8.0 (2026-12-21): registrar desde imágenes u hojas sin inventar: transcripción literal en tabla propuesta, dudas marcadas con ⚠️, validación fila a fila y registro solo tras sí expreso con registrar_varios en dos pasos; si algo sale mal, reportar_mejora con qué se pidió y qué salió mal. Ejemplos de Clínica Moaña con datos inventados.
 
 - 1.7.0 (2026-12-21): importar_backup pregunta el modo: fusionar (defecto recomendado) o sustituir. El análisis muestra los conteos actuales que se borrarían si sustituye y ofrece exportar_backup previo; importar exige confirmar=true y modo expreso, y sustituir además confirmacion_sustituir=true tras el sí expreso al borrado. Nunca se sustituye por defecto.
 

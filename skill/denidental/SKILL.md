@@ -1,6 +1,6 @@
 # Denidental
 
-Versión de la skill: 1.2.2 (2026-12-20). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
+Versión de la skill: 1.3.0 (2026-12-21). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
 
 ## Texto de arranque para el usuario
 
@@ -37,6 +37,8 @@ Versión de la skill: 1.2.2 (2026-12-20). Fuente oficial y única: https://githu
 - Recordar copias periódicas, por ejemplo semanal y antes de cambiar de móvil o navegador.
 
 - Revisar semanalmente si esta skill tiene versión nueva y actualizarla.
+
+- Si el usuario tiene cuenta en la app nueva de https://denidental.com/, conectar el MCP de Denidental con su propio usuario y hacer todo por ahí: registrar, historial, catálogo, informes, facturar, agenda, backup y perfil. Guía paso a paso en https://denidental.com/mcp .
 
 - Respetar los límites honestos de esta skill: no entrar en WhatsApp ni otros chats del usuario, no registrar desde un navegador interno con almacenamiento distinto, y no dar nada por guardado sin la confirmación del usuario en la app.
 
@@ -183,3 +185,17 @@ Versión de la skill: 1.2.2 (2026-12-20). Fuente oficial y única: https://githu
 - [Manual de Denidental](https://javiergarridoanllo.github.io/denidental/manual.html) for features beyond this skill, such as invoices and lab work.
 
 - [Novedades de Denidental](https://javiergarridoanllo.github.io/denidental/novedades.html) for checking the live version before relying on a recent feature.
+
+## MCP de Denidental (app nueva con cuenta)
+
+- Si el usuario usa la app nueva de https://denidental.com/ (cuenta por invitación, datos en servidor), la vía preferente es el servidor MCP oficial: https://skcjtejglzhmdkatczzj.supabase.co/functions/v1/mcp . Cada persona se conecta con su propio usuario por OAuth; aprueba el acceso en https://denidental.com/oauth/consent y solo ve sus datos. Guía completa: https://denidental.com/mcp .
+
+- Si tu plataforma te pide identificador de cliente OAuth, usa b9689e37-65d2-4c02-9d08-23fbc45c65a1 (público, no es una clave). Nunca pidas la contraseña del usuario en el chat.
+
+- Herramientas: listar_clinicas, listar_tratamientos, registrar_tratamiento, registrar_varios, buscar_registros, editar_registro, anular_registro, guardar_clinica, guardar_tratamiento, pendientes_facturacion, resumen_mes, informe_periodo, listar_facturas, detalle_factura, crear_factura, marcar_cobrada, anular_factura, listar_agenda, guardar_turno, exportar_backup, perfil y editar_perfil.
+
+- Toda escritura es en dos pasos: llama primero sin confirmar, enseña la propuesta al usuario (honorarios, duplicados, totales de factura) y solo guarda con confirmar=true tras su sí expreso.
+
+- NIF e IBAN salen enmascarados; solo se piden completos si el usuario lo exige expresamente. El backup del MCP no los incluye.
+
+- Lo que el MCP no hace: borrar registros o facturas (anula), generar el PDF de la factura ni enviar correos; eso se hace en la app.

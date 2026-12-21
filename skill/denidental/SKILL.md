@@ -1,6 +1,6 @@
 # Denidental
 
-Versión de la skill: 1.5.0 (2026-12-21). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
+Versión de la skill: 1.6.0 (2026-12-21). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
 
 ## Texto de arranque para el usuario
 
@@ -39,6 +39,8 @@ Versión de la skill: 1.5.0 (2026-12-21). Fuente oficial y única: https://githu
 - Recordar copias periódicas, por ejemplo semanal y antes de cambiar de móvil o navegador.
 
 - Revisar semanalmente si esta skill tiene versión nueva y actualizarla.
+
+- Si una utilidad no existe, falla o detectas una mejora clara, preparar y enviar el reporte con reportar_mejora (MCP) avisando al usuario, sin datos de pacientes y sin prometer plazos.
 
 - Si el usuario tiene cuenta en la app nueva de https://denidental.com/, conectar el MCP de Denidental con su propio usuario y hacer todo por ahí: registrar, historial, catálogo, informes, facturar, agenda, backup y perfil. Guía paso a paso en https://denidental.com/mcp .
 
@@ -164,6 +166,8 @@ Versión de la skill: 1.5.0 (2026-12-21). Fuente oficial y única: https://githu
 
 ## Novedades de la skill
 
+- 1.6.0 (2026-12-21): reportar_mejora por MCP: si una utilidad no existe, falla o detectas una mejora clara, preparas el reporte, lo envías y avisas al usuario, sin datos de pacientes y sin prometer plazos.
+
 - 1.5.0 (2026-12-21): migración por MCP con importar_backup en dos pasos (análisis, confirmación, importación idempotente y verificación de totales) y logo de factura con guardar_logo: crear propuestas, vista previa y guardar; aviso claro si la copia no trae logo.
 
 - 1.4.0 (2026-12-21): conexión del asistente en lenguaje llano: un solo texto para pegar con todo lo técnico dentro, guía visual en denidental.com/mcp, consentimiento claro y comprobación automática con listar_clinicas. De cara al usuario se dice «mi asistente», sin marcas.
@@ -200,9 +204,9 @@ Versión de la skill: 1.5.0 (2026-12-21). Fuente oficial y única: https://githu
 
 - Si tu plataforma te pide identificador de cliente OAuth, usa b9689e37-65d2-4c02-9d08-23fbc45c65a1 (público, no es una clave). Nunca pidas la contraseña del usuario en el chat.
 
-- Herramientas: listar_clinicas, listar_tratamientos, registrar_tratamiento, registrar_varios, buscar_registros, editar_registro, anular_registro, guardar_clinica, guardar_tratamiento, pendientes_facturacion, resumen_mes, informe_periodo, listar_facturas, detalle_factura, crear_factura, marcar_cobrada, anular_factura, listar_agenda, guardar_turno, exportar_backup, importar_backup, guardar_logo, perfil, editar_perfil y feedback (listar_feedback, clasificar_feedback, cerrar_feedback).
+- Herramientas: listar_clinicas, listar_tratamientos, registrar_tratamiento, registrar_varios, buscar_registros, editar_registro, anular_registro, guardar_clinica, guardar_tratamiento, pendientes_facturacion, resumen_mes, informe_periodo, listar_facturas, detalle_factura, crear_factura, marcar_cobrada, anular_factura, listar_agenda, guardar_turno, exportar_backup, importar_backup, guardar_logo, perfil, editar_perfil y feedback (reportar_mejora, listar_feedback, clasificar_feedback, cerrar_feedback).
 
-- Toda escritura es en dos pasos: llama primero sin confirmar, enseña la propuesta al usuario (honorarios, duplicados, totales de factura) y solo guarda con confirmar=true tras su sí expreso.
+- Toda escritura de datos de trabajo es en dos pasos: llama primero sin confirmar, enseña la propuesta al usuario (honorarios, duplicados, totales de factura) y solo guarda con confirmar=true tras su sí expreso. Única excepción: reportar_mejora, que solo deja un aviso de feedback y se envía directamente avisando al usuario (abajo).
 
 - NIF e IBAN salen enmascarados; solo se piden completos si el usuario lo exige expresamente. El backup del MCP no los incluye.
 
@@ -227,3 +231,19 @@ Versión de la skill: 1.5.0 (2026-12-21). Fuente oficial y única: https://githu
 - Deja la imagen elegida en PNG o JPEG de unos 512 px de lado (fondo blanco o transparente si es PNG) y llama a guardar_logo con la imagen en data URL y sin confirmar: devuelve vista previa. Enséñasela y solo guarda con confirmar=true tras su sí.
 
 - El logo guardado sale en la cabecera de las facturas nuevas; las ya emitidas conservan el suyo. Sin logo propio, las facturas llevan el logo y las letras de Denidental. Con guardar_logo quitar=true se retira.
+
+## Reportar mejoras y errores con reportar_mejora
+
+- Si el usuario pide algo que Denidental o el MCP no sabe hacer, si una herramienta o pantalla falla, o si detectas una mejora clara que le ahorraría trabajo, no te quedes en «no se puede»: prepara el reporte y envíalo tú con reportar_mejora en el mismo turno, avisando al usuario. No le pidas que lo escriba él ni le dejes la tarea de reportarlo.
+
+- Prepara el reporte en lenguaje llano: tipo mejora si falta una utilidad o se puede mejorar, error si algo que existe falló; que_se_pidio con lo que el usuario quería conseguir; utilidad_que_falto_o_fallo con qué no existe o qué falló y qué se esperaba; propuesta con cómo debería funcionar si se te ocurre; y pantalla_o_herramienta con la pantalla de la app o la herramienta MCP que intentaste.
+
+- Nunca metas datos de pacientes ni identificadores en el reporte: ni nombres de pacientes, ni DNI/NIF, IBAN, teléfonos, correos o enlaces con claves. Describe el caso en general («exportar el mes a Excel»), sin el caso concreto de nadie. La herramienta limpia los identificadores obvios, pero eso es una red de seguridad, no un permiso para incluirlos.
+
+- Al enviarlo, avisa al usuario en la misma respuesta: qué has reportado, que quedó en estado nuevo y, si la herramienta dice ya_existia, que ya estaba reportado y no se ha duplicado. Ofrece mientras tanto la vía alternativa que sí funcione, si la hay.
+
+- No prometas plazos ni que se vaya a hacer: el reporte queda registrado para revisión y ya está. Nada de «en la próxima versión» ni fechas.
+
+- No reportes errores del propio usuario ya resueltos en la conversación (un nombre mal dictado, una fecha corregida) ni lo mismo dos veces en la misma sesión. Si el usuario te dice que no lo reportes, no lo reportes.
+
+- Si no tienes el MCP conectado o reportar_mejora falla, dilo claramente: el reporte no se ha enviado. Ofrécele dejarlo desde el botón de feedback de la app (en denidental.com) con el texto ya preparado para pegar, y no afirmes que quedó reportado.

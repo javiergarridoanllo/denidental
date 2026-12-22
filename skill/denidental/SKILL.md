@@ -1,6 +1,6 @@
 # Denidental
 
-Versión de la skill: 1.11.1 (2026-12-22). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
+Versión de la skill: 1.12.0 (2026-12-22). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
 
 ## Texto de arranque para el usuario
 
@@ -192,9 +192,11 @@ Ejemplo de lo que no hay que hacer: convertir «pulpo» directamente en Pulpotom
 
 - Limita esta skill al uso de la app. Publicar cambios de código solo procede si el usuario es dueño del repositorio y da acceso expreso para ello.
 
-- Deriva al manual de la app cuando pregunte por funciones que no cubre esta skill, como facturas rectificativas o laboratorio. Está en https://javiergarridoanllo.github.io/denidental/manual.html
+- Deriva al manual de la app cuando pregunte por funciones que no cubre esta skill. Está en https://javiergarridoanllo.github.io/denidental/manual.html
 
 ## Novedades de la skill
+
+- 1.12.0 (2026-12-22): NIF/IBAN completos bloqueados siempre por el asistente (solo máscaras, también en perfil, export y backup; editarlos, en la app); crear_factura enseña propuesta detallada por días y registros incluidos con totales y avisos, sin consumir número ni marcar registros; laboratorio completo por MCP (listar_laboratorio, guardar_laboratorio en dos pasos y registrar con la tarifa de la clínica si no se da coste, validando que el concepto existe); rectificativa por MCP en dos pasos con crear_rectificativa (tabla original/motivo/importes/efecto, serie R, original intacta).
 
 - 1.11.1 (2026-12-22): tabla de propuesta 1.11.0 y aclaración de seguridad: sustituir una copia borrando lo actual ya no se hace desde un asistente conectado; se hace en la app o se importa en modo fusionar.
 
@@ -248,11 +250,11 @@ Ejemplo de lo que no hay que hacer: convertir «pulpo» directamente en Pulpotom
 
 - Si tu plataforma te pide identificador de cliente OAuth, usa b9689e37-65d2-4c02-9d08-23fbc45c65a1 (público, no es una clave). Nunca pidas la contraseña del usuario en el chat.
 
-- Herramientas: listar_clinicas, listar_tratamientos, registrar_tratamiento, registrar_varios, buscar_registros, editar_registro, anular_registro, guardar_clinica, guardar_tratamiento, pendientes_facturacion, resumen_mes, informe_periodo, listar_facturas, detalle_factura, crear_factura, marcar_cobrada, listar_agenda, guardar_turno, exportar_backup, importar_backup, guardar_logo, perfil, editar_perfil y feedback (reportar_mejora, listar_feedback, clasificar_feedback, cerrar_feedback). anular_factura ya no anula nada: devuelve un error indicando la rectificativa (abajo).
+- Herramientas: listar_clinicas, listar_tratamientos, registrar_tratamiento, registrar_varios, buscar_registros, editar_registro, anular_registro, guardar_clinica, guardar_tratamiento, listar_laboratorio, guardar_laboratorio, pendientes_facturacion, resumen_mes, informe_periodo, listar_facturas, detalle_factura, crear_factura, crear_rectificativa, marcar_cobrada, listar_agenda, guardar_turno, exportar_backup, importar_backup, guardar_logo, perfil, editar_perfil y feedback (reportar_mejora, listar_feedback, clasificar_feedback, cerrar_feedback). anular_factura ya no anula nada: devuelve un error indicando la rectificativa (abajo).
 
 - Toda escritura de datos de trabajo es en dos pasos: llama primero sin confirmar y enseña en el chat `presentacion.tabla_markdown` tal cual, sin resumirla en texto corrido. La tabla ya trae filas numeradas y, según la herramienta, clínica, fecha, tratamiento, precio, honorarios, total, duplicados/errores o importes de factura, con aviso de que aún no se ha guardado nada. En voz di solo `presentacion.resumen_voz`, breve, sin leer la tabla entera. Solo guarda con confirmar=true tras su sí expreso. Si una respuesta antigua no trae `presentacion`, construye tú la misma tabla numerada desde `propuesta` antes de pedir confirmación. Única excepción: reportar_mejora, que solo deja un aviso de feedback y se envía directamente avisando al usuario (abajo).
 
-- NIF e IBAN salen enmascarados; solo se piden completos si el usuario lo exige expresamente. El backup del MCP no los incluye.
+- NIF e IBAN completos **nunca** salen por el asistente conectado, ni aunque el usuario los pida expresamente: solo máscaras, en perfil, export y backup incluidos. No intentes pedirlos completos ni pasar nif/iban a editar_perfil: si el usuario quiere verlos o cambiarlos, derívalo a la app (Ajustes → Mi perfil fiscal) con su sesión normal, en una frase.
 
 - Lo que el MCP no hace: borrar registros o facturas sueltos, sustituir una copia borrando lo actual, generar el PDF de la factura ni enviar correos; eso se hace en la app. Por MCP la importación es en modo fusionar.
 
@@ -260,11 +262,19 @@ Ejemplo de lo que no hay que hacer: convertir «pulpo» directamente en Pulpotom
 
 - Una factura generada es **definitiva**: no se puede anular, borrar ni deshacer, el número no se recupera y los tratamientos no se liberan. Nunca prometas anular una factura ni llames a anular_factura para corregir (devuelve error a propósito).
 
-- Antes de crearla, el flujo es: propuesta con crear_factura sin confirmar (no consume número), enseñar `presentacion.tabla_markdown` con los importes y el aviso de definitiva, y ofrecer ver el **borrador** en la app (Facturas → «Ver borrador»: PDF idéntico en formato, con marca de agua «BORRADOR SIN VALIDEZ LEGAL», sin número y sin marcar tratamientos). Solo con el sí expreso del usuario a la factura definitiva, crear_factura con confirmar=true.
+- Antes de crearla, el flujo es: propuesta con crear_factura sin confirmar (no consume número ni marca registros), enseñar `presentacion.tabla_markdown` detallada por días y registros incluidos con totales, avisos y el aviso de definitiva, y ofrecer ver el **borrador** en la app (Facturas → «Ver borrador»: PDF idéntico en formato, con marca de agua «BORRADOR SIN VALIDEZ LEGAL», sin número y sin marcar tratamientos). Solo con el sí expreso del usuario a la factura definitiva, crear_factura con confirmar=true.
 
-- Si una factura ya generada tiene un error, la vía es la **rectificativa formal** en la app (Facturas → «Rectificar»: serie R, referencia a la original y motivo obligatorio; anulación completa con importes negativos o sustitución por la diferencia). La original queda intacta y la rectificativa también es definitiva. Deriva ahí al usuario; el MCP no crea rectificativas.
+- Si una factura ya generada tiene un error, la vía es la **rectificativa formal**: por MCP con crear_rectificativa en dos pasos, o en la app (Facturas → «Rectificar»). Serie R más la serie original, referencia a la original y motivo obligatorio; modo anulacion (importes negativos que deshacen la original) o sustitucion (diferencia contra los importes corregidos que te dé el usuario, sin inventarlos). Sin confirmar enseña `presentacion.tabla_markdown` con original, motivo, importes y efecto (base/neto resultante) y di solo el resumen en voz; genera solo con confirmar=true tras su sí expreso. La original queda intacta (no se anula ni se liberan tratamientos) y la rectificativa también es definitiva. El procedimiento está pendiente de validación por gestoría: no afirmes cumplimiento legal absoluto.
 
 - Las facturas anuladas que aparezcan en listar_facturas o en el historial son históricas, importadas de antes: se conservan marcadas y no suman, pero ya no se anulan facturas nuevas.
+
+## Laboratorio por MCP
+
+- listar_laboratorio enseña los conceptos y sus tarifas (coste total) por clínica; con clinica, solo las de esa clínica. Consúltalo antes de registrar con laboratorio si no conoces el catálogo exacto.
+
+- guardar_laboratorio crea o edita un concepto (nombre_nuevo, activa) y fija su tarifa en una clínica (clinica + coste), en dos pasos: enseña la tabla de propuesta y guarda solo tras el sí expreso.
+
+- Al registrar un tratamiento con laboratorio, el concepto debe existir: si la herramienta devuelve error con candidatos parecidos, pregunta cuál es; no inventes el concepto ni lo crees sin que el usuario lo confirme. Si no das coste_lab, se usa la tarifa del concepto en esa clínica; si no hay tarifa, la herramienta pide el coste: pregúntaselo al usuario, no pongas 0 de memoria. Al confirmar, el coste usado queda como última tarifa de ese concepto en esa clínica, como en la app.
 
 ## Migrar la copia de la app antigua con importar_backup
 
@@ -281,6 +291,8 @@ Ejemplo de lo que no hay que hacer: convertir «pulpo» directamente en Pulpotom
 - Si elige fusionar, con su sí expreso a datos y logo repite la llamada con confirmar=true y modo="fusionar". Sin modo expreso la herramienta se niega y no guarda nada. En fusionar el logo se inserta en su perfil si no tenía otro (si ya tenía uno, se conserva el suyo y se avisa); el logo va a las facturas importadas y se verifica igual.
 
 - Al terminar, revisa verificacion_logo de la respuesta y enséñale el logo en grande con la checklist: logo en perfil sí/no, facturas importadas con logo X/Y y mensaje. Enseña también el modo usado, qué entró y la comparación de totales (diferencia 0, o unos céntimos por redondeo), y comprueba con listar_clinicas o resumen_mes de un mes conocido. Si verificacion_logo.ok es false, dilo claramente y no des la migración por buena. Reimportar la misma copia en modo fusionar completa lo que falte sin duplicar.
+
+- Si la respuesta avisa de que la copia trae NIF/IBAN y el perfil aún no los tiene, dilo claramente: por el asistente no se guardan; debe rellenarlos en la app (Ajustes → Mi perfil fiscal) antes de facturar. No se los pidas en el chat.
 
 - Si el análisis dice que la copia no trae logo, dilo claramente antes de importar: las facturas saldrán con el logo y las letras de Denidental hasta que guarde uno. Ofrece crearle uno (abajo) o que te pase el suyo con guardar_logo.
 

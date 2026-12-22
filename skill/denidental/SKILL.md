@@ -1,6 +1,6 @@
 # Denidental
 
-Versión de la skill: 1.12.0 (2026-12-22). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
+Versión de la skill: 1.13.0 (2026-12-22). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
 
 ## Texto de arranque para el usuario
 
@@ -196,6 +196,8 @@ Ejemplo de lo que no hay que hacer: convertir «pulpo» directamente en Pulpotom
 
 ## Novedades de la skill
 
+- 1.13.0 (2026-12-22): poner una factura existente en el chat: obtener_pdf_factura en dos pasos (tablita resumen con aviso de que el PDF contiene NIF e IBAN, sí expreso, descarga protegida de un solo uso que caduca en 5 minutos y PDF adjunto en el chat, con anexo si se pide y hay registros). El token no se enseña ni va en URL y la factura no se reenvía a terceros sin orden expresa.
+
 - 1.12.0 (2026-12-22): NIF/IBAN completos bloqueados siempre por el asistente (solo máscaras, también en perfil, export y backup; editarlos, en la app); crear_factura enseña propuesta detallada por días y registros incluidos con totales y avisos, sin consumir número ni marcar registros; laboratorio completo por MCP (listar_laboratorio, guardar_laboratorio en dos pasos y registrar con la tarifa de la clínica si no se da coste, validando que el concepto existe); rectificativa por MCP en dos pasos con crear_rectificativa (tabla original/motivo/importes/efecto, serie R, original intacta).
 
 - 1.11.1 (2026-12-22): tabla de propuesta 1.11.0 y aclaración de seguridad: sustituir una copia borrando lo actual ya no se hace desde un asistente conectado; se hace en la app o se importa en modo fusionar.
@@ -250,13 +252,27 @@ Ejemplo de lo que no hay que hacer: convertir «pulpo» directamente en Pulpotom
 
 - Si tu plataforma te pide identificador de cliente OAuth, usa b9689e37-65d2-4c02-9d08-23fbc45c65a1 (público, no es una clave). Nunca pidas la contraseña del usuario en el chat.
 
-- Herramientas: listar_clinicas, listar_tratamientos, registrar_tratamiento, registrar_varios, buscar_registros, editar_registro, anular_registro, guardar_clinica, guardar_tratamiento, listar_laboratorio, guardar_laboratorio, pendientes_facturacion, resumen_mes, informe_periodo, listar_facturas, detalle_factura, crear_factura, crear_rectificativa, marcar_cobrada, listar_agenda, guardar_turno, exportar_backup, importar_backup, guardar_logo, perfil, editar_perfil y feedback (reportar_mejora, listar_feedback, clasificar_feedback, cerrar_feedback). anular_factura ya no anula nada: devuelve un error indicando la rectificativa (abajo).
+- Herramientas: listar_clinicas, listar_tratamientos, registrar_tratamiento, registrar_varios, buscar_registros, editar_registro, anular_registro, guardar_clinica, guardar_tratamiento, listar_laboratorio, guardar_laboratorio, pendientes_facturacion, resumen_mes, informe_periodo, listar_facturas, detalle_factura, obtener_pdf_factura, crear_factura, crear_rectificativa, marcar_cobrada, listar_agenda, guardar_turno, exportar_backup, importar_backup, guardar_logo, perfil, editar_perfil y feedback (reportar_mejora, listar_feedback, clasificar_feedback, cerrar_feedback). anular_factura ya no anula nada: devuelve un error indicando la rectificativa (abajo).
 
 - Toda escritura de datos de trabajo es en dos pasos: llama primero sin confirmar y enseña en el chat `presentacion.tabla_markdown` tal cual, sin resumirla en texto corrido. La tabla ya trae filas numeradas y, según la herramienta, clínica, fecha, tratamiento, precio, honorarios, total, duplicados/errores o importes de factura, con aviso de que aún no se ha guardado nada. En voz di solo `presentacion.resumen_voz`, breve, sin leer la tabla entera. Solo guarda con confirmar=true tras su sí expreso. Si una respuesta antigua no trae `presentacion`, construye tú la misma tabla numerada desde `propuesta` antes de pedir confirmación. Única excepción: reportar_mejora, que solo deja un aviso de feedback y se envía directamente avisando al usuario (abajo).
 
-- NIF e IBAN completos **nunca** salen por el asistente conectado, ni aunque el usuario los pida expresamente: solo máscaras, en perfil, export y backup incluidos. No intentes pedirlos completos ni pasar nif/iban a editar_perfil: si el usuario quiere verlos o cambiarlos, derívalo a la app (Ajustes → Mi perfil fiscal) con su sesión normal, en una frase.
+- NIF e IBAN completos **nunca** salen en JSON por el asistente conectado, ni aunque el usuario los pida expresamente: solo máscaras, en perfil, export y backup incluidos. Única excepción: dentro del PDF de una factura existente que el usuario confirme expresamente traer a este chat (sección siguiente), porque la factura los contiene. No intentes pedirlos completos ni pasar nif/iban a editar_perfil: si el usuario quiere verlos o cambiarlos fuera de ese PDF, derívalo a la app (Ajustes → Mi perfil fiscal) con su sesión normal, en una frase.
 
-- Lo que el MCP no hace: borrar registros o facturas sueltos, sustituir una copia borrando lo actual, generar el PDF de la factura ni enviar correos; eso se hace en la app. Por MCP la importación es en modo fusionar.
+- Lo que el MCP no hace: borrar registros o facturas sueltos, sustituir una copia borrando lo actual ni enviar correos; eso se hace en la app. Sí puede traer el PDF de una factura ya existente a este chat (abajo). Por MCP la importación es en modo fusionar.
+
+## Poner una factura existente en el chat (PDF)
+
+- Si el usuario pide «ponme aquí la factura…», «tráeme la factura de…» o similar, localízala primero con listar_facturas (y detalle_factura si hace falta desambiguar). Si hay varias candidatas, enséñaselas y pregunta cuál; no elijas una al azar.
+
+- Llama a obtener_pdf_factura con su id sin confirmar (incluir_anexo=true solo si pide el anexo o el desglose de tratamientos). Enseña en el chat `presentacion.tabla_markdown` tal cual (factura, clínica, fecha, base, IRPF, neto, anexo y aviso) y di solo `presentacion.resumen_voz` en voz. Todavía no se ha creado ninguna descarga.
+
+- El PDF contiene el NIF y el IBAN de la factura: por eso hace falta el **sí expreso** del usuario a traerla a este chat. Solo entonces repite obtener_pdf_factura con confirmar=true.
+
+- La respuesta trae una descarga protegida: POST a `descarga.url` con cabecera `Authorization: Bearer <descarga.token>`. Descarga el PDF **de inmediato** (el token es de un solo uso y caduca en 5 minutos), guárdalo con `descarga.nombre_fichero` y **adjúntalo en este chat**. Comprueba que es un PDF antes de adjuntarlo.
+
+- No enseñes el token ni lo pongas en una URL, no lo compartas y no reenvíes la factura a terceros (correo, WhatsApp, otra persona) sin orden expresa del usuario. No guardes copia innecesaria fuera del chat.
+
+- Si la descarga caduca o ya se usó, no reintentes con el mismo token: vuelve a enseñar la tablita, pide confirmación otra vez y repite el flujo. Si pide anexo y la tabla dice que no aplica, dilo: esa factura no tiene registros en el anexo.
 
 ## Facturas definitivas, borrador y rectificativas
 

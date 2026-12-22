@@ -7,7 +7,7 @@
          ya están a 16px. 'viewport-fit=cover' es lo que hace que funcione el pb-safe
          de la barra inferior en los iPhone con notch. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>DeniDental Pro - Gestión v10.10.3</title>
+    <title>DeniDental Pro - Gestión v10.10.4</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🦷</text></svg>">
     
     <!-- ═══════════════════════════════════════════════════════════════════
@@ -1026,7 +1026,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         // ============================================================================
         const STORE_PREFIX = 'deni_v10_';
         const ES_AUTOCONTENIDA = true;
-        const APP_VERSION = '10.10.3';
+        const APP_VERSION = '10.10.4';
         const SCHEMA_VERSION = 2; // 1 = hasta v10.6.1 | 2 = laboratorio + estados
 
         const DB = {
@@ -1162,6 +1162,57 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
                 }
             }
             return descargarBackup(datos);
+        };
+
+        // --- CIERRE DE LA APP ANTIGUA Y MIGRACIÓN ------------------------------
+        // Último día de uso: 31-12-2026. Desde el 01-01-2027 (hora local del
+        // dispositivo) solo se puede descargar/compartir el backup local.
+        // No se borra ningún dato del navegador.
+        const FECHA_CIERRE_APP_ANTIGUA = new Date(2027, 0, 1, 0, 0, 0, 0).getTime();
+        const AvisoMigracion = ({ datos }) => (
+            <div className="bg-amber-100 border-b-4 border-amber-500 text-amber-950 px-4 py-4" role="alert">
+                <div className="max-w-4xl mx-auto">
+                    <p className="font-extrabold text-base md:text-lg">⚠️ Esta versión de Denidental dejará de estar en uso el 31 de diciembre de 2026.</p>
+                    <p className="mt-1 text-sm md:text-base">Haz tu copia de seguridad y migra cuanto antes a la nueva Denidental. No esperes al último momento: desde el 1 de enero de 2027 aquí solo podrás descargar tu backup.</p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                        <a className="bg-purple-700 text-white font-bold px-4 py-2 rounded-lg" href="https://denidental.com" target="_blank" rel="noopener noreferrer">Ir a denidental.com</a>
+                        <a className="bg-white text-purple-800 border border-purple-300 font-bold px-4 py-2 rounded-lg" href="https://denidental.com/guia-migracion.pdf" target="_blank" rel="noopener noreferrer">Manual de migración</a>
+                        <button type="button" className="bg-amber-500 text-white font-bold px-4 py-2 rounded-lg" onClick={() => compartirBackup(datos)}>Guardar / compartir backup</button>
+                    </div>
+                </div>
+            </div>
+        );
+        const PantallaCierreAppAntigua = ({ datos }) => {
+            const [estado, setEstado] = useState('');
+            const [ocupado, setOcupado] = useState(false);
+            const guardar = async () => {
+                if (ocupado) return;
+                setOcupado(true);
+                try {
+                    const resultado = await compartirBackup(datos);
+                    if (resultado === 'compartido') setEstado('✅ Copia compartida. Elige el destino en el menú del móvil si aún no lo has hecho.');
+                    else if (resultado === 'descargado') setEstado('✅ Copia descargada como fichero en este dispositivo.');
+                    else setEstado('No se ha guardado la copia. Puedes intentarlo de nuevo cuando quieras.');
+                } catch (e) {
+                    setEstado('No se ha podido generar la copia. Inténtalo de nuevo.');
+                } finally { setOcupado(false); }
+            };
+            return (
+                <div className="min-h-screen bg-purple-50 px-4 py-10">
+                    <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-lg p-6 md:p-10 text-center">
+                        <div className="text-5xl mb-4">🦷</div>
+                        <h1 className="text-2xl md:text-3xl font-extrabold text-purple-900">Esta aplicación ya no está en uso</h1>
+                        <p className="mt-4 text-gray-700">La antigua Denidental cerró el 31 de diciembre de 2026. Tus datos no se han borrado de este navegador: desde aquí solo puedes descargar o compartir tu copia de seguridad para migrarla.</p>
+                        <button type="button" disabled={ocupado} onClick={guardar} className="mt-6 w-full bg-purple-700 disabled:opacity-60 text-white font-extrabold text-lg px-6 py-4 rounded-xl">Guardar / compartir backup</button>
+                        <button type="button" onClick={() => descargarBackup(datos)} className="mt-3 w-full bg-white border border-purple-300 text-purple-800 font-bold px-6 py-3 rounded-xl">Descargar backup</button>
+                        {estado && <p className="mt-4 text-sm font-semibold text-gray-700">{estado}</p>}
+                        <div className="mt-6 flex flex-col sm:flex-row justify-center gap-3">
+                            <a className="font-bold text-purple-800 underline" href="https://denidental.com" target="_blank" rel="noopener noreferrer">Ir a denidental.com</a>
+                            <a className="font-bold text-purple-800 underline" href="https://denidental.com/guia-migracion.pdf" target="_blank" rel="noopener noreferrer">Manual de migración</a>
+                        </div>
+                    </div>
+                </div>
+            );
         };
 
         // ============================================================================
@@ -3971,16 +4022,24 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
                 return !!(l && l.accepted && l.version === LEGAL_VERSION);
             });
 
-            useEffect(() => { DB.set('profile', profile); }, [profile]);
-            useEffect(() => { DB.set('clinics', clinics); }, [clinics]);
-            useEffect(() => { DB.set('treatments', treatments); }, [treatments]);
-            useEffect(() => { DB.set('logs', logs); }, [logs]);
-            useEffect(() => { DB.set('tariffs', tariffs); }, [tariffs]);
-            useEffect(() => { DB.set('invoices', invoices); }, [invoices]);
-            useEffect(() => { DB.set('schedule', schedule); }, [schedule]);
-            useEffect(() => { DB.set('labitems', labItems); }, [labItems]);
-            useEffect(() => { DB.set('labtariffs', labTariffs); }, [labTariffs]);
-            useEffect(() => { DB.set('counters', counters); }, [counters]);
+            const [ahora, setAhora] = useState(() => Date.now());
+            useEffect(() => {
+                const id = setInterval(() => setAhora(Date.now()), 60000);
+                return () => clearInterval(id);
+            }, []);
+            const appCerrada = ahora >= FECHA_CIERRE_APP_ANTIGUA;
+            const datosBackupApp = { profile, clinics, treatments, logs, tariffs, invoices, schedule, labItems, labTariffs, counters };
+
+            useEffect(() => { if (!appCerrada) DB.set('profile', profile); }, [profile, appCerrada]);
+            useEffect(() => { if (!appCerrada) DB.set('clinics', clinics); }, [clinics, appCerrada]);
+            useEffect(() => { if (!appCerrada) DB.set('treatments', treatments); }, [treatments, appCerrada]);
+            useEffect(() => { if (!appCerrada) DB.set('logs', logs); }, [logs, appCerrada]);
+            useEffect(() => { if (!appCerrada) DB.set('tariffs', tariffs); }, [tariffs, appCerrada]);
+            useEffect(() => { if (!appCerrada) DB.set('invoices', invoices); }, [invoices, appCerrada]);
+            useEffect(() => { if (!appCerrada) DB.set('schedule', schedule); }, [schedule, appCerrada]);
+            useEffect(() => { if (!appCerrada) DB.set('labitems', labItems); }, [labItems, appCerrada]);
+            useEffect(() => { if (!appCerrada) DB.set('labtariffs', labTariffs); }, [labTariffs, appCerrada]);
+            useEffect(() => { if (!appCerrada) DB.set('counters', counters); }, [counters, appCerrada]);
 
             const updateTariffMaster = (clinicId, treatmentId, newPrice, newDiscount) => {
                 const key = `${clinicId}_${treatmentId}`;
@@ -4027,18 +4086,21 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
                 }
             }, [isAuthenticated]);
 
-            if (!isAuthenticated) return <LoginScreen onLogin={() => { guardarSesion(); setIsAuthenticated(true); }} />;
+            if (appCerrada) return <PantallaCierreAppAntigua datos={datosBackupApp} />;
 
-            if (!legalAccepted) return <DisclaimerScreen onAccept={() => {
+            if (!isAuthenticated) return <><AvisoMigracion datos={datosBackupApp} /><LoginScreen onLogin={() => { guardarSesion(); setIsAuthenticated(true); }} /></>;
+
+            if (!legalAccepted) return <><AvisoMigracion datos={datosBackupApp} /><DisclaimerScreen onAccept={() => {
                 DB.set('legal', { accepted: true, version: LEGAL_VERSION, at: new Date().toISOString() });
                 setLegalAccepted(true);
-            }} />;
+            }} /></>;
 
             return (
                 <div className="min-h-screen pb-20">
                     <header className="bg-white border-b border-gray-200 sticky top-0 z-50 px-6 py-4 flex justify-between items-center shadow-sm">
                         <div className="flex items-center gap-2 text-purple-800"><Icon name="Activity" size={28} /><div><h1 className="text-xl font-bold leading-none">DeniDental</h1><span className="text-xs text-gray-400 font-medium tracking-wider">PRO v{APP_VERSION}</span></div></div>
                     </header>
+                    <AvisoMigracion datos={datosBackupApp} />
                     <div className="p-4 md:p-8">
                         {view === 'register' && <RegisterView clinics={clinics} treatments={treatments} tariffs={tariffs} logs={logs} altaInicial={altaInicial && !altaInicial.multiple ? altaInicial : null} onAltaConsumida={() => setAltaInicial(null)} addLog={addLog} updateTariffMaster={updateTariffMaster} labItems={labItems} labTariffs={labTariffs} updateLabTariffMaster={updateLabTariffMaster} />}
                         {view === 'history' && <InvoiceFlowView logs={logs} invoices={invoices} clinics={clinics} treatments={treatments} setLogs={setLogs} setInvoices={setInvoices} profile={profile} updateTariffMaster={updateTariffMaster} schedule={schedule} labItems={labItems} labTariffs={labTariffs} updateLabTariffMaster={updateLabTariffMaster} counters={counters} setCounters={setCounters} />}

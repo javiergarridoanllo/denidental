@@ -1,6 +1,6 @@
 # Denidental
 
-Versión de la skill: 1.11.0 (2026-12-22). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
+Versión de la skill: 1.11.1 (2026-12-22). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
 
 ## Texto de arranque para el usuario
 
@@ -196,6 +196,8 @@ Ejemplo de lo que no hay que hacer: convertir «pulpo» directamente en Pulpotom
 
 ## Novedades de la skill
 
+- 1.11.1 (2026-12-22): tabla de propuesta 1.11.0 y aclaración de seguridad: sustituir una copia borrando lo actual ya no se hace desde un asistente conectado; se hace en la app o se importa en modo fusionar.
+
 - 1.11.0 (2026-12-22): tabla de propuesta antes de confirmar: las escrituras MCP sin confirmar devuelven `presentacion.tabla_markdown` lista para enseñar en el chat (filas numeradas, clínica, fecha, tratamiento, precio, honorarios, total, duplicados/errores y aviso sin guardar) y `presentacion.resumen_voz` breve para voz. Enseñar la tabla, decir solo el resumen y guardar solo tras el sí expreso.
 
 - 1.10.0 (2026-12-22): factura definitiva sin anulación: anular_factura devuelve error indicando la rectificativa formal, crear_factura avisa en la propuesta de que es definitiva (no se deshace, número no recuperable) y la app ofrece «Ver borrador» con marca de agua «BORRADOR SIN VALIDEZ LEGAL» sin consumir número antes de generar la definitiva con confirmación expresa.
@@ -252,7 +254,7 @@ Ejemplo de lo que no hay que hacer: convertir «pulpo» directamente en Pulpotom
 
 - NIF e IBAN salen enmascarados; solo se piden completos si el usuario lo exige expresamente. El backup del MCP no los incluye.
 
-- Lo que el MCP no hace: borrar registros o facturas sueltos (el único borrado es sustituir en importar_backup, con doble confirmación), generar el PDF de la factura ni enviar correos; eso se hace en la app.
+- Lo que el MCP no hace: borrar registros o facturas sueltos, sustituir una copia borrando lo actual, generar el PDF de la factura ni enviar correos; eso se hace en la app. Por MCP la importación es en modo fusionar.
 
 ## Facturas definitivas, borrador y rectificativas
 
@@ -274,11 +276,11 @@ Ejemplo de lo que no hay que hacer: convertir «pulpo» directamente en Pulpotom
 
 - Protocolo del logo, obligatorio: si analisis.logo.imagen viene, muéstrale ese logo en pantalla en grande y pídele verificación expresa: «¿Es este tu logo?». No importes hasta que confirme los datos y que ese es su logo. Si dice que no es su logo, no confirmes la importación tal cual: pregúntale si quiere importar los datos conservando/poniendo otro logo con guardar_logo, o pasar otra copia.
 
-- Si elige sustituir, antes de confirmar enséñale los conteos de que_se_borraria_si_sustituye (qué se borraría, colección a colección) y ofrécele exportar_backup previo y guardarle ese JSON: es la única forma de deshacer el borrado (ojo: ese export no incluye NIF/IBAN en claro ni el logo del perfil). Solo con su sí expreso a datos, logo, modo y borrado, repite la llamada con confirmar=true, modo="sustituir" y confirmacion_sustituir=true. Sin confirmacion_sustituir=true la herramienta se niega y no borra nada: no lo pongas por tu cuenta sin ese sí al borrado.
+- Si elige sustituir, no lo intentes por MCP: por seguridad está bloqueado desde un asistente conectado. Enséñale los conteos de que_se_borraria_si_sustituye, ofrécele exportar_backup previo y derívalo a la app (Ajustes → Datos y copias) para sustituir ahí, o importa por MCP en modo fusionar.
 
-- Si elige fusionar, con su sí expreso a datos y logo repite la llamada con confirmar=true y modo="fusionar". Sin modo expreso la herramienta se niega y no guarda nada. En fusionar el logo se inserta en su perfil si no tenía otro (si ya tenía uno, se conserva el suyo y se avisa); en sustituir, si la copia trae logo válido, sustituye el del perfil. En ambos modos el logo va a las facturas importadas y se verifica igual.
+- Si elige fusionar, con su sí expreso a datos y logo repite la llamada con confirmar=true y modo="fusionar". Sin modo expreso la herramienta se niega y no guarda nada. En fusionar el logo se inserta en su perfil si no tenía otro (si ya tenía uno, se conserva el suyo y se avisa); el logo va a las facturas importadas y se verifica igual.
 
-- Al terminar, revisa verificacion_logo de la respuesta y enséñale el logo en grande con la checklist: logo en perfil sí/no, facturas importadas con logo X/Y y mensaje. Enseña también el modo usado, qué entró (y qué se borró en borrados si fue sustituir) y la comparación de totales (diferencia 0, o unos céntimos por redondeo), y comprueba con listar_clinicas o resumen_mes de un mes conocido. Si verificacion_logo.ok es false, dilo claramente y no des la migración por buena. Si sustituir deja errores, reimporta la misma copia en modo fusionar para completar lo que falte sin duplicar.
+- Al terminar, revisa verificacion_logo de la respuesta y enséñale el logo en grande con la checklist: logo en perfil sí/no, facturas importadas con logo X/Y y mensaje. Enseña también el modo usado, qué entró y la comparación de totales (diferencia 0, o unos céntimos por redondeo), y comprueba con listar_clinicas o resumen_mes de un mes conocido. Si verificacion_logo.ok es false, dilo claramente y no des la migración por buena. Reimportar la misma copia en modo fusionar completa lo que falte sin duplicar.
 
 - Si el análisis dice que la copia no trae logo, dilo claramente antes de importar: las facturas saldrán con el logo y las letras de Denidental hasta que guarde uno. Ofrece crearle uno (abajo) o que te pase el suyo con guardar_logo.
 

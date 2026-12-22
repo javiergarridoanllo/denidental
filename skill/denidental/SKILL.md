@@ -1,6 +1,6 @@
 # Denidental
 
-Versión de la skill: 1.9.0 (2026-12-21). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
+Versión de la skill: 1.10.0 (2026-12-22). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
 
 ## Texto de arranque para el usuario
 
@@ -196,6 +196,8 @@ Ejemplo de lo que no hay que hacer: convertir «pulpo» directamente en Pulpotom
 
 ## Novedades de la skill
 
+- 1.10.0 (2026-12-22): factura definitiva sin anulación: anular_factura devuelve error indicando la rectificativa formal, crear_factura avisa en la propuesta de que es definitiva (no se deshace, número no recuperable) y la app ofrece «Ver borrador» con marca de agua «BORRADOR SIN VALIDEZ LEGAL» sin consumir número antes de generar la definitiva con confirmación expresa.
+
 - 1.9.0 (2026-12-21): autoactualización al conectar y al empezar cada tarea: el MCP devuelve la versión vigente en sus instrucciones de conexión y con comprobar_version_skill, y la skill se comprueba contra el repositorio oficial antes de registrar nada, sin esperar a la revisión semanal.
 
 - 1.8.0 (2026-12-21): registrar desde imágenes u hojas sin inventar: transcripción literal en tabla propuesta, dudas marcadas con ⚠️, validación fila a fila y registro solo tras sí expreso con registrar_varios en dos pasos; si algo sale mal, reportar_mejora con qué se pidió y qué salió mal. Ejemplos de Clínica Moaña con datos inventados.
@@ -242,13 +244,23 @@ Ejemplo de lo que no hay que hacer: convertir «pulpo» directamente en Pulpotom
 
 - Si tu plataforma te pide identificador de cliente OAuth, usa b9689e37-65d2-4c02-9d08-23fbc45c65a1 (público, no es una clave). Nunca pidas la contraseña del usuario en el chat.
 
-- Herramientas: listar_clinicas, listar_tratamientos, registrar_tratamiento, registrar_varios, buscar_registros, editar_registro, anular_registro, guardar_clinica, guardar_tratamiento, pendientes_facturacion, resumen_mes, informe_periodo, listar_facturas, detalle_factura, crear_factura, marcar_cobrada, anular_factura, listar_agenda, guardar_turno, exportar_backup, importar_backup, guardar_logo, perfil, editar_perfil y feedback (reportar_mejora, listar_feedback, clasificar_feedback, cerrar_feedback).
+- Herramientas: listar_clinicas, listar_tratamientos, registrar_tratamiento, registrar_varios, buscar_registros, editar_registro, anular_registro, guardar_clinica, guardar_tratamiento, pendientes_facturacion, resumen_mes, informe_periodo, listar_facturas, detalle_factura, crear_factura, marcar_cobrada, listar_agenda, guardar_turno, exportar_backup, importar_backup, guardar_logo, perfil, editar_perfil y feedback (reportar_mejora, listar_feedback, clasificar_feedback, cerrar_feedback). anular_factura ya no anula nada: devuelve un error indicando la rectificativa (abajo).
 
 - Toda escritura de datos de trabajo es en dos pasos: llama primero sin confirmar, enseña la propuesta al usuario (honorarios, duplicados, totales de factura) y solo guarda con confirmar=true tras su sí expreso. Única excepción: reportar_mejora, que solo deja un aviso de feedback y se envía directamente avisando al usuario (abajo).
 
 - NIF e IBAN salen enmascarados; solo se piden completos si el usuario lo exige expresamente. El backup del MCP no los incluye.
 
-- Lo que el MCP no hace: borrar registros o facturas sueltos (anula; el único borrado es sustituir en importar_backup, con doble confirmación), generar el PDF de la factura ni enviar correos; eso se hace en la app.
+- Lo que el MCP no hace: borrar registros o facturas sueltos (el único borrado es sustituir en importar_backup, con doble confirmación), generar el PDF de la factura ni enviar correos; eso se hace en la app.
+
+## Facturas definitivas, borrador y rectificativas
+
+- Una factura generada es **definitiva**: no se puede anular, borrar ni deshacer, el número no se recupera y los tratamientos no se liberan. Nunca prometas anular una factura ni llames a anular_factura para corregir (devuelve error a propósito).
+
+- Antes de crearla, el flujo es: propuesta con crear_factura sin confirmar (no consume número), enseñar importes y el aviso de definitiva, y ofrecer ver el **borrador** en la app (Facturas → «Ver borrador»: PDF idéntico en formato, con marca de agua «BORRADOR SIN VALIDEZ LEGAL», sin número y sin marcar tratamientos). Solo con el sí expreso del usuario a la factura definitiva, crear_factura con confirmar=true.
+
+- Si una factura ya generada tiene un error, la vía es la **rectificativa formal** en la app (Facturas → «Rectificar»: serie R, referencia a la original y motivo obligatorio; anulación completa con importes negativos o sustitución por la diferencia). La original queda intacta y la rectificativa también es definitiva. Deriva ahí al usuario; el MCP no crea rectificativas.
+
+- Las facturas anuladas que aparezcan en listar_facturas o en el historial son históricas, importadas de antes: se conservan marcadas y no suman, pero ya no se anulan facturas nuevas.
 
 ## Migrar la copia de la app antigua con importar_backup
 

@@ -1,6 +1,6 @@
 # Denidental
 
-Versión de la skill: 1.14.0 (2026-12-22). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
+Versión de la skill: 1.14.1 (2026-12-22). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
 
 ## Texto de arranque para el usuario
 
@@ -196,6 +196,7 @@ Ejemplo de lo que no hay que hacer: convertir «pulpo» directamente en Pulpotom
 
 ## Novedades de la skill
 
+- 1.14.1 (2026-12-22): un tratamiento ya incluido en una factura (invoice_id o línea de factura) no se puede anular, editar, reactivar, borrar ni liberar de ninguna manera, ni en la app ni por MCP ni por API; corrección solo con rectificativa formal.
 - 1.14.0 (2026-12-22): manual consultable por MCP (consultar_manual) antes de responder dudas o registrar con ambigüedad; pendiente de validar no implica precio 0, precio/coste 0 solo con confirmación expresa de gratuito/sin coste, y flujo para localizar registros a precio/coste cero con buscar_registros y corregirlos en dos pasos o anular y recrear.
 - 1.13.0 (2026-12-22): poner una factura existente en el chat: obtener_pdf_factura en dos pasos (tablita resumen con aviso de que el PDF contiene NIF e IBAN, sí expreso, descarga protegida de un solo uso que caduca en 5 minutos y PDF adjunto en el chat, con anexo si se pide y hay registros). El token no se enseña ni va en URL y la factura no se reenvía a terceros sin orden expresa.
 
@@ -289,7 +290,7 @@ Ejemplo de lo que no hay que hacer: convertir «pulpo» directamente en Pulpotom
 
 ## Facturas definitivas, borrador y rectificativas
 
-- Una factura generada es **definitiva**: no se puede anular, borrar ni deshacer, el número no se recupera y los tratamientos no se liberan. Nunca prometas anular una factura ni llames a anular_factura para corregir (devuelve error a propósito).
+- Una factura generada es **definitiva**: no se puede anular, borrar ni deshacer, el número no se recupera y los tratamientos no se liberan. Un tratamiento ya incluido en una factura tampoco se puede anular, editar, reactivar ni borrar, ni en la app ni por MCP ni por API: si hay un error, solo cabe la rectificativa formal. Nunca prometas anular una factura ni llames a anular_factura para corregir (devuelve error a propósito).
 
 - Antes de crearla, el flujo es: propuesta con crear_factura sin confirmar (no consume número ni marca registros), enseñar `presentacion.tabla_markdown` detallada por días y registros incluidos con totales, avisos y el aviso de definitiva, y ofrecer ver el **borrador** en la app (Facturas → «Ver borrador»: PDF idéntico en formato, con marca de agua «BORRADOR SIN VALIDEZ LEGAL», sin número y sin marcar tratamientos). Solo con el sí expreso del usuario a la factura definitiva, crear_factura con confirmar=true.
 

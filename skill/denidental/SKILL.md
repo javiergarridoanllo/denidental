@@ -1,6 +1,6 @@
 # Denidental
 
-Versión de la skill: 1.10.0 (2026-12-22). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
+Versión de la skill: 1.11.0 (2026-12-22). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
 
 ## Texto de arranque para el usuario
 
@@ -168,7 +168,7 @@ Cuando el usuario te pase una imagen o foto de una hoja con lo hecho en una clí
 
 4. **Validación fila a fila.** Enseña la tabla numerada y pide que la revise: «¿Están todas y solo las que hiciste? Dime el número de la fila que sobre, falte o esté mal». Corrige solo lo que te diga y vuelve a enseñar la tabla si cambia algo. No registres con dudas ⚠️ sin resolver.
 
-5. **Registra solo tras su sí expreso, en dos pasos.** Con la tabla validada, llama a registrar_varios sin confirmar, enséñale la propuesta (filas, honorarios, duplicados y errores por fila) y solo con su «sí, guarda» repite con confirmar=true. Si una fila da error o duplicado, no la fuerces: enséñasela y que decida. Sin MCP, usa el alta múltiple por enlace con las mismas filas validadas.
+5. **Registra solo tras su sí expreso, en dos pasos.** Con la tabla validada, llama a registrar_varios sin confirmar y enséñale en el chat `presentacion.tabla_markdown` tal cual (filas numeradas, honorarios, total, duplicados y errores por fila); en voz di solo `presentacion.resumen_voz`, sin leer la tabla entera. Solo con su «sí, guarda» repite con confirmar=true. Si una fila da error o duplicado, no la fuerces: enséñasela y que decida. Sin MCP, usa el alta múltiple por enlace con las mismas filas validadas.
 
 6. **Si algo sale mal, repórtalo.** Si metiste algo que no hizo, la transcripción falló o una herramienta no respondió como debía, dilo claramente, ofrece anular lo mal registrado (anular_registro, también en dos pasos) y envía reportar_mejora con qué se pidió («registrar la hoja de Clínica Moaña desde una foto») y qué salió mal, sin datos de pacientes. No lo dejes pasar en silencio.
 
@@ -195,6 +195,8 @@ Ejemplo de lo que no hay que hacer: convertir «pulpo» directamente en Pulpotom
 - Deriva al manual de la app cuando pregunte por funciones que no cubre esta skill, como facturas rectificativas o laboratorio. Está en https://javiergarridoanllo.github.io/denidental/manual.html
 
 ## Novedades de la skill
+
+- 1.11.0 (2026-12-22): tabla de propuesta antes de confirmar: las escrituras MCP sin confirmar devuelven `presentacion.tabla_markdown` lista para enseñar en el chat (filas numeradas, clínica, fecha, tratamiento, precio, honorarios, total, duplicados/errores y aviso sin guardar) y `presentacion.resumen_voz` breve para voz. Enseñar la tabla, decir solo el resumen y guardar solo tras el sí expreso.
 
 - 1.10.0 (2026-12-22): factura definitiva sin anulación: anular_factura devuelve error indicando la rectificativa formal, crear_factura avisa en la propuesta de que es definitiva (no se deshace, número no recuperable) y la app ofrece «Ver borrador» con marca de agua «BORRADOR SIN VALIDEZ LEGAL» sin consumir número antes de generar la definitiva con confirmación expresa.
 
@@ -246,7 +248,7 @@ Ejemplo de lo que no hay que hacer: convertir «pulpo» directamente en Pulpotom
 
 - Herramientas: listar_clinicas, listar_tratamientos, registrar_tratamiento, registrar_varios, buscar_registros, editar_registro, anular_registro, guardar_clinica, guardar_tratamiento, pendientes_facturacion, resumen_mes, informe_periodo, listar_facturas, detalle_factura, crear_factura, marcar_cobrada, listar_agenda, guardar_turno, exportar_backup, importar_backup, guardar_logo, perfil, editar_perfil y feedback (reportar_mejora, listar_feedback, clasificar_feedback, cerrar_feedback). anular_factura ya no anula nada: devuelve un error indicando la rectificativa (abajo).
 
-- Toda escritura de datos de trabajo es en dos pasos: llama primero sin confirmar, enseña la propuesta al usuario (honorarios, duplicados, totales de factura) y solo guarda con confirmar=true tras su sí expreso. Única excepción: reportar_mejora, que solo deja un aviso de feedback y se envía directamente avisando al usuario (abajo).
+- Toda escritura de datos de trabajo es en dos pasos: llama primero sin confirmar y enseña en el chat `presentacion.tabla_markdown` tal cual, sin resumirla en texto corrido. La tabla ya trae filas numeradas y, según la herramienta, clínica, fecha, tratamiento, precio, honorarios, total, duplicados/errores o importes de factura, con aviso de que aún no se ha guardado nada. En voz di solo `presentacion.resumen_voz`, breve, sin leer la tabla entera. Solo guarda con confirmar=true tras su sí expreso. Si una respuesta antigua no trae `presentacion`, construye tú la misma tabla numerada desde `propuesta` antes de pedir confirmación. Única excepción: reportar_mejora, que solo deja un aviso de feedback y se envía directamente avisando al usuario (abajo).
 
 - NIF e IBAN salen enmascarados; solo se piden completos si el usuario lo exige expresamente. El backup del MCP no los incluye.
 
@@ -256,7 +258,7 @@ Ejemplo de lo que no hay que hacer: convertir «pulpo» directamente en Pulpotom
 
 - Una factura generada es **definitiva**: no se puede anular, borrar ni deshacer, el número no se recupera y los tratamientos no se liberan. Nunca prometas anular una factura ni llames a anular_factura para corregir (devuelve error a propósito).
 
-- Antes de crearla, el flujo es: propuesta con crear_factura sin confirmar (no consume número), enseñar importes y el aviso de definitiva, y ofrecer ver el **borrador** en la app (Facturas → «Ver borrador»: PDF idéntico en formato, con marca de agua «BORRADOR SIN VALIDEZ LEGAL», sin número y sin marcar tratamientos). Solo con el sí expreso del usuario a la factura definitiva, crear_factura con confirmar=true.
+- Antes de crearla, el flujo es: propuesta con crear_factura sin confirmar (no consume número), enseñar `presentacion.tabla_markdown` con los importes y el aviso de definitiva, y ofrecer ver el **borrador** en la app (Facturas → «Ver borrador»: PDF idéntico en formato, con marca de agua «BORRADOR SIN VALIDEZ LEGAL», sin número y sin marcar tratamientos). Solo con el sí expreso del usuario a la factura definitiva, crear_factura con confirmar=true.
 
 - Si una factura ya generada tiene un error, la vía es la **rectificativa formal** en la app (Facturas → «Rectificar»: serie R, referencia a la original y motivo obligatorio; anulación completa con importes negativos o sustitución por la diferencia). La original queda intacta y la rectificativa también es definitiva. Deriva ahí al usuario; el MCP no crea rectificativas.
 

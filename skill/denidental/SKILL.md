@@ -1,6 +1,6 @@
 # Denidental
 
-Versión de la skill: 1.13.0 (2026-12-22). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
+Versión de la skill: 1.14.0 (2026-12-22). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
 
 ## Texto de arranque para el usuario
 
@@ -196,6 +196,7 @@ Ejemplo de lo que no hay que hacer: convertir «pulpo» directamente en Pulpotom
 
 ## Novedades de la skill
 
+- 1.14.0 (2026-12-22): manual consultable por MCP (consultar_manual) antes de responder dudas o registrar con ambigüedad; pendiente de validar no implica precio 0, precio/coste 0 solo con confirmación expresa de gratuito/sin coste, y flujo para localizar registros a precio/coste cero con buscar_registros y corregirlos en dos pasos o anular y recrear.
 - 1.13.0 (2026-12-22): poner una factura existente en el chat: obtener_pdf_factura en dos pasos (tablita resumen con aviso de que el PDF contiene NIF e IBAN, sí expreso, descarga protegida de un solo uso que caduca en 5 minutos y PDF adjunto en el chat, con anexo si se pide y hay registros). El token no se enseña ni va en URL y la factura no se reenvía a terceros sin orden expresa.
 
 - 1.12.0 (2026-12-22): NIF/IBAN completos bloqueados siempre por el asistente (solo máscaras, también en perfil, export y backup; editarlos, en la app); crear_factura enseña propuesta detallada por días y registros incluidos con totales y avisos, sin consumir número ni marcar registros; laboratorio completo por MCP (listar_laboratorio, guardar_laboratorio en dos pasos y registrar con la tarifa de la clínica si no se da coste, validando que el concepto existe); rectificativa por MCP en dos pasos con crear_rectificativa (tabla original/motivo/importes/efecto, serie R, original intacta).
@@ -245,6 +246,18 @@ Ejemplo de lo que no hay que hacer: convertir «pulpo» directamente en Pulpotom
 - [Manual de Denidental](https://javiergarridoanllo.github.io/denidental/manual.html) for features beyond this skill, such as invoices and lab work.
 
 - [Novedades de Denidental](https://javiergarridoanllo.github.io/denidental/novedades.html) for checking the live version before relying on a recent feature.
+
+## Dudas de funcionamiento: consulta el manual MCP primero
+
+- Ante cualquier pregunta sobre cómo funciona Denidental, **llama primero a `consultar_manual`** con la pregunta del usuario y responde solo con lo que devuelva, en español llano y con pasos en la app y por asistente cuando aplique.
+- También consulta `consultar_manual` antes de registrar si hay ambigüedad de reglas: estado, precio, tarifa, laboratorio, facturación o qué se puede corregir.
+- Si `consultar_manual` dice que no está cubierto, no inventes: dilo y envía `reportar_mejora` con la duda general, sin datos de pacientes ni identificadores, salvo que el usuario diga que no lo reportes.
+- **Pendiente de validar no significa precio desconocido ni precio 0.** Significa que el tratamiento está apuntado con su precio, pero todavía no está acordado o validado si se cobrará; no entra en factura salvo inclusión expresa.
+- Nunca pases `precio=0` por no saber el precio ni por estar pendiente. Omite `precio` solo para usar la tarifa de la clínica; si no hay tarifa, pregunta el precio antes de registrar.
+- Solo usa `precio=0` con `gratuito_confirmado=true` si el usuario confirma expresamente que el tratamiento es gratuito. En `registrar_varios`, esa confirmación es por fila. La tablita debe decir «gratuito confirmado expresamente».
+- Igual con laboratorio: nunca `coste_lab=0` por no saberlo; omítelo para usar la tarifa del concepto, pregunta el coste o usa `coste_lab_cero_confirmado=true` solo si el usuario confirma expresamente que no tiene coste.
+- Si el usuario dice «consúltame cuáles tengo a precio/coste cero», usa `buscar_registros` con `precio_cero=true` o `coste_cero=true`, combinable con `estado=pendiente`, clínica y fechas. Enseña la tablita que devuelve y pregunta cuál quiere corregir.
+- Para corregir un registro a cero sin facturar: `editar_registro` en dos pasos con propuesta antes/después, precio real y estado que corresponda; al cambiar el precio se recalculan honorarios conservando el porcentaje aplicado. Si no se puede editar, no hay borrado duro: `anular_registro` en dos pasos y crear uno nuevo correcto. Si ya está facturado, no se edita ni se libera: la factura se corrige con rectificativa.
 
 ## MCP de Denidental (app nueva con cuenta)
 

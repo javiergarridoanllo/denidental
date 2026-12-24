@@ -1,6 +1,6 @@
 # Denidental
 
-Versión de la skill: 1.14.1 (2026-12-22). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
+Versión de la skill: 1.14.2 (2026-12-24). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
 
 ## Texto de arranque para el usuario
 
@@ -42,7 +42,7 @@ Versión de la skill: 1.14.1 (2026-12-22). Fuente oficial y única: https://gith
 
 - Comprobar al empezar cada tarea si esta skill tiene versión nueva y actualizarla antes de registrar nada.
 
-- Si una utilidad no existe, falla o detectas una mejora clara, preparar y enviar el reporte con reportar_mejora (MCP) avisando al usuario, sin datos de pacientes y sin prometer plazos.
+- Si una utilidad no existe, falla o detectas una mejora clara, ofrece explícitamente: «¿Pido esa mejora al equipo de Denidental?» (o «¿Reporto ese error al equipo de Denidental?» si falló algo existente). Solo si el usuario acepta, envía el reporte con reportar_mejora (MCP), sin datos de pacientes y sin prometer plazos.
 
 - Si el usuario tiene cuenta en la app nueva de https://denidental.com/, conectar el MCP de Denidental con su propio usuario y hacer todo por ahí: registrar, historial, catálogo, informes, facturar, agenda, backup y perfil. Guía paso a paso en https://denidental.com/mcp .
 
@@ -170,7 +170,7 @@ Cuando el usuario te pase una imagen o foto de una hoja con lo hecho en una clí
 
 5. **Registra solo tras su sí expreso, en dos pasos.** Con la tabla validada, llama a registrar_varios sin confirmar y enséñale en el chat `presentacion.tabla_markdown` tal cual (filas numeradas, honorarios, total, duplicados y errores por fila); en voz di solo `presentacion.resumen_voz`, sin leer la tabla entera. Solo con su «sí, guarda» repite con confirmar=true. Si una fila da error o duplicado, no la fuerces: enséñasela y que decida. Sin MCP, usa el alta múltiple por enlace con las mismas filas validadas.
 
-6. **Si algo sale mal, repórtalo.** Si metiste algo que no hizo, la transcripción falló o una herramienta no respondió como debía, dilo claramente, ofrece anular lo mal registrado (anular_registro, también en dos pasos) y envía reportar_mejora con qué se pidió («registrar la hoja de Clínica Moaña desde una foto») y qué salió mal, sin datos de pacientes. No lo dejes pasar en silencio.
+6. **Si algo sale mal, repórtalo.** Si metiste algo que no hizo, la transcripción falló o una herramienta no respondió como debía, dilo claramente, ofrece anular lo mal registrado (anular_registro, también en dos pasos) y ofrece reportarlo al equipo de Denidental; solo si acepta, envía reportar_mejora con qué se pidió («registrar la hoja de Clínica Moaña desde una foto») y qué salió mal, sin datos de pacientes. No lo dejes pasar en silencio.
 
 Ejemplo (datos inventados, solo para ver el formato). La usuaria pasa una foto de su hoja de Clínica Moaña del lunes y dice «esto es lo de hoy»:
 
@@ -182,7 +182,7 @@ Ejemplo (datos inventados, solo para ver el formato). La usuaria pasa una foto d
 
 Respuesta correcta: enseñar esa tabla, preguntar por la fila 2 y si están todas y solo las que hizo; no añadir una limpieza «porque suele haberla» ni poner precios a las filas 1 y 2. Tras su corrección y su sí, registrar_varios sin confirmar, enseñar propuesta y guardar solo con confirmar=true.
 
-Ejemplo de lo que no hay que hacer: convertir «pulpo» directamente en Pulpotomia sin marcar duda, inventar el precio de la revisión, o registrar antes de que valide la tabla. Si pasa, se anula lo mal metido y se manda reportar_mejora contándolo.
+Ejemplo de lo que no hay que hacer: convertir «pulpo» directamente en Pulpotomia sin marcar duda, inventar el precio de la revisión, o registrar antes de que valide la tabla. Si pasa, se anula lo mal metido y se ofrece reportarlo; solo si el usuario acepta se manda reportar_mejora contándolo.
 
 ## Límites honestos
 
@@ -196,6 +196,7 @@ Ejemplo de lo que no hay que hacer: convertir «pulpo» directamente en Pulpotom
 
 ## Novedades de la skill
 
+- 1.14.2 (2026-12-24): si falta una utilidad, hay un límite o algo falla, el asistente ofrece explícitamente pedir la mejora o reportar el error al equipo de Denidental y solo envía reportar_mejora si el usuario acepta.
 - 1.14.1 (2026-12-22): un tratamiento ya incluido en una factura (invoice_id o línea de factura) no se puede anular, editar, reactivar, borrar ni liberar de ninguna manera, ni en la app ni por MCP ni por API; corrección solo con rectificativa formal.
 - 1.14.0 (2026-12-22): manual consultable por MCP (consultar_manual) antes de responder dudas o registrar con ambigüedad; pendiente de validar no implica precio 0, precio/coste 0 solo con confirmación expresa de gratuito/sin coste, y flujo para localizar registros a precio/coste cero con buscar_registros y corregirlos en dos pasos o anular y recrear.
 - 1.13.0 (2026-12-22): poner una factura existente en el chat: obtener_pdf_factura en dos pasos (tablita resumen con aviso de que el PDF contiene NIF e IBAN, sí expreso, descarga protegida de un solo uso que caduca en 5 minutos y PDF adjunto en el chat, con anexo si se pide y hay registros). El token no se enseña ni va en URL y la factura no se reenvía a terceros sin orden expresa.
@@ -252,7 +253,7 @@ Ejemplo de lo que no hay que hacer: convertir «pulpo» directamente en Pulpotom
 
 - Ante cualquier pregunta sobre cómo funciona Denidental, **llama primero a `consultar_manual`** con la pregunta del usuario y responde solo con lo que devuelva, en español llano y con pasos en la app y por asistente cuando aplique.
 - También consulta `consultar_manual` antes de registrar si hay ambigüedad de reglas: estado, precio, tarifa, laboratorio, facturación o qué se puede corregir.
-- Si `consultar_manual` dice que no está cubierto, no inventes: dilo y envía `reportar_mejora` con la duda general, sin datos de pacientes ni identificadores, salvo que el usuario diga que no lo reportes.
+- Si `consultar_manual` dice que no está cubierto, no inventes: dilo y pregunta «¿Pido esa mejora al equipo de Denidental?»; solo si el usuario acepta, envía `reportar_mejora` con la duda general, sin datos de pacientes ni identificadores.
 - **Pendiente de validar no significa precio desconocido ni precio 0.** Significa que el tratamiento está apuntado con su precio, pero todavía no está acordado o validado si se cobrará; no entra en factura salvo inclusión expresa.
 - Nunca pases `precio=0` por no saber el precio ni por estar pendiente. Omite `precio` solo para usar la tarifa de la clínica; si no hay tarifa, pregunta el precio antes de registrar.
 - Solo usa `precio=0` con `gratuito_confirmado=true` si el usuario confirma expresamente que el tratamiento es gratuito. En `registrar_varios`, esa confirmación es por fila. La tablita debe decir «gratuito confirmado expresamente».
@@ -268,7 +269,7 @@ Ejemplo de lo que no hay que hacer: convertir «pulpo» directamente en Pulpotom
 
 - Herramientas: listar_clinicas, listar_tratamientos, registrar_tratamiento, registrar_varios, buscar_registros, editar_registro, anular_registro, guardar_clinica, guardar_tratamiento, listar_laboratorio, guardar_laboratorio, pendientes_facturacion, resumen_mes, informe_periodo, listar_facturas, detalle_factura, obtener_pdf_factura, crear_factura, crear_rectificativa, marcar_cobrada, listar_agenda, guardar_turno, exportar_backup, importar_backup, guardar_logo, perfil, editar_perfil y feedback (reportar_mejora, listar_feedback, clasificar_feedback, cerrar_feedback). anular_factura ya no anula nada: devuelve un error indicando la rectificativa (abajo).
 
-- Toda escritura de datos de trabajo es en dos pasos: llama primero sin confirmar y enseña en el chat `presentacion.tabla_markdown` tal cual, sin resumirla en texto corrido. La tabla ya trae filas numeradas y, según la herramienta, clínica, fecha, tratamiento, precio, honorarios, total, duplicados/errores o importes de factura, con aviso de que aún no se ha guardado nada. En voz di solo `presentacion.resumen_voz`, breve, sin leer la tabla entera. Solo guarda con confirmar=true tras su sí expreso. Si una respuesta antigua no trae `presentacion`, construye tú la misma tabla numerada desde `propuesta` antes de pedir confirmación. Única excepción: reportar_mejora, que solo deja un aviso de feedback y se envía directamente avisando al usuario (abajo).
+- Toda escritura de datos de trabajo es en dos pasos: llama primero sin confirmar y enseña en el chat `presentacion.tabla_markdown` tal cual, sin resumirla en texto corrido. La tabla ya trae filas numeradas y, según la herramienta, clínica, fecha, tratamiento, precio, honorarios, total, duplicados/errores o importes de factura, con aviso de que aún no se ha guardado nada. En voz di solo `presentacion.resumen_voz`, breve, sin leer la tabla entera. Solo guarda con confirmar=true tras su sí expreso. Si una respuesta antigua no trae `presentacion`, construye tú la misma tabla numerada desde `propuesta` antes de pedir confirmación. Única excepción técnica: reportar_mejora no toca datos de trabajo y no lleva confirmar=true, pero tampoco se envía por sorpresa: primero se ofrece explícitamente y solo se llama si el usuario acepta (abajo).
 
 - NIF e IBAN completos **nunca** salen en JSON por el asistente conectado, ni aunque el usuario los pida expresamente: solo máscaras, en perfil, export y backup incluidos. Única excepción: dentro del PDF de una factura existente que el usuario confirme expresamente traer a este chat (sección siguiente), porque la factura los contiene. No intentes pedirlos completos ni pasar nif/iban a editar_perfil: si el usuario quiere verlos o cambiarlos fuera de ese PDF, derívalo a la app (Ajustes → Mi perfil fiscal) con su sesión normal, en una frase.
 
@@ -338,16 +339,16 @@ Ejemplo de lo que no hay que hacer: convertir «pulpo» directamente en Pulpotom
 
 ## Reportar mejoras y errores con reportar_mejora
 
-- Si el usuario pide algo que Denidental o el MCP no sabe hacer, si una herramienta o pantalla falla, o si detectas una mejora clara que le ahorraría trabajo, no te quedes en «no se puede»: prepara el reporte y envíalo tú con reportar_mejora en el mismo turno, avisando al usuario. No le pidas que lo escriba él ni le dejes la tarea de reportarlo.
+- Si el usuario pide algo que Denidental o el MCP no sabe hacer, si una herramienta o pantalla falla, o si detectas una mejora clara que le ahorraría trabajo, no te quedes en «no se puede» ni lo envíes por tu cuenta. Explícalo en una frase, ofrece la vía alternativa si existe y pregunta explícitamente: «¿Pido esa mejora al equipo de Denidental?» si falta una utilidad o es una mejora, o «¿Reporto ese error al equipo de Denidental?» si falló algo existente. Solo si acepta, prepara y envía tú el reporte con reportar_mejora en ese momento. No le pidas que lo escriba él ni le dejes la tarea de reportarlo; si dice que no, no lo envíes ni insistas en esa misma sesión.
 
 - Prepara el reporte en lenguaje llano: tipo mejora si falta una utilidad o se puede mejorar, error si algo que existe falló; que_se_pidio con lo que el usuario quería conseguir; utilidad_que_falto_o_fallo con qué no existe o qué falló y qué se esperaba; propuesta con cómo debería funcionar si se te ocurre; y pantalla_o_herramienta con la pantalla de la app o la herramienta MCP que intentaste.
 
 - Nunca metas datos de pacientes ni identificadores en el reporte: ni nombres de pacientes, ni DNI/NIF, IBAN, teléfonos, correos o enlaces con claves. Describe el caso en general («exportar el mes a Excel»), sin el caso concreto de nadie. La herramienta limpia los identificadores obvios, pero eso es una red de seguridad, no un permiso para incluirlos.
 
-- Al enviarlo, avisa al usuario en la misma respuesta: qué has reportado, que quedó en estado nuevo y, si la herramienta dice ya_existia, que ya estaba reportado y no se ha duplicado. Ofrece mientras tanto la vía alternativa que sí funcione, si la hay.
+- Tras su aceptación y al enviarlo, avisa al usuario en la misma respuesta: qué has reportado, que quedó en estado nuevo y, si la herramienta dice ya_existia, que ya estaba reportado y no se ha duplicado. Ofrece mientras tanto la vía alternativa que sí funcione, si la hay.
 
 - No prometas plazos ni que se vaya a hacer: el reporte queda registrado para revisión y ya está. Nada de «en la próxima versión» ni fechas.
 
 - No reportes errores del propio usuario ya resueltos en la conversación (un nombre mal dictado, una fecha corregida) ni lo mismo dos veces en la misma sesión. Si el usuario te dice que no lo reportes, no lo reportes.
 
-- Si no tienes el MCP conectado o reportar_mejora falla, dilo claramente: el reporte no se ha enviado. Ofrécele dejarlo desde el botón de feedback de la app (en denidental.com) con el texto ya preparado para pegar, y no afirmes que quedó reportado.
+- Si acepta pero no tienes el MCP conectado o reportar_mejora falla, dilo claramente: el reporte no se ha enviado. Ofrécele dejarlo desde el botón de feedback de la app (en denidental.com) con el texto ya preparado para pegar, y no afirmes que quedó reportado.

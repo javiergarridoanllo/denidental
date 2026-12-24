@@ -12,7 +12,7 @@ Funciona en Muse y en cualquier asistente capaz de leer una skill o instruccione
 
 ## Versión y actualizaciones
 
-Versión de la skill: 1.14.2 (2026-12-24). Al empezar cada tarea de Denidental, y al conectar por MCP, tu asistente descarga el SKILL.md actual desde este repositorio, compara la versión y, si hay una nueva, actualiza su copia y te avisa de qué cambió. Solo debe descargar de este repositorio oficial.
+Versión de la skill: 1.14.3 (2026-12-24). Al empezar cada tarea de Denidental, y al conectar por MCP, tu asistente descarga el SKILL.md actual desde este repositorio, compara la versión y, si hay una nueva, actualiza su copia y te avisa de qué cambió. Solo debe descargar de este repositorio oficial.
 
 Con la skill instalada, tu asistente puede: anotar tratamientos dictados (alta simple y múltiple), abrirte los enlaces en el móvil, pedirte la copia de seguridad por voz con el enlace de backup para que tú confirmes y elijas destino, guardar tus copias con fecha, aprender tus clínicas y tratamientos, darte totales por clínica y mes, preparar cierres y facturación, avisarte de duplicados y pendientes, y recordarte hacer copia periódica. Nunca guarda nada en la app sin tu confirmación, ni entra en tus chats de WhatsApp.
 
@@ -33,6 +33,6 @@ Los datos de Denidental viven en tu navegador habitual. Muse genera enlaces de a
 
 Si usas la app nueva de https://denidental.com/, entra en Ajustes → «Conectar mi asistente», copia el texto y pégalo en tu asistente. Él hará la conexión, te pedirá aprobar con tu cuenta y comprobará que funciona diciéndote tus clínicas. Guía con dibujos: https://denidental.com/mcp
 
-Si pides algo que Denidental aún no sabe hacer o algo falla, tu asistente te preguntará «¿Pido esa mejora al equipo de Denidental?» o «¿Reporto ese error al equipo de Denidental?». Solo si aceptas, prepara y envía el reporte por el MCP (reportar_mejora), sin datos de pacientes y sin prometer plazos.
+Si pides algo que Denidental aún no sabe hacer o algo falla, tu asistente te preguntará «¿Pido esa mejora al equipo de Denidental?» o «¿Reporto ese error al equipo de Denidental?». Solo si aceptas, prepara y envía una incidencia muy detallada y reproducible por el MCP (reportar_mejora), con el contexto de la conversación sanitizado, sin datos de pacientes y sin prometer plazos.
 
 Desde la 1.7.0, al importar una copia con importar_backup tu asistente te pregunta si fusionarla con lo que ya hay (lo recomendado) o sustituir todo lo actual por la copia. Si sustituyes, antes te enseña qué se borraría y te ofrece guardar una copia previa de tu cuenta; sin tu sí expreso al borrado no se borra nada.

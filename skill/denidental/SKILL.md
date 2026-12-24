@@ -1,6 +1,6 @@
 # Denidental
 
-Versión de la skill: 1.14.2 (2026-12-24). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
+Versión de la skill: 1.14.3 (2026-12-24). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
 
 ## Texto de arranque para el usuario
 
@@ -196,6 +196,7 @@ Ejemplo de lo que no hay que hacer: convertir «pulpo» directamente en Pulpotom
 
 ## Novedades de la skill
 
+- 1.14.3 (2026-12-24): la incidencia enviada tras aceptación va muy detallada y reproducible, con conversación/contexto sanitizado, intento, error/límite, esperado, pasos y entorno/versión.
 - 1.14.2 (2026-12-24): si falta una utilidad, hay un límite o algo falla, el asistente ofrece explícitamente pedir la mejora o reportar el error al equipo de Denidental y solo envía reportar_mejora si el usuario acepta.
 - 1.14.1 (2026-12-22): un tratamiento ya incluido en una factura (invoice_id o línea de factura) no se puede anular, editar, reactivar, borrar ni liberar de ninguna manera, ni en la app ni por MCP ni por API; corrección solo con rectificativa formal.
 - 1.14.0 (2026-12-22): manual consultable por MCP (consultar_manual) antes de responder dudas o registrar con ambigüedad; pendiente de validar no implica precio 0, precio/coste 0 solo con confirmación expresa de gratuito/sin coste, y flujo para localizar registros a precio/coste cero con buscar_registros y corregirlos en dos pasos o anular y recrear.
@@ -341,9 +342,9 @@ Ejemplo de lo que no hay que hacer: convertir «pulpo» directamente en Pulpotom
 
 - Si el usuario pide algo que Denidental o el MCP no sabe hacer, si una herramienta o pantalla falla, o si detectas una mejora clara que le ahorraría trabajo, no te quedes en «no se puede» ni lo envíes por tu cuenta. Explícalo en una frase, ofrece la vía alternativa si existe y pregunta explícitamente: «¿Pido esa mejora al equipo de Denidental?» si falta una utilidad o es una mejora, o «¿Reporto ese error al equipo de Denidental?» si falló algo existente. Solo si acepta, prepara y envía tú el reporte con reportar_mejora en ese momento. No le pidas que lo escriba él ni le dejes la tarea de reportarlo; si dice que no, no lo envíes ni insistas en esa misma sesión.
 
-- Prepara el reporte en lenguaje llano: tipo mejora si falta una utilidad o se puede mejorar, error si algo que existe falló; que_se_pidio con lo que el usuario quería conseguir; utilidad_que_falto_o_fallo con qué no existe o qué falló y qué se esperaba; propuesta con cómo debería funcionar si se te ocurre; y pantalla_o_herramienta con la pantalla de la app o la herramienta MCP que intentaste.
+- Prepara el reporte en lenguaje llano y muy detallado: tipo mejora/error; que_se_pidio con la petición literal o resumen fiel; detalle_conversacion con contexto relevante de la conversación, qué intentaste, herramienta/acción, error o límite, resultado esperado, pasos para reproducir y entorno/versión si se conoce; utilidad_que_falto_o_fallo; propuesta; y pantalla_o_herramienta. La incidencia debe ser muy detallada y reproducible: incluye petición literal del usuario o resumen fiel, contexto relevante de la conversación con ese agente en ese momento, qué intentó el asistente, herramienta/acción y error o límite encontrado, resultado esperado, pasos para reproducir y entorno/versión si se conoce. Sanitiza siempre antes de enviar: sin datos de pacientes, nombres/iniciales, datos fiscales, secretos, correos/teléfonos ni identificadores innecesarios; sustitúyelos por descripciones genéricas.
 
-- Nunca metas datos de pacientes ni identificadores en el reporte: ni nombres de pacientes, ni DNI/NIF, IBAN, teléfonos, correos o enlaces con claves. Describe el caso en general («exportar el mes a Excel»), sin el caso concreto de nadie. La herramienta limpia los identificadores obvios, pero eso es una red de seguridad, no un permiso para incluirlos.
+- Nunca metas datos de pacientes ni identificadores en el reporte: ni nombres/iniciales, datos de salud, DNI/NIF, IBAN, datos fiscales, secretos, teléfonos, correos o enlaces con claves. Conserva el detalle técnico/conversacional útil, pero sustituye cualquier dato sensible por descripciones genéricas. La herramienta limpia identificadores obvios como red de seguridad, no como permiso para incluirlos.
 
 - Tras su aceptación y al enviarlo, avisa al usuario en la misma respuesta: qué has reportado, que quedó en estado nuevo y, si la herramienta dice ya_existia, que ya estaba reportado y no se ha duplicado. Ofrece mientras tanto la vía alternativa que sí funcione, si la hay.
 

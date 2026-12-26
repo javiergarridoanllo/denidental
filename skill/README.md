@@ -35,7 +35,7 @@ Si usas la app nueva de https://denidental.com/, entra en Ajustes → «Conectar
 
 Si pides algo que Denidental aún no sabe hacer o algo falla, tu asistente te preguntará «¿Pido esa mejora al equipo de Denidental?» o «¿Reporto ese error al equipo de Denidental?». Solo si aceptas, prepara y envía una incidencia muy detallada y reproducible por el MCP (reportar_mejora), con el contexto de la conversación sanitizado, sin datos de pacientes y sin prometer plazos.
 
-Desde la 1.7.0, al importar una copia con importar_backup tu asistente te pregunta si fusionarla con lo que ya hay (lo recomendado) o sustituir todo lo actual por la copia. Si sustituyes, antes te enseña qué se borraría y te ofrece guardar una copia previa de tu cuenta; sin tu sí expreso al borrado no se borra nada.
+Al importar una copia con importar_backup tu asistente solo la fusiona con lo que ya hay (no borra ni sobrescribe y reimportar no duplica). Sustituir todo lo actual por la copia es excepcional y solo lo haces tú en la app, con backup previo, escribiendo SUSTITUIR y confirmación final; tu asistente te enseña qué se borraría y te deriva ahí, sin ejecutarlo.
 
 ## Novedades 1.18.0 (2026-12-26)
 

@@ -19,6 +19,7 @@
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 8px; }
   button.name { padding: 14px 6px; border-radius: 14px; border: 1px solid rgba(255,215,130,.4);
     background: rgba(255,255,255,.07); color: #fff8e7; font-size: 1rem; cursor: pointer; }
+  button.name .icon { display: block; font-size: 1.7rem; margin-bottom: 4px; }
   button.name:active, button.name.sel { background: #ffd782; color: #2b1055; font-weight: 700; }
   .pinwrap { display: none; margin-top: 18px; }
   input { width: 180px; text-align: center; font-size: 1.8rem; letter-spacing: .5rem; padding: 12px;
@@ -58,18 +59,19 @@
 <script>
 const PEOPLE = ["Toni", "Olga", "Diosma", "Rosa", "Manu", "Denisse", "Javi", "Patri", "Luci", "Carlos", "Adri", "Alber"];
 const DATA = [{"name": "Toni", "c": 74, "v": 50976}, {"name": "Olga", "c": 247, "v": 64712}, {"name": "Diosma", "c": 175, "v": 30302}, {"name": "Rosa", "c": 50, "v": 24644}, {"name": "Manu", "c": 220, "v": 36849}, {"name": "Denisse", "c": 45, "v": 35512}, {"name": "Javi", "c": 244, "v": 78960}, {"name": "Patri", "c": 87, "v": 53681}, {"name": "Luci", "c": 100, "v": 404}, {"name": "Carlos", "c": 88, "v": 45196}, {"name": "Adri", "c": 68, "v": 39811}, {"name": "Alber", "c": 185, "v": 95346}];
+const ICONS = {"Toni":"🎣","Olga":"💅","Diosma":"👷‍♀️","Rosa":"👩‍🦽","Manu":"🎧","Denisse":"🦷","Javi":"💻","Patri":"🍽️","Luci":"💄","Carlos":"⚡","Adri":"🐕","Alber":"⛵"};
 let selected = null;
 function h(s){ let x = 5381; for (let i=0;i<s.length;i++){ x = (((x*33)>>>0) + s.charCodeAt(i)) >>> 0; } return x >>> 0; }
 const grid = document.getElementById('grid');
 PEOPLE.forEach(name => {
   const b = document.createElement('button');
-  b.className = 'name'; b.textContent = name;
+  b.className = 'name'; b.innerHTML = '<span class="icon">' + ICONS[name] + '</span>' + name;
   b.onclick = () => {
     selected = name;
     document.querySelectorAll('button.name').forEach(x => x.classList.remove('sel'));
     b.classList.add('sel');
     document.getElementById('pinwrap').style.display = 'block';
-    document.getElementById('pinlabel').textContent = 'Hola, ' + name + '. Mete tu PIN:';
+    document.getElementById('pinlabel').textContent = ICONS[name] + ' Hola, ' + name + '. Mete tu PIN:';
     document.getElementById('error').style.display = 'none';
     document.getElementById('pin').value = '';
     document.getElementById('pin').focus();
@@ -84,7 +86,7 @@ document.getElementById('go').onclick = () => {
     return;
   }
   const idx = e.c ^ (h(selected + ':' + pin) % 256);
-  document.getElementById('who').textContent = PEOPLE[idx];
+  document.getElementById('who').textContent = ICONS[PEOPLE[idx]] + ' ' + PEOPLE[idx];
   document.getElementById('result').style.display = 'block';
   document.getElementById('pinwrap').style.display = 'none';
   grid.style.display = 'none';

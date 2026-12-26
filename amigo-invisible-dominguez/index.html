@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amigo invisible de fin de año · Familia Domínguez</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; min-height: 100vh;
+    background: radial-gradient(ellipse at top, #2b1055 0%, #12082e 55%, #070314 100%);
+    color: #fff8e7; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .card { width: 100%; max-width: 460px; background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,215,130,.35); border-radius: 24px; padding: 32px 24px;
+    text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+  .sparkle { font-size: 2rem; letter-spacing: .4rem; }
+  h1 { font-size: 1.7rem; margin: 10px 0 4px; color: #ffd782; }
+  h2 { font-size: 1.05rem; font-weight: 500; color: #e8ddff; margin-bottom: 8px; }
+  p.sub { color: #cfc4ee; font-size: .95rem; margin-bottom: 22px; line-height: 1.45; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 8px; }
+  button.name { padding: 14px 6px; border-radius: 14px; border: 1px solid rgba(255,215,130,.4);
+    background: rgba(255,255,255,.07); color: #fff8e7; font-size: 1rem; cursor: pointer; }
+  button.name:active, button.name.sel { background: #ffd782; color: #2b1055; font-weight: 700; }
+  .pinwrap { display: none; margin-top: 18px; }
+  input { width: 180px; text-align: center; font-size: 1.8rem; letter-spacing: .5rem; padding: 12px;
+    border-radius: 14px; border: 1px solid rgba(255,215,130,.5); background: rgba(0,0,0,.35);
+    color: #fff8e7; outline: none; }
+  button.go { display: block; margin: 16px auto 0; padding: 14px 34px; border: none; border-radius: 999px;
+    background: linear-gradient(135deg, #ffd782, #ff9d5c); color: #2b1055; font-size: 1.05rem;
+    font-weight: 700; cursor: pointer; }
+  .result { display: none; margin-top: 24px; }
+  .result .who { font-size: 2.4rem; font-weight: 800; color: #ffd782; margin: 8px 0; }
+  .error { display: none; margin-top: 16px; color: #ffb3b3; }
+  .back { margin-top: 20px; background: none; border: none; color: #cfc4ee; cursor: pointer; font-size: .95rem; text-decoration: underline; }
+  footer { margin-top: 26px; color: #9d8fc7; font-size: .8rem; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="sparkle">✨🥂✨</div>
+  <h1>Amigo invisible</h1>
+  <h2>Fin de año · Familia Domínguez</h2>
+  <p class="sub">Elige tu nombre y mete tu PIN personal de 4 dígitos para ver, solo tú, a quién le regalas.</p>
+  <div class="grid" id="grid"></div>
+  <div class="pinwrap" id="pinwrap">
+    <p class="sub" id="pinlabel"></p>
+    <input id="pin" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="····">
+    <button class="go" id="go">Ver a quién regalo</button>
+    <p class="error" id="error">Ese PIN no es correcto. Prueba otra vez.</p>
+  </div>
+  <div class="result" id="result">
+    <p>🎁 Le regalas a…</p>
+    <div class="who" id="who"></div>
+    <p class="sub">¡Guarda el secreto hasta fin de año! 🤫</p>
+    <button class="back" onclick="location.reload()">Volver</button>
+  </div>
+  <footer>Amigo invisible de fin de año · Familia Domínguez</footer>
+</div>
+<script>
+const PEOPLE = ["Toni", "Olga", "Diosma", "Rosa", "Manu", "Denisse", "Javi", "Patri", "Luci", "Carlos", "Adri", "Alber"];
+const DATA = [{"name": "Toni", "c": 74, "v": 50976}, {"name": "Olga", "c": 247, "v": 64712}, {"name": "Diosma", "c": 175, "v": 30302}, {"name": "Rosa", "c": 50, "v": 24644}, {"name": "Manu", "c": 220, "v": 36849}, {"name": "Denisse", "c": 45, "v": 35512}, {"name": "Javi", "c": 244, "v": 78960}, {"name": "Patri", "c": 87, "v": 53681}, {"name": "Luci", "c": 100, "v": 404}, {"name": "Carlos", "c": 88, "v": 45196}, {"name": "Adri", "c": 68, "v": 39811}, {"name": "Alber", "c": 185, "v": 95346}];
+let selected = null;
+function h(s){ let x = 5381; for (let i=0;i<s.length;i++){ x = (((x*33)>>>0) + s.charCodeAt(i)) >>> 0; } return x >>> 0; }
+const grid = document.getElementById('grid');
+PEOPLE.forEach(name => {
+  const b = document.createElement('button');
+  b.className = 'name'; b.textContent = name;
+  b.onclick = () => {
+    selected = name;
+    document.querySelectorAll('button.name').forEach(x => x.classList.remove('sel'));
+    b.classList.add('sel');
+    document.getElementById('pinwrap').style.display = 'block';
+    document.getElementById('pinlabel').textContent = 'Hola, ' + name + '. Mete tu PIN:';
+    document.getElementById('error').style.display = 'none';
+    document.getElementById('pin').value = '';
+    document.getElementById('pin').focus();
+  };
+  grid.appendChild(b);
+});
+document.getElementById('go').onclick = () => {
+  const pin = document.getElementById('pin').value.trim();
+  const e = DATA.find(d => d.name === selected);
+  if (!e || h(selected + ':' + pin + ':ok') % 100000 !== e.v) {
+    document.getElementById('error').style.display = 'block';
+    return;
+  }
+  const idx = e.c ^ (h(selected + ':' + pin) % 256);
+  document.getElementById('who').textContent = PEOPLE[idx];
+  document.getElementById('result').style.display = 'block';
+  document.getElementById('pinwrap').style.display = 'none';
+  grid.style.display = 'none';
+};
+document.getElementById('pin').addEventListener('keydown', ev => {
+  if (ev.key === 'Enter') document.getElementById('go').click();
+});
+</script>
+</body>
+</html>

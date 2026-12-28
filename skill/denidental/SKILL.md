@@ -1,6 +1,6 @@
 # Denidental
 
-Versión de la skill: 1.20.0 (2026-12-26). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
+Versión de la skill: 1.21.0 (2026-12-28). Fuente oficial y única: https://github.com/javiergarridoanllo/denidental/tree/main/skill
 
 ## Texto de arranque para el usuario
 
@@ -221,7 +221,16 @@ Herramientas: consultar_logros_objetivos y configurar_objetivo. Escrituras en do
 - **Configurar en dos pasos.** configurar_objetivo crea, actualiza, desactiva, reactiva o elimina objetivos; marca un logro visto, lo pospone o lo desactiva; y pospone las celebraciones 7/30/90 días o las desactiva/reactiva. Sin confirmar solo propuesta con tablita; guarda solo tras el sí expreso.
 - Tus objetivos y preferencias de celebración viajan en la copia de seguridad (exportar_backup) y se borran al borrar tus datos.
 
+## Facturas sin tratamientos: registro genérico
+
+- Al importar una copia, el análisis hace un prechequeo de facturas sin tratamientos enlazados: enseña elegibles y huecos (sin clínica, mes o importe, registros de esa clínica/mes sin enlazar o clínica sin porcentaje) y pide decisión expresa por factura o para todas antes de confirmar. Sin esa decisión no confirmes importar_backup.
+- Crear genérico deja un único registro «Tratamiento genérico (sin detalle)» enlazado a la factura, con honorarios iguales a los servicios de la factura, laboratorio igual al de la factura y producción reconstruida con el porcentaje del acuerdo de la clínica; fecha de fin de mes sin pasar de hoy. No inventa detalle y reimportar no lo duplica. Manual importa sin crearlo y avisa para completarlo a mano; cancelar es no confirmar y no guarda nada.
+- Al crear una factura sin registros incluidos, pregunta si crea el registro genérico enlazado o factura sin detalle y pasa crear_generico según la respuesta; en porcentaje con ajuste solo se emite con genérico. Selector opcional tratamiento_generico: id o nombre de un tratamiento del catálogo o de la copia.
+- Las cuentas nuevas ya traen el tratamiento genérico en el catálogo; en cuentas antiguas se crea o reutiliza al decidirlo. Nunca lo crees en silencio.
+
 ## Novedades de la skill
+
+- 1.21.0 (2026-12-28): tratamiento genérico y prechequeo de importación en producción: facturas sin tratamientos con decisión expresa crear genérico/manual/cancelar, registro genérico enlazado idempotente con honorarios = servicios de la factura y producción reconstruida por el porcentaje de la clínica, y crear_factura sin registros exige decidir crear_generico. Manual 2026-12-28.3 sincronizado en MCP, FAQ y manual web. Ortodoncia, gastos, IVA, adjuntos y módulos siguen solo en pruebas.
 
 - 1.20.0 (2026-12-26): ubicación física de clínica separada de la dirección fiscal existente (la fiscal sale en la factura tal cual y es editable en la ficha; la física manda en festivos/agenda/previsión y puede estar en otro municipio, sin deducirla de la fiscal ni de la codificada legada sin confirmar); salud/buenas prácticas piden ambas, migrar_direccion_clinica confirma la física sin leer la fiscal, usar_direccion se rechaza, copia de seguridad con fiscal+legada+física cada una la suya y manual 2026-12-26.16 sincronizado en MCP, FAQ y manual web. Ortodoncia, gastos, IVA, adjuntos y módulos siguen solo en pruebas.
 - 1.19.0 (2026-12-26): manual consultable 2026-12-26.15 ampliado a todas las pantallas y acciones (60 entradas), con sinónimos, lenguaje coloquial y erratas frecuentes; consultar_manual devuelve solo el fragmento concreto con ruta, pasos y límites, sin volcado completo, arquitectura, código ni reglas internas. FAQ de la app y manual web sincronizados desde la misma fuente.
